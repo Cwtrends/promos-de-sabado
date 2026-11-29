@@ -241,3 +241,71 @@
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 150); }).observe(document.documentElement, {childList:true, subtree:true});
   run();
 })();
+
+/* Faixa "Ofertas de hoje": Leve 3 com 3 sabores diferentes (fotos das variações com estoque) e Compre & Ganhe com 2 brindes no círculo · 29/11/2026 noite */
+(function(){
+  if (window.cwOd3On) return; window.cwOd3On = 1;
+  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+  function r90(v){ v = Math.round(v*100)/100; var c = Math.round(v*100) % 100; return (c === 0 || c === 90) ? v : Math.floor(v - 0.9 + 1e-9) + 0.9; }
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function num(t){ var m = String(t||'').replace(/\./g,'').match(/(\d+),(\d{2})/); return m ? +(m[1]+'.'+m[2]) : 0; }
+  var st = document.createElement('style');
+  st.textContent = '.cwod-c.cw3 .cwod-im{position:relative}'
+   + '.cwod-c.cw3 img.cwod-f{visibility:hidden!important}'
+   + '.cw3w{position:absolute;left:0;right:0;top:0;bottom:16px;display:flex;align-items:center;justify-content:center;pointer-events:none}'
+   + '.cw3w img{height:82%;width:auto;max-width:44%;object-fit:contain;position:relative}'
+   + '.cw3w img.l{transform:translateX(28%) rotate(-8deg) scale(.86);z-index:1}'
+   + '.cw3w img.m{z-index:2}'
+   + '.cw3w img.r{transform:translateX(-28%) rotate(8deg) scale(.86);z-index:1}'
+   + '.cwod-br.cw2b{display:flex!important;align-items:center;justify-content:center;overflow:hidden}'
+   + '.cwod-br.cw2b img{width:62%!important;height:auto!important;max-height:80%;object-fit:contain;position:static!important}'
+   + '.cwod-br.cw2b img+img{margin-left:-26%}';
+  document.head.appendChild(st);
+  var mem = {};
+  function sabores(href){
+    if (mem[href]) return mem[href];
+    try { var c = JSON.parse(localStorage.getItem('cw3s:' + href) || 'null'); if (c && Date.now() - c.t < 6*36e5) return (mem[href] = Promise.resolve(c.v)); } catch(e){}
+    return (mem[href] = fetch(href, {credentials:'same-origin'}).then(function(r){ return r.text(); }).then(function(h){
+      var m = h.match(/id_produto=(\d+)/); if (!m) return [];
+      return fetch('/web_api/products/variants?product_id=' + m[1] + '&limit=50', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+        var vis = {}, out = [];
+        (d.Variants || []).forEach(function(x){
+          var v = x.Variant || {}; if (v.available !== '1' && v.available !== 1) return;
+          if (v.stock !== undefined && !(+v.stock > 0)) return;
+          var im = (v.VariantImage || [])[0]; if (!im) return;
+          var u = (im.thumbs && im.thumbs['180'] && im.thumbs['180'].https) || im.https; if (!u) return;
+          var chave = String(im.https || u).split('?')[0]; if (vis[chave]) return; vis[chave] = 1; out.push(u);
+        });
+        out = out.length >= 2 ? out.slice(0, 3) : [];
+        try { localStorage.setItem('cw3s:' + href, JSON.stringify({v:out, t:Date.now()})); } catch(e){}
+        return out;
+      });
+    }).catch(function(){ return []; }));
+  }
+  function leve3(c){
+    if (c.getAttribute('data-cw3')) return; c.setAttribute('data-cw3', '1');
+    var b = c.querySelector('.cwod-l b'); if (b && /Economiza/.test(b.textContent)) { var v = num(b.textContent); if (v) b.textContent = 'Economize ' + brl(r90(v)); }
+    var a = c.querySelector('.cwod-im'); if (!a) return;
+    sabores(a.getAttribute('href')).then(function(us){
+      if (!us.length || a.querySelector('.cw3w')) return;
+      var w = document.createElement('span'); w.className = 'cw3w';
+      var ordem = us.length === 3 ? [[us[1],'l'],[us[0],'m'],[us[2],'r']] : [[us[1],'l'],[us[0],'m']];
+      ordem.forEach(function(o){ var i = document.createElement('img'); i.src = o[0]; i.alt = ''; i.className = o[1]; i.loading = 'lazy'; w.appendChild(i); });
+      a.appendChild(w); c.classList.add('cw3');
+    });
+  }
+  function doisBrindes(c){
+    var l = c.querySelector('.cwod-l'), br = c.querySelector('.cwod-br'); if (!l || !br) return;
+    var m = l.textContent.match(/^\s*\+\s*(\d+)\s/); if (!m || +m[1] < 2) return;
+    var im = br.querySelector('img'); if (!im || br.querySelectorAll('img').length > 1) return;
+    br.appendChild(im.cloneNode(true)); br.classList.add('cw2b');
+  }
+  function run(){
+    [].forEach.call(document.querySelectorAll('.cwod-c'), function(c){
+      var tag = (c.querySelector('.cwod-tag') || {}).textContent || '';
+      if (/LEVE\s*3/i.test(tag)) leve3(c); else doisBrindes(c);
+    });
+  }
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 150); }).observe(document.documentElement, {childList:true, subtree:true});
+  run();
+})();
