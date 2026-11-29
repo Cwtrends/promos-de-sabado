@@ -128,23 +128,16 @@
   run();
 })();
 
-/* Vitrine com bolinha de brinde: a foto principal não troca ao passar o mouse · 29/11/2026 */
+/* Vitrine com bolinha de brinde: a foto principal não troca ao passar o mouse (bloqueia o hover do tema, não mexe na imagem) · 29/11/2026 */
 (function(){
-  if (window.cwBrFixOn) return; window.cwBrFixOn = 1;
-  function trava(i){
-    if (!i.closest('.cw-br-on') || i.closest('.cw-br')) return;
-    var s = i.getAttribute('src') || '';
-    if (!/^http/.test(s)) return;
-    var f = i.getAttribute('data-cw1');
-    if (!f) { i.setAttribute('data-cw1', s); return; }
-    if (s !== f) i.setAttribute('src', f);
-  }
-  function run(){ [].forEach.call(document.querySelectorAll('.cw-br-on .image img'), trava); }
-  new MutationObserver(function(l){
-    l.forEach(function(m){ if (m.type === 'attributes' && m.target.tagName === 'IMG') trava(m.target); });
-    run();
-  }).observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
-  run();
+  if (window.cwBrFixOn) return; window.cwBrFixOn = 2;
+  ['mouseover','mouseenter','mouseout','mouseleave'].forEach(function(ev){
+    document.addEventListener(ev, function(e){
+      var t = e.target; if (!t || !t.closest) return;
+      if (t.closest('.cw-br-on')) e.stopPropagation();
+    }, true);
+  });
+  [].forEach.call(document.querySelectorAll('img[data-cw1]'), function(i){ i.removeAttribute('data-cw1'); });
 })();
 
 /* Vitrines e página do produto: Economize em reais no lugar da %, e "de" riscado nos kits (soma dos avulsos no Pix) · 29/11/2026 */
