@@ -83,7 +83,7 @@
     });
   }
   var ecoMem = {};
-  function ecoAuto(id, url){
+  function ecoAuto(id, url, nome){
     if (ecoMem[id]) return ecoMem[id];
     try { var c = JSON.parse(localStorage.getItem('cweco2:' + id) || 'null'); if (c && Date.now() - c.t < 6*36e5) return (ecoMem[id] = Promise.resolve(c.v)); } catch(e){}
     return (ecoMem[id] = fetch(url, {credentials:'same-origin'}).then(function(x){ return x.arrayBuffer(); }).then(function(b){
@@ -93,6 +93,7 @@
       return Promise.all(lis.map(pixItem)).then(function(v){
         if (v.some(function(x){ return !x; })) return null;
         var soma = v.reduce(function(a,b){ return a+b; }, 0);
+        var q = String(nome||'').match(/^\s*(\d+)\s/); if (lis.length === 1 && q) soma = soma * +q[1];
         try { localStorage.setItem('cweco2:' + id, JSON.stringify({v:soma, t:Date.now()})); } catch(e){}
         return soma;
       });
@@ -110,7 +111,7 @@
       c.setAttribute('data-cweco', '1');
       if (/KIT/.test(tag) && a) {
         var kp = num((c.querySelector('.cwod-px') || {}).textContent);
-        ecoAuto(id, a.getAttribute('href')).then(function(soma){ poe(soma && kp ? Math.round((soma - kp) * 100) / 100 : k[1]); });
+        ecoAuto(id, a.getAttribute('href'), n.textContent).then(function(soma){ poe(soma && kp ? Math.round((soma - kp) * 100) / 100 : k[1]); });
       } else poe(k[1]);
     }
     if (/KIT/.test(tag)) {
