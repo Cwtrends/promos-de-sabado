@@ -79,3 +79,22 @@
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 150); }).observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
   run();
 })();
+
+/* Vitrine com bolinha de brinde: a foto principal não troca ao passar o mouse · 29/11/2026 */
+(function(){
+  if (window.cwBrFixOn) return; window.cwBrFixOn = 1;
+  function trava(i){
+    if (!i.closest('.cw-br-on') || i.closest('.cw-br')) return;
+    var s = i.getAttribute('src') || '';
+    if (!/^http/.test(s)) return;
+    var f = i.getAttribute('data-cw1');
+    if (!f) { i.setAttribute('data-cw1', s); return; }
+    if (s !== f) i.setAttribute('src', f);
+  }
+  function run(){ [].forEach.call(document.querySelectorAll('.cw-br-on .image img'), trava); }
+  new MutationObserver(function(l){
+    l.forEach(function(m){ if (m.type === 'attributes' && m.target.tagName === 'IMG') trava(m.target); });
+    run();
+  }).observe(document.documentElement, {childList:true, subtree:true, attributes:true, attributeFilter:['src']});
+  run();
+})();
