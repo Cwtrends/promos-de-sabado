@@ -2,7 +2,7 @@
 (function(){
   if (window.cwPrecoOn) return; window.cwPrecoOn = 1;
   var css = ''
-  + '.rebuilded-price .old-price-wrap{display:block!important;font-size:13px!important;color:#999!important;line-height:1.2;margin-bottom:2px}.rebuilded-price .old-price-wrap *{text-decoration:line-through;color:#999!important;font-size:13px!important}'
+  + '.rebuilded-price .old-price-wrap{display:flex!important;align-items:center;gap:6px;line-height:1.2;margin-bottom:2px}.product-price .rebuilded-price .old-price-wrap{justify-content:center}.rebuilded-price .new-old-price span{text-decoration:line-through;color:#999!important;font-size:13px!important}'
   + '.rebuilded-price .new-price-avista{display:flex!important;align-items:center;gap:8px;flex-wrap:wrap}'
   + '.product-price .rebuilded-price .new-price-avista{justify-content:center}'
   + '.rebuilded-price .price-avista{font-weight:900!important;color:#111!important;font-size:26px!important;letter-spacing:-1px;line-height:1.1}'
