@@ -43,7 +43,7 @@
   var K = {"5994":["Whey Bold 900g + Bold Crunch",13.9,""],"6012":["Beef Protein Adaptogen 900g + Sachê Isolate Protein",12.9,""],"6076":["2 Hit Protein Adaptogen",30.0,""],"6126":["3 Pastas de Amendoim Dr. Peanut 600g",21.0,""],"6220":["Tasty Whey Adaptogen 900g + Cabelo Pele e Unha em Goma",49.9,""],"6254":["Évora XT Darkness 300g + 3 Sachês Diabo Verde",14.7,""],"6262":["2 Caixas Whey Grego Bar Nutrata",25.0,""],"6288":["Whey Nyer 1kg + Whey HD Black Skull 900g",40.0,"Coqueteleira"],"6402":["Kit Whey Double Tasty + Creatina 7Belo Max Titanium",28.0,""],"6404":["Kit 100% Pure Whey Probiótica + Creatina",33.0,"Coqueteleira"],"6406":["Kit Whey Concentrado Dux + Creatina em Goma Goalmy",40.0,"Coqueteleira"],"6408":["Creatina em Goma + Cabelo Pele e Unha Goalmy",30.0,""],"6412":["Go! My Run Atlhetica + Iron Man Energy Gel",40.0,"Garrafa squeeze"],"6414":["Dimethylex Under Labz + T Sek",30.0,""],"6416":["Pre Workout Dux + Dimethylex Stim Free",20.0,""],"6420":["Dextrose + Hidraton Body Action",25.0,""],"6422":["Creatina Dark Lab + Glutamina Adaptogen",20.0,""],"6424":["2 Proteínas Vegetais Prograss TrustFuel",100.0,"Coqueteleira"],"6426":["Hard Mass 3kg + Whey Prime Body Action",30.0,"Coqueteleira"],"6428":["Whey HD Black Skull 900g + Doce de Leite Zero",39.9,""],"6430":["Whey Concentrado Dux 900g + 2 Moranguete Pro",19.8,""],"6436":["Whey W100 Nutrata 900g + 2 Whey Grego Bar",15.8,""],"6438":["Best Whey Atlhetica 900g + Magnésio e Inositol",44.9,""],"6442":["Top Whey 3W Max Titanium 900g + Melatonina",59.9,""],"6444":["Whey Dark Lab 900g + 2 Creatine Protein Bar",13.8,""],"6446":["Whey 100% Max Titanium 900g + 2 Cookies Proteicos",25.8,""],"6448":["Whey 100% Pure Integralmedica 900g + 2 Crisp Bar",19.8,""],"6474":["3 Creatinas em Goma Goalmy",49.8,""],"6476":["Whey Nyer 1kg + Whey 100% Pure Integralmedica",59.9,"Coqueteleira"],"6478":["Kit Whey Dark Lab + Creatina 300g",30.0,"Coqueteleira"],"6482":["Creatina em Goma Goalmy + Pasta de Amendoim Dr. Peanut",30.0,""],"6484":["Power Whey Dux 810g + Pre Workout Bane",65.0,""],"6486":["Whey W100 Nutrata 900g + Caixa Charge Bar",60.0,"Coqueteleira"],"6488":["Iso Whey Zero Dark Lab + Pré Treino Venom",64.9,"Camiseta"],"6490":["Whey 100% Max Titanium + Warzone Night Sem Cafeína",50.0,"Coqueteleira"],"6492":["Tasty Whey 900g + Colágeno Verisol Adaptogen",30.0,""],"6496":["Whey Concentrado Dux 1,8kg + Magnésio e Inositol",44.9,""],"6500":["3 Whey Top Taste Body Action 900g + 2 Charge Bar",19.8,""],"6506":["Crazy Clown Demons Lab + 5 Sachês Insane Clown",29.5,""],"6508":["Massa Nitro Probiótica 2,52kg + Maltodextrina 1kg",19.9,""],"6512":["2 Whey Nyer 1kg + Dark Pump",69.9,""],"6514":["2 Protein Crush Under Labz 900g",0,"Camiseta"],"6522":["Caixa Prestígio Nutrata + Caixa Moranguete Pro",40.0,""],"6532":["2 Caixas Barz Kids Z2",19.9,""],"6536":["Whey Prime Body Action 900g + Coqueteleira",19.9,""]};
   function nz(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^kit\s+/,'').replace(/[^a-z0-9]+/g,' ').trim(); }
   var porNome = {}; Object.keys(K).forEach(function(id){ porNome[nz(K[id][0])] = id; });
-  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function r90(v){ v = Math.round(v*100)/100; var c = Math.round(v*100) % 100; return (c === 0 || c === 90) ? v : Math.floor(v - 0.9 + 1e-9) + 0.9; } function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
   var st = document.createElement('style');
   st.textContent = '.cwod-im{overflow:hidden;border-radius:6px}'
    + '.cwod-c img.cwod-f[data-cw2]{opacity:1!important;visibility:visible!important;transform:scale(1.1) translateY(-2%);transform-origin:50% 50%}'
@@ -106,7 +106,7 @@
     if (!id) { if (!/KIT/.test(tag0)) return; id = 'n' + nz(n.textContent).replace(/ /g,''); K[id] = [n.textContent, 0, '']; }
     var k = K[id], tag = (c.querySelector('.cwod-tag') || {}).textContent || '';
     var a = c.querySelector('.cwod-im');
-    function poe(v){ if (!(v > 0.5) || !a) return; var e = a.querySelector('.cwod-eco'); if (!e) { e = document.createElement('span'); e.className = 'cwod-eco'; a.appendChild(e); } e.textContent = 'Economize ' + brl(v); c.classList.add('cweco'); }
+    function poe(v){ if (!(v > 0.5) || !a) return; var e = a.querySelector('.cwod-eco'); if (!e) { e = document.createElement('span'); e.className = 'cwod-eco'; a.appendChild(e); } e.textContent = 'Economize ' + brl(r90(v)); c.classList.add('cweco'); }
     if (!c.getAttribute('data-cweco')) {
       c.setAttribute('data-cweco', '1');
       if (/KIT/.test(tag) && a) {
@@ -151,7 +151,7 @@
   document.head.appendChild(st);
   var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
   function num(t){ var m = String(t||'').replace(/\./g,'').match(/(\d+),(\d{2})/); return m ? +(m[1]+'.'+m[2]) : 0; }
-  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function r90(v){ v = Math.round(v*100)/100; var c = Math.round(v*100) % 100; return (c === 0 || c === 90) ? v : Math.floor(v - 0.9 + 1e-9) + 0.9; } function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function pagina(u){ return fetch(u, {credentials:'same-origin'}).then(function(x){ return x.arrayBuffer(); }).then(function(b){ return new DOMParser().parseFromString(new TextDecoder('iso-8859-1').decode(b), 'text/html'); }); }
   function pixItem(li){
     var r = li.querySelector('input[type=radio][value*="-"]'), pid = r ? r.value.split('-')[1] : '';
@@ -181,7 +181,7 @@
   }
   function pilula(wrap, eco){
     var e = wrap.querySelector('.cw-eco'); if (!e) { e = document.createElement('span'); e.className = 'cw-eco'; wrap.appendChild(e); }
-    e.textContent = 'Economize ' + brl(eco);
+    e.textContent = 'Economize ' + brl(r90(eco));
   }
   function caixa(b){ return b.parentElement || b; }
   function avulso(b){
@@ -234,7 +234,7 @@
       if (!s || !pix) return;
       var v = num(s.textContent); if (v - pix <= 0.5) return;
       var a = c.querySelector('.cwod-im'); if (!a || a.querySelector('.cwod-eco')) return;
-      var e = document.createElement('span'); e.className = 'cwod-eco'; e.textContent = 'Economize ' + brl(Math.round((v - pix) * 100) / 100);
+      var e = document.createElement('span'); e.className = 'cwod-eco'; e.textContent = 'Economize ' + brl(r90(v - pix));
       a.appendChild(e); c.classList.add('cweco', 'cwav');
     });
   }
