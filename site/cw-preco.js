@@ -12,6 +12,7 @@
   + '.rebuilded-price .new-full-price,.rebuilded-price .new-price-in-installments{display:none!important}'
   + '.rebuilded-price .cw-pc{font-size:13px;color:#555;margin-top:4px}'
   + '.product-price .rebuilded-price .cw-pc{text-align:center}'
+  + '@media(max-width:600px){div.product .rebuilded-price .new-price-avista{flex-wrap:nowrap!important;gap:5px}div.product .rebuilded-price .price-avista{font-size:20px!important;letter-spacing:-.5px}div.product .rebuilded-price .price-avista-text:after{font-size:10px;padding:2px 7px}div.product .rebuilded-price .cw-pc{font-size:11.5px}}'
   + 'div.product[data-ga4-id] .product-button{background:#111!important;color:#fff!important;border-color:#111!important;font-weight:800!important;border-radius:8px!important}';
   var st = document.createElement('style'); st.id = 'cw-preco-css'; st.textContent = css; document.head.appendChild(st);
   function txt(el){ return el ? el.textContent.replace(/\s+/g,' ').trim() : ''; }
@@ -49,6 +50,8 @@
    + '.cwod-c.cweco img.cwod-f{transform:translateY(-10px)}.cwod-c.cweco img.cwod-f[data-cw2]{transform:scale(1.1) translateY(-9%)}'
    + '.cwod-eco{position:absolute;left:50%;transform:translateX(-50%);bottom:0;background:#16A34A;color:#fff;font-weight:800;font-size:10.5px;padding:2px 7px;border-radius:10px;z-index:2;white-space:nowrap}'
    + '.cwod-br{width:48px!important;height:48px!important;border-width:2px!important}'
+   + '.cwod-c.cwkit .cwod-off{display:none!important}'
+   + '@media(max-width:900px){.cwod-c img.cwod-f{height:100px!important}}'
    + '.cwod-l.cwg{color:#15803d;font-weight:700;font-size:10.5px;letter-spacing:-.2px;text-overflow:clip}';
   document.head.appendChild(st);
   var cache = {};
@@ -64,13 +67,54 @@
       return u;
     }).catch(function(){ return ''; }));
   }
+  var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
+  function num(t){ var m = String(t||'').replace(/\./g,'').match(/(\d+),(\d{2})/); return m ? +(m[1]+'.'+m[2]) : 0; }
+  function pixItem(li){
+    var r = li.querySelector('input[type=radio][value*="-"]');
+    var pid = r ? r.value.split('-')[1] : '';
+    if (pid) return fetch('/web_api/products/' + pid, {credentials:'same-origin'}).then(function(x){ return x.json(); }).then(function(d){
+      var P = d && d.Product; if (!P) return 0; var c = +P.price || 0, pr = +P.promotional_price || 0;
+      return Math.round((pr > 0 && pr < c ? pr : c) * 0.94 * 100) / 100;
+    });
+    var a = li.querySelector('a[href]'); if (!a) return Promise.resolve(0);
+    return fetch(a.getAttribute('href'), {credentials:'same-origin'}).then(function(x){ return x.arrayBuffer(); }).then(function(b){
+      var d = new DOMParser().parseFromString(new TextDecoder('iso-8859-1').decode(b), 'text/html');
+      var f = d.querySelector('#form_comprar .price-avista'); return f ? num(f.textContent) : 0;
+    });
+  }
+  var ecoMem = {};
+  function ecoAuto(id, url){
+    if (ecoMem[id]) return ecoMem[id];
+    try { var c = JSON.parse(localStorage.getItem('cweco2:' + id) || 'null'); if (c && Date.now() - c.t < 6*36e5) return (ecoMem[id] = Promise.resolve(c.v)); } catch(e){}
+    return (ecoMem[id] = fetch(url, {credentials:'same-origin'}).then(function(x){ return x.arrayBuffer(); }).then(function(b){
+      var d = new DOMParser().parseFromString(new TextDecoder('iso-8859-1').decode(b), 'text/html');
+      var lis = [].slice.call(d.querySelectorAll('li.tray-kit-item')).filter(function(li){ return !BRINDE.test(li.textContent.replace(/sabor[\s\S]*/i,'')); });
+      if (!lis.length) return null;
+      return Promise.all(lis.map(pixItem)).then(function(v){
+        if (v.some(function(x){ return !x; })) return null;
+        var soma = v.reduce(function(a,b){ return a+b; }, 0);
+        try { localStorage.setItem('cweco2:' + id, JSON.stringify({v:soma, t:Date.now()})); } catch(e){}
+        return soma;
+      });
+    }).catch(function(){ return null; }));
+  }
   function trata(c){
     var n = c.querySelector('.cwod-n'); if (!n) return;
-    var id = porNome[nz(n.textContent)]; if (!id) return;
+    var tag0 = (c.querySelector('.cwod-tag') || {}).textContent || '';
+    var id = porNome[nz(n.textContent)];
+    if (!id) { if (!/KIT/.test(tag0)) return; id = 'n' + nz(n.textContent).replace(/ /g,''); K[id] = [n.textContent, 0, '']; }
     var k = K[id], tag = (c.querySelector('.cwod-tag') || {}).textContent || '';
     var a = c.querySelector('.cwod-im');
-    if (k[1] > 0 && a && !a.querySelector('.cwod-eco')) { var e = document.createElement('span'); e.className = 'cwod-eco'; e.textContent = 'Economize ' + brl(k[1]); a.appendChild(e); c.classList.add('cweco'); }
+    function poe(v){ if (!(v > 0.5) || !a) return; var e = a.querySelector('.cwod-eco'); if (!e) { e = document.createElement('span'); e.className = 'cwod-eco'; a.appendChild(e); } e.textContent = 'Economize ' + brl(v); c.classList.add('cweco'); }
+    if (!c.getAttribute('data-cweco')) {
+      c.setAttribute('data-cweco', '1');
+      if (/KIT/.test(tag) && a) {
+        var kp = num((c.querySelector('.cwod-px') || {}).textContent);
+        ecoAuto(id, a.getAttribute('href')).then(function(soma){ poe(soma && kp ? Math.round((soma - kp) * 100) / 100 : k[1]); });
+      } else poe(k[1]);
+    }
     if (/KIT/.test(tag)) {
+      c.classList.add('cwkit');
       var l = c.querySelector('.cwod-l');
       if (l && k[2]) { var t = '+ ' + k[2] + ' de presente'; if (l.textContent !== t) { l.textContent = t; l.classList.add('cwg'); } }
       else if (l && l.textContent) { l.textContent = ''; }
