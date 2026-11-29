@@ -216,7 +216,10 @@
     [].forEach.call(document.querySelectorAll('.rebuilded-price:not([data-cwe])'), function(b){
       if (!b.querySelector('.price-avista')) return;
       b.setAttribute('data-cwe', '1');
-      if (avulso(b)) return;
+      var ehKit = document.querySelector('li.tray-kit-item') && document.querySelector('#form_comprar') && document.querySelector('#form_comprar').contains(b);
+      var cd = b.closest('div.product[data-ga4-id]');
+      if (cd && cd.querySelector('a.product-button[href*="/kits-e-combos/"]')) ehKit = true;
+      if (!ehKit && avulso(b)) return;
       var form = b.closest('#form_comprar') || (document.querySelector('#form_comprar') && document.querySelector('#form_comprar').contains(b) ? b : null);
       if (form && document.querySelector('li.tray-kit-item')) {
         var h1 = document.querySelector('h1');
