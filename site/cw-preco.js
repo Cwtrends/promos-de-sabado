@@ -151,9 +151,9 @@
 (function(){
   if (window.cwEcoVitOn) return; window.cwEcoVitOn = 1;
   var st = document.createElement('style');
-  st.textContent = '.rebuilded-price .old-price-wrap .tag-discount{display:none!important}'
-   + '.rebuilded-price .cw-eco{background:#16A34A;color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap;line-height:1.4}'
-   + '#form_comprar .rebuilded-price .cw-eco{font-size:13px;padding:3px 10px}'
+  st.textContent = '.old-price-wrap .tag-discount{display:none!important}.old-price-wrap{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}.product-price .old-price-wrap{justify-content:center}.new-old-price span{text-decoration:line-through;color:#999!important}'
+   + '.cw-eco{background:#16A34A;color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap;line-height:1.4}'
+   + '#form_comprar .cw-eco{font-size:13px;padding:3px 10px}'
    + '.cwod-c.cwav .cwod-off{display:none!important}';
   document.head.appendChild(st);
   var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
@@ -190,18 +190,19 @@
     var e = wrap.querySelector('.cw-eco'); if (!e) { e = document.createElement('span'); e.className = 'cw-eco'; wrap.appendChild(e); }
     e.textContent = 'Economize ' + brl(eco);
   }
+  function caixa(b){ return b.parentElement || b; }
   function avulso(b){
-    var de = b.querySelector('.new-old-price span'), pix = num((b.querySelector('.price-avista')||{}).textContent);
+    var z = caixa(b), de = z.querySelector('.new-old-price span'), pix = num((b.querySelector('.price-avista')||{}).textContent);
     var v = de ? num(de.textContent) : 0; if (!v || !pix || v <= pix) return false;
-    var w = b.querySelector('.old-price-wrap'); if (w && v - pix > 0.5) pilula(w, Math.round((v - pix) * 100) / 100);
+    var w = z.querySelector('.old-price-wrap'); if (w && v - pix > 0.5) pilula(w, Math.round((v - pix) * 100) / 100);
     return true;
   }
   function kit(b, id, url, nome, doc){
     soma(id, url, nome, doc).then(function(s){
       var pix = num((b.querySelector('.price-avista')||{}).textContent);
       if (!s || !pix || s - pix <= 0.5) return;
-      var w = b.querySelector('.old-price-wrap');
-      if (!w) { w = document.createElement('div'); w.className = 'old-price-wrap'; b.insertBefore(w, b.firstChild); }
+      var z = caixa(b), w = z.querySelector('.old-price-wrap');
+      if (!w) { w = document.createElement('div'); w.className = 'old-price-wrap'; z.insertBefore(w, b); }
       var o = w.querySelector('.new-old-price');
       if (!o) { o = document.createElement('div'); o.className = 'new-old-price'; o.innerHTML = '<span></span>'; w.insertBefore(o, w.firstChild); }
       o.querySelector('span').textContent = brl(s);
