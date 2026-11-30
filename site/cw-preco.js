@@ -119,7 +119,7 @@
       if (l && k[2]) { var t = '+ ' + k[2] + ' de presente'; if (l.textContent !== t) { l.textContent = t; l.classList.add('cwg'); } }
       else if (l && l.textContent) { l.textContent = ''; }
       var im = c.querySelector('img.cwod-f');
-      if (im && !im.getAttribute('data-cw2')) img2(id).then(function(u){ if (!u) return; (window.cwTrim ? window.cwTrim(u) : Promise.resolve(u)).then(function(d){ im.src = d || u; im.setAttribute('data-cw2', '1'); }); });
+      if (im && !im.getAttribute('data-cwtr')) { im.setAttribute('data-cwtr', '1'); img2(id).then(function(u){ if (!u) return; (window.cwTrim ? window.cwTrim(u) : Promise.resolve('')).then(function(d){ im.src = d || u; im.setAttribute('data-cw2', '1'); }); }); }
     }
   }
   function run(){ [].forEach.call(document.querySelectorAll('.cwod-c'), trata); }
@@ -308,7 +308,7 @@
     }).catch(function(){ return []; }));
   }
   function leve3(c){
-    if (c.getAttribute('data-cw3')) return; c.setAttribute('data-cw3', '1');
+    if (c.getAttribute('data-cw3m')) return; c.setAttribute('data-cw3m', '1');
     var a = c.querySelector('.cwod-im'), im = c.querySelector('img.cwod-f'); if (!a || !im) return;
     sabores(a.getAttribute('href')).then(function(us){
       if (!us.length) return;
@@ -316,7 +316,7 @@
       return Promise.all(tres.map(recorte)).then(function(cs){
         if (cs.some(function(x){ return !x; })) return;
         var d = url(monta(cs, 640, 470, 'leque')); if (!d) return;
-        im.src = d; im.setAttribute('data-cw2', '1'); c.classList.add('cw3');
+        im.src = d; im.setAttribute('data-cw2', '1');
       });
     });
   }
