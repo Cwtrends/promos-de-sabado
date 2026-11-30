@@ -332,7 +332,10 @@
   var st = document.createElement('style');
   st.textContent = '.cwod-c img.cwod-f{height:112px!important;max-height:none!important;aspect-ratio:auto!important;margin:4px 0 2px!important;transform:none!important;object-fit:contain!important}'
    + '.cwod-c .cwod-im{padding-bottom:20px}.cwod-c .cwod-eco{bottom:1px}'
-   + '@media(max-width:900px){.cwod-c img.cwod-f{height:104px!important}}';
+   + '@media(max-width:900px){.cwod-c img.cwod-f{height:104px!important}'
+   + '.cwod-c .cwod-n{-webkit-line-clamp:3!important;line-clamp:3!important;max-height:none!important;height:auto!important;min-height:0!important}'
+   + '.cwod-c .cwod-px{white-space:normal!important;line-height:1.1}.cwod-c .cwod-px small{display:block;font-size:10px;margin-top:1px}'
+   + '.cwod-c .cwod-b{margin-top:auto!important}}';
   document.head.appendChild(st);
   function run(){
     [].forEach.call(document.querySelectorAll('.cwod-c'), function(c){
