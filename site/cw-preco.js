@@ -54,7 +54,7 @@
    + '.cwod-l.cwg{color:#15803d;font-weight:700;font-size:10.5px;letter-spacing:-.2px;text-overflow:clip}';
   document.head.appendChild(st);
   var cache = {};
-  var IMG = {6474:'https://cdn.jsdelivr.net/gh/Cwtrends/promos-de-sabado@4ed1b296b5af/kits/6474_leque.jpg'};
+  var IMG = {};
   function img2(id){
     if (IMG[id]) return Promise.resolve(IMG[id]);
     if (cache[id]) return cache[id];
