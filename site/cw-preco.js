@@ -152,8 +152,8 @@
    + '.cw-et s{display:block;color:#aaa;font-size:15px;font-weight:600}.cw-et b{display:block;font-size:30px;font-weight:800;color:#fff}'
    + '.cw-et-p{position:absolute;right:3%;top:3%;background:#16A34A;color:#fff;font-weight:800;font-size:17px;line-height:1.3;padding:3px 11px;border-radius:14px;z-index:6;pointer-events:none}'
    + '.cw-et-p.cw-sm{font-size:12px;padding:2px 8px;border-radius:10px}'
-   + '.cw-nokit{position:absolute;left:4%;right:4%;font-size:13px;font-weight:600;color:#555;line-height:1.35;text-align:center;z-index:6;pointer-events:none}@media(max-width:768px){.cw-nokit{font-size:12px}}'
-   + '.cw-cg .product-gallery .tag-discount{display:none!important}.cw-nokit-c{font-size:12px;font-weight:600;color:#666;line-height:1.3;text-align:center;margin:6px 4px 2px}@media(max-width:768px){.cw-nokit-c{font-size:10.5px}}'
+   + '.cw-nokit{position:absolute;left:4%;right:4%;white-space:pre-line;font-size:13px;font-weight:600;color:#555;line-height:1.35;text-align:center;z-index:6;pointer-events:none}@media(max-width:768px){.cw-nokit{font-size:12px}}'
+   + '.cw-cg .product-gallery .tag-discount{display:none!important}.cw-nokit-c{white-space:pre-line;font-size:12px;font-weight:600;color:#666;line-height:1.3;text-align:center;margin:6px 4px 2px}@media(max-width:768px){.cw-nokit-c{font-size:10.5px}}'
    + '@media(max-width:768px){.cw-et{padding:4px 10px 6px;border-radius:8px}.cw-et s{font-size:12px}.cw-et b{font-size:22px}.cw-et-p{font-size:14px}.cw-et-p.cw-sm{font-size:11px}}';
   document.head.appendChild(st);
   var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
@@ -266,14 +266,14 @@
   }
   /* Plano dos kits (planilha "Kits · valor de cada produto no kit (foto)", 02/12): tipo KIT ou COMPRE & GANHE e o valor de cada produto no kit.
      Compre & Ganhe: nada escrito na foto (so o circulo do brinde). KIT: % na vitrine + linha com o valor de cada produto, so se a soma fechar com o Pix do kit. */
-  var PLAN_ID = '1PBvczURbE_nl7XSItTK_MC4T53IOvNQx4RAvlllhETU', planoP = null;
+  var PLAN_ID = '1V6dpCxts5dnz0Q4LLZyvFIe3UbedSn64RInKDMKQIJk', planoP = null;
   function nnum(v){ v = String(v == null ? '' : v).trim(); if (!v) return null; if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.'); var x = parseFloat(v); return isNaN(x) ? null : x; }
   function csvLinhas(t){ var L = [], r = [], c = '', q = false; for (var i = 0; i < t.length; i++) { var ch = t[i]; if (q) { if (ch === '"') { if (t[i+1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"') q = true; else if (ch === ',') { r.push(c); c = ''; } else if (ch === '\n') { r.push(c); L.push(r); r = []; c = ''; } else if (ch !== '\r') c += ch; } if (c || r.length) { r.push(c); L.push(r); } return L; }
-  function planoDeCsv(t){ var P = {}; csvLinhas(t).slice(1).forEach(function(r){ var id = String(r[1] || '').trim(); if (!/^\d+$/.test(id)) return; var its = []; for (var j = 0; j < 3; j++) { var nm = (r[6 + 4*j] || '').trim(); if (nm) its.push({ n: nm, q: parseInt(r[7 + 4*j], 10) || 1, v: nnum(r[9 + 4*j]) }); } P[id] = { t: /COMPRE/i.test(r[3] || '') ? 'cg' : 'kit', i: its }; }); return P; }
+  function planoDeCsv(t){ var P = {}, cur = null; csvLinhas(t).slice(1).forEach(function(r){ var id = String(r[0] || '').trim(); if (/^\d+$/.test(id)) { cur = P[id] = { t: 'kit', i: [] }; } var nm = String(r[3] || '').trim(); if (cur && nm) cur.i.push({ n: nm, q: parseInt(r[4], 10) || 1, v: nnum(r[6]) }); }); return P; }
   function plano(){
     if (planoP) return planoP;
-    try { var c = JSON.parse(localStorage.getItem('cwplano') || 'null'); if (c && Date.now() - c.t < 6e5) return (planoP = Promise.resolve(c.v)); } catch(e){}
-    var salva = function(P){ try { localStorage.setItem('cwplano', JSON.stringify({v:P, t:Date.now()})); } catch(e){} return P; };
+    try { var c = JSON.parse(localStorage.getItem('cwplano2') || 'null'); if (c && Date.now() - c.t < 6e5) return (planoP = Promise.resolve(c.v)); } catch(e){}
+    var salva = function(P){ try { localStorage.setItem('cwplano2', JSON.stringify({v:P, t:Date.now()})); } catch(e){} return P; };
     return (planoP = fetch('https://docs.google.com/spreadsheets/d/' + PLAN_ID + '/gviz/tq?tqx=out:csv&gid=0').then(function(x){ if (!x.ok) throw 0; return x.text(); }).then(function(t){ if (/<html/i.test(t)) throw 0; return salva(planoDeCsv(t)); })
       .catch(function(){ return fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(x){ return x.json(); }).then(salva); })
       .catch(function(){ return {}; }));
@@ -283,11 +283,10 @@
     if (e.i.some(function(x){ return x.v == null; })) return '';
     var soma = e.i.reduce(function(a, x){ return a + x.q * x.v; }, 0); if (Math.abs(soma - pix) > 0.05) return '';
     var pagos = e.i.filter(function(x){ return x.v > 0; }), brindes = e.i.filter(function(x){ return !(x.v > 0); });
-    var txt = pagos.every(function(x){ return Math.abs(x.v - pagos[0].v) < 0.005; }) ? brl(pagos[0].v) + ' cada'
-      : pagos.map(function(x){ return x.n + ' ' + brl(x.v) + (x.q > 1 ? ' cada' : ''); }).join(' · ');
-    txt += ' no Pix';
-    if (brindes.length) txt += ' + ' + brindes.map(function(x){ return x.n; }).join(' e ') + ' de brinde';
-    return txt;
+    var L = pagos.every(function(x){ return Math.abs(x.v - pagos[0].v) < 0.005; }) ? [brl(pagos[0].v) + ' cada']
+      : pagos.map(function(x){ return x.n + ' ' + brl(x.v) + (x.q > 1 ? ' cada' : ''); });
+    brindes.forEach(function(x){ L.push(x.n + ' de brinde'); });
+    return L.join('\n');
   }
   function etiqueta(b, s, pix, pag){
     var pc = Math.round((1 - pix / s) * 100);
