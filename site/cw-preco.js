@@ -234,18 +234,23 @@
     var limpa = function(t){ return t.replace(/^\s*kit\s+/i, '').replace(/^\s*\d+\s+/, '').replace(/\b\d+([,.]\d+)?\s?(kg|g|ml)\b/gi, '').replace(/\s+/g, ' ').trim(); };
     var nz = function(t){ return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 1; }); };
     var partes = String(nomeKit || '').split(' + ').map(limpa).filter(Boolean);
-    var curto = function(t){
-      if (partes.length === its.length) { var wi = nz(t), best = '', bs = 0; partes.forEach(function(pt){ var sc = nz(pt).filter(function(w){ return wi.indexOf(w) >= 0; }).length; if (sc > bs) { bs = sc; best = pt; } }); if (best) return best.split(' ').slice(0, 4).join(' '); }
-      t = t.split(' (')[0].split(' - ')[0].replace(/^100%\s+/i, '').replace(/\b(Refil|Pote|Novos Sabores|Hipercal[oó]rico)\b/gi, '').replace(/\s+/g, ' ').trim(); return t.split(' ').slice(0, 3).join(' ');
-    };
+    var base = function(t){ t = t.split(' (')[0].split(' - ')[0].replace(/^100%\s+/i, '').replace(/\b(Refil|Pote|Novos Sabores|Hipercal[oó]rico)\b/gi, '').replace(/\s+/g, ' ').trim(); return t.split(' ').slice(0, 3).join(' '); };
+    var rot = its.map(function(x){ return base(x.n); });
+    if (partes.length === its.length) {
+      var usado = {}, pares = [];
+      its.forEach(function(x, i){ var wi = nz(x.n); partes.forEach(function(pt, j){ pares.push({i:i, j:j, sc: nz(pt).filter(function(w){ return wi.indexOf(w) >= 0; }).length}); }); });
+      pares.sort(function(a, b){ return b.sc - a.sc; });
+      var feito = {}; pares.forEach(function(q){ if (q.sc > 0 && !feito[q.i] && !usado[q.j]) { feito[q.i] = 1; usado[q.j] = 1; rot[q.i] = partes[q.j].split(' ').slice(0, 4).join(' '); } });
+    }
     var vs = its.map(function(x){ return Math.round(x.p * 0.94 * 100) / 100; }), so = vs.reduce(function(a, c){ return a + c; }, 0);
     if (its.length === 1) { var q = Math.round(pix / vs[0]); return q > 1 && Math.abs(pix / q - vs[0]) < 0.06 ? 'No kit: ' + brl(Math.round(pix / q * 100) / 100) + ' cada no Pix' : ''; }
     var mn = Math.min.apply(null, its.map(function(x){ return x.p; })), mxp = Math.max.apply(null, its.map(function(x){ return x.p; }));
     if (mxp - mn <= 0.1) { var ig = Math.round(pix / its.length * 100) / 100; vs = vs.map(function(){ return ig; }); so = pix; }
     var dif = Math.round((pix - so) * 100) / 100;
     if (Math.abs(dif) <= 0.05) { var mx = vs.indexOf(Math.max.apply(null, vs)); vs[mx] = Math.round((vs[mx] + dif) * 100) / 100; }
-    var iguais = its.every(function(x){ return x.h && x.h === its[0].h && x.p === its[0].p; });
-    return iguais ? 'No kit: ' + brl(vs[0]) + ' cada no Pix' : 'No kit: ' + its.map(function(x, k){ return curto(x.n) + ' ' + brl(vs[k]); }).join(' · ') + ' no Pix';
+    var chave = function(x){ return nz(x.n.split(' (')[0]).join(' '); };
+    var iguais = its.every(function(x){ return chave(x) === chave(its[0]); });
+    return iguais ? 'No kit: ' + brl(Math.round(pix / its.length * 100) / 100) + ' cada no Pix' : 'No kit: ' + its.map(function(x, k){ return rot[k] + ' ' + brl(vs[k]); }).join(' · ') + ' no Pix';
   }
   var memI = {};
   function itensCard(id, url){
