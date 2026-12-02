@@ -146,7 +146,13 @@
   st.textContent = '.old-price-wrap .tag-discount{display:none!important}.old-price-wrap{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}.product-price .old-price-wrap{justify-content:center}.new-old-price span{text-decoration:line-through;color:#999!important}'
    + '.cw-eco{background:#16A34A;color:#fff;font-weight:800;font-size:11px;padding:2px 8px;border-radius:10px;white-space:nowrap;line-height:1.4}'
    + '#form_comprar .cw-eco{font-size:13px;padding:3px 10px}'
-   + '.cwod-c.cwav .cwod-off{display:none!important}';
+   + '.cwod-c.cwav .cwod-off{display:none!important}'
+   + '.cw-et-box{position:relative}'
+   + '.cw-et{position:absolute;left:3%;bottom:3%;background:#111;color:#fff;border-radius:10px;padding:6px 14px 8px;z-index:6;line-height:1.1;pointer-events:none;text-align:left}'
+   + '.cw-et s{display:block;color:#aaa;font-size:15px;font-weight:600}.cw-et b{display:block;font-size:30px;font-weight:800;color:#fff}'
+   + '.cw-et-p{position:absolute;right:3%;top:3%;background:#16A34A;color:#fff;font-weight:800;font-size:17px;line-height:1.3;padding:3px 11px;border-radius:14px;z-index:6;pointer-events:none}'
+   + '.cw-et-p.cw-sm{font-size:12px;padding:2px 8px;border-radius:10px}'
+   + '@media(max-width:768px){.cw-et{padding:4px 10px 6px;border-radius:8px}.cw-et s{font-size:12px}.cw-et b{font-size:22px}.cw-et-p{font-size:14px}.cw-et-p.cw-sm{font-size:11px}}';
   document.head.appendChild(st);
   var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
   function num(t){ var m = String(t||'').replace(/\./g,'').match(/(\d+),(\d{2})/); return m ? +(m[1]+'.'+m[2]) : 0; }
@@ -199,7 +205,39 @@
       if (!o) { o = document.createElement('div'); o.className = 'new-old-price'; o.innerHTML = '<span></span>'; w.insertBefore(o, w.firstChild); }
       o.querySelector('span').textContent = brl(s);
       pilula(w, Math.round((s - pix) * 100) / 100);
+      etiqueta(b, s, pix, doc === document);
     });
+  }
+  /* Etiqueta por cima da foto do kit (02/12/2026): pagina do kit = Pix + riscado (a % ja aparece na tag cw-kit-de), vitrine = so a %. A arte do kit e limpa. */
+  function posEt(sl, e){
+    var i = sl.querySelector('img'); if (!i || !i.naturalWidth || !i.clientWidth) return;
+    var W = i.clientWidth, H = i.clientHeight, cs = getComputedStyle(i), nw = i.naturalWidth, nh = i.naturalHeight, k = W / nw;
+    if (cs.objectFit === 'contain' || cs.objectFit === 'scale-down') k = Math.min(W / nw, H / nh); else if (cs.objectFit === 'cover') k = Math.max(W / nw, H / nh); else if (cs.objectFit === 'fill') k = 0;
+    var dw = k ? nw * k : W, dh = k ? nh * k : H, op = (cs.objectPosition || '50% 50%').split(' ');
+    var px = parseFloat(op[0]) / 100, py = parseFloat(op[1] || op[0]) / 100; if (isNaN(px)) px = .5; if (isNaN(py)) py = .5;
+    var ri = i.getBoundingClientRect(), rs = sl.getBoundingClientRect();
+    var x = ri.left - rs.left + (W - dw) * px, y = ri.top - rs.top + (H - dh) * py;
+    e.style.left = Math.round(x + dw * 0.03) + 'px'; e.style.bottom = 'auto';
+    e.style.top = Math.round(y + dh * 0.97 - e.offsetHeight) + 'px';
+  }
+  function etiqueta(b, s, pix, pag){
+    var pc = Math.round((1 - pix / s) * 100); if (!(pc >= 1)) return;
+    if (pag) {
+      var sl = document.querySelector('.product-gallery .product-images .image.swiper-slide:not(.swiper-slide-duplicate)');
+      if (!sl || sl.querySelector('.cw-et')) return;
+      sl.classList.add('cw-et-box');
+      var e = document.createElement('div'); e.className = 'cw-et';
+      e.innerHTML = '<s></s><b></b>'; e.querySelector('s').textContent = brl(s); e.querySelector('b').textContent = brl(pix);
+      sl.appendChild(e);
+      var f = function(){ posEt(sl, e); }; f();
+      var i = sl.querySelector('img'); if (i) i.addEventListener('load', f);
+      window.addEventListener('resize', f); setTimeout(f, 800); setTimeout(f, 2500);
+    } else {
+      var cd = b.closest('div.product[data-ga4-id]'), im = cd && cd.querySelector('.image');
+      if (!im || im.querySelector('.cw-et-p')) return;
+      im.classList.add('cw-et-box');
+      var q = document.createElement('div'); q.className = 'cw-et-p cw-sm'; q.textContent = '-' + pc + '%'; im.appendChild(q);
+    }
   }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
     es.forEach(function(e){ if (!e.isIntersecting) return; io.unobserve(e.target); var f = e.target._cwk; if (f) f(); });
