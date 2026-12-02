@@ -230,6 +230,9 @@
       e.innerHTML = '<s></s><b></b>'; e.querySelector('s').textContent = brl(s); e.querySelector('b').textContent = brl(pix);
       sl.appendChild(e);
       var f = function(){ posEt(sl, e); }; f();
+      /* a descricao do kit tinha a arte antiga (com preco) embutida: troca pela foto principal atual */
+      var mi = sl.querySelector('img'), mu = mi && (mi.getAttribute('data-src') || mi.src);
+      if (mu) [].forEach.call(document.querySelectorAll('#descricao img'), function(x){ var u = x.getAttribute('src') || ''; if (/img_prod\/920697\/.*_1_\d{14}_/.test(u) && u !== mu) x.setAttribute('src', mu); });
       var i = sl.querySelector('img'); if (i) i.addEventListener('load', f);
       window.addEventListener('resize', f); setTimeout(f, 800); setTimeout(f, 2500);
     } else {
