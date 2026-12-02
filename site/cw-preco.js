@@ -229,11 +229,19 @@
       return { n: (a ? a.textContent : '').replace(/\s+/g, ' ').trim(), h: a && a.getAttribute ? (a.getAttribute('href') || '') : '', p: +(li.getAttribute('data-price') || 0) };
     }).filter(function(x){ return x.p > 0 && !BRINDE.test(x.n); });
   }
-  function textoKit(its, pix){
+  function textoKit(its, pix, nomeKit){
     if (!its || !its.length || !pix) return '';
-    var curto = function(t){ t = t.split(' (')[0].split(' - ')[0].replace(/^100%\s+/i, '').replace(/\b(Refil|Pote|Novos Sabores|Hipercal[oó]rico)\b/gi, '').replace(/\s+/g, ' ').trim(); return t.split(' ').slice(0, 3).join(' '); };
+    var limpa = function(t){ return t.replace(/^\s*kit\s+/i, '').replace(/^\s*\d+\s+/, '').replace(/\b\d+([,.]\d+)?\s?(kg|g|ml)\b/gi, '').replace(/\s+/g, ' ').trim(); };
+    var nz = function(t){ return t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(function(w){ return w.length > 1; }); };
+    var partes = String(nomeKit || '').split(' + ').map(limpa).filter(Boolean);
+    var curto = function(t){
+      if (partes.length === its.length) { var wi = nz(t), best = '', bs = 0; partes.forEach(function(pt){ var sc = nz(pt).filter(function(w){ return wi.indexOf(w) >= 0; }).length; if (sc > bs) { bs = sc; best = pt; } }); if (best) return best.split(' ').slice(0, 4).join(' '); }
+      t = t.split(' (')[0].split(' - ')[0].replace(/^100%\s+/i, '').replace(/\b(Refil|Pote|Novos Sabores|Hipercal[oó]rico)\b/gi, '').replace(/\s+/g, ' ').trim(); return t.split(' ').slice(0, 3).join(' ');
+    };
     var vs = its.map(function(x){ return Math.round(x.p * 0.94 * 100) / 100; }), so = vs.reduce(function(a, c){ return a + c; }, 0);
     if (its.length === 1) { var q = Math.round(pix / vs[0]); return q > 1 && Math.abs(pix / q - vs[0]) < 0.06 ? 'No kit: ' + brl(Math.round(pix / q * 100) / 100) + ' cada no Pix' : ''; }
+    var mn = Math.min.apply(null, its.map(function(x){ return x.p; })), mxp = Math.max.apply(null, its.map(function(x){ return x.p; }));
+    if (mxp - mn <= 0.1) { var ig = Math.round(pix / its.length * 100) / 100; vs = vs.map(function(){ return ig; }); so = pix; }
     var dif = Math.round((pix - so) * 100) / 100;
     if (Math.abs(dif) <= 0.05) { var mx = vs.indexOf(Math.max.apply(null, vs)); vs[mx] = Math.round((vs[mx] + dif) * 100) / 100; }
     var iguais = its.every(function(x){ return x.h && x.h === its[0].h && x.p === its[0].p; });
@@ -257,7 +265,7 @@
       /* linha "No kit: ..." embaixo da foto, com o valor de cada produto no Pix (opcao B do Juliano, 02/12) */
       var sl = document.querySelector('.product-gallery .product-images .image.swiper-slide:not(.swiper-slide-duplicate)');
       if (sl && !document.querySelector('.cw-nokit')) {
-        var its = itensKit(document), txt = textoKit(its, pix);
+        var h1k = document.querySelector('h1'), its = itensKit(document), txt = textoKit(its, pix, h1k ? h1k.textContent : '');
         if (txt) {
           var ln = document.createElement('div'); ln.className = 'cw-nokit'; ln.textContent = txt;
           sl.classList.add('cw-et-box'); sl.appendChild(ln);
@@ -275,7 +283,7 @@
       var q = document.createElement('div'); q.className = 'cw-et-p cw-sm'; q.textContent = '-' + pc + '%'; im.appendChild(q);
       var ak = cd.querySelector('a.product-button[href*="/kits-e-combos/"]');
       if (ak && !cd.querySelector('.cw-nokit-c')) itensCard(cd.getAttribute('data-ga4-id'), ak.getAttribute('href')).then(function(its){
-        var t = textoKit(its, pix); if (!t || cd.querySelector('.cw-nokit-c')) return;
+        var t = textoKit(its, pix, (cd.querySelector('.product-name') || {}).textContent || ''); if (!t || cd.querySelector('.cw-nokit-c')) return;
         var l = document.createElement('div'); l.className = 'cw-nokit-c'; l.textContent = t.replace(/^No kit: /, '');
         im.parentNode.insertBefore(l, im.nextSibling);
       });
