@@ -153,7 +153,7 @@
    + '.cw-et-p{position:absolute;right:3%;top:3%;background:#16A34A;color:#fff;font-weight:800;font-size:17px;line-height:1.3;padding:3px 11px;border-radius:14px;z-index:6;pointer-events:none}'
    + '.cw-et-p.cw-sm{font-size:12px;padding:2px 8px;border-radius:10px}'
    + '.cw-nokit{position:absolute;left:4%;right:4%;font-size:13px;font-weight:600;color:#555;line-height:1.35;text-align:center;z-index:6;pointer-events:none}@media(max-width:768px){.cw-nokit{font-size:12px}}'
-   + '.cw-nokit-c{font-size:12px;font-weight:600;color:#666;line-height:1.3;text-align:center;margin:6px 4px 2px}@media(max-width:768px){.cw-nokit-c{font-size:10.5px}}'
+   + '.cw-cg .product-gallery .tag-discount{display:none!important}.cw-nokit-c{font-size:12px;font-weight:600;color:#666;line-height:1.3;text-align:center;margin:6px 4px 2px}@media(max-width:768px){.cw-nokit-c{font-size:10.5px}}'
    + '@media(max-width:768px){.cw-et{padding:4px 10px 6px;border-radius:8px}.cw-et s{font-size:12px}.cw-et b{font-size:22px}.cw-et-p{font-size:14px}.cw-et-p.cw-sm{font-size:11px}}';
   document.head.appendChild(st);
   var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
@@ -264,32 +264,57 @@
     var ri = i.getBoundingClientRect(), rs = sl.getBoundingClientRect(), y = ri.top - rs.top + (H - dh) / 2;
     e.style.top = Math.round(Math.min(y + dh + 6, rs.height - e.offsetHeight - 4)) + 'px';
   }
+  /* Plano dos kits (planilha "Kits · valor de cada produto no kit (foto)", 02/12): tipo KIT ou COMPRE & GANHE e o valor de cada produto no kit.
+     Compre & Ganhe: nada escrito na foto (so o circulo do brinde). KIT: % na vitrine + linha com o valor de cada produto, so se a soma fechar com o Pix do kit. */
+  var PLAN_ID = '1PBvczURbE_nl7XSItTK_MC4T53IOvNQx4RAvlllhETU', planoP = null;
+  function nnum(v){ v = String(v == null ? '' : v).trim(); if (!v) return null; if (v.indexOf(',') >= 0) v = v.replace(/\./g, '').replace(',', '.'); var x = parseFloat(v); return isNaN(x) ? null : x; }
+  function csvLinhas(t){ var L = [], r = [], c = '', q = false; for (var i = 0; i < t.length; i++) { var ch = t[i]; if (q) { if (ch === '"') { if (t[i+1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"') q = true; else if (ch === ',') { r.push(c); c = ''; } else if (ch === '\n') { r.push(c); L.push(r); r = []; c = ''; } else if (ch !== '\r') c += ch; } if (c || r.length) { r.push(c); L.push(r); } return L; }
+  function planoDeCsv(t){ var P = {}; csvLinhas(t).slice(1).forEach(function(r){ var id = String(r[1] || '').trim(); if (!/^\d+$/.test(id)) return; var its = []; for (var j = 0; j < 3; j++) { var nm = (r[6 + 4*j] || '').trim(); if (nm) its.push({ n: nm, q: parseInt(r[7 + 4*j], 10) || 1, v: nnum(r[9 + 4*j]) }); } P[id] = { t: /COMPRE/i.test(r[3] || '') ? 'cg' : 'kit', i: its }; }); return P; }
+  function plano(){
+    if (planoP) return planoP;
+    try { var c = JSON.parse(localStorage.getItem('cwplano') || 'null'); if (c && Date.now() - c.t < 6e5) return (planoP = Promise.resolve(c.v)); } catch(e){}
+    var salva = function(P){ try { localStorage.setItem('cwplano', JSON.stringify({v:P, t:Date.now()})); } catch(e){} return P; };
+    return (planoP = fetch('https://docs.google.com/spreadsheets/d/' + PLAN_ID + '/gviz/tq?tqx=out:csv&gid=0').then(function(x){ if (!x.ok) throw 0; return x.text(); }).then(function(t){ if (/<html/i.test(t)) throw 0; return salva(planoDeCsv(t)); })
+      .catch(function(){ return fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(x){ return x.json(); }).then(salva); })
+      .catch(function(){ return {}; }));
+  }
+  function textoPlano(e, pix){
+    if (!e || e.t !== 'kit' || !e.i || !e.i.length || !pix) return '';
+    if (e.i.some(function(x){ return x.v == null; })) return '';
+    var soma = e.i.reduce(function(a, x){ return a + x.q * x.v; }, 0); if (Math.abs(soma - pix) > 0.05) return '';
+    var pagos = e.i.filter(function(x){ return x.v > 0; }), brindes = e.i.filter(function(x){ return !(x.v > 0); });
+    var txt = pagos.every(function(x){ return Math.abs(x.v - pagos[0].v) < 0.005; }) ? brl(pagos[0].v) + ' cada'
+      : pagos.map(function(x){ return x.n + ' ' + brl(x.v) + (x.q > 1 ? ' cada' : ''); }).join(' · ');
+    txt += ' no Pix';
+    if (brindes.length) txt += ' + ' + brindes.map(function(x){ return x.n; }).join(' e ') + ' de brinde';
+    return txt;
+  }
   function etiqueta(b, s, pix, pag){
-    var pc = Math.round((1 - pix / s) * 100); if (!(pc >= 1)) return;
+    var pc = Math.round((1 - pix / s) * 100);
     if (pag) {
-      /* linha "No kit: ..." embaixo da foto, com o valor de cada produto no Pix (opcao B do Juliano, 02/12) */
       var sl = document.querySelector('.product-gallery .product-images .image.swiper-slide:not(.swiper-slide-duplicate)');
-      if (sl && !document.querySelector('.cw-nokit')) {
-        var h1k = document.querySelector('h1'), its = itensKit(document), txt = textoKit(its, pix, h1k ? h1k.textContent : '');
-        if (txt) {
-          var ln = document.createElement('div'); ln.className = 'cw-nokit'; ln.textContent = txt;
-          sl.classList.add('cw-et-box'); sl.appendChild(ln);
-          var fz = function(){ posNk(sl, ln); }; fz(); var i2 = sl.querySelector('img'); if (i2) i2.addEventListener('load', fz);
-          window.addEventListener('resize', fz); setTimeout(fz, 800); setTimeout(fz, 2500);
-        }
-      }
+      var pidEl = document.querySelector('[data-product-kit-id][data-product-id]'), kid = pidEl ? pidEl.getAttribute('data-product-id') : '';
+      plano().then(function(P){
+        var e = P[kid]; if (e && e.t === 'cg') { document.documentElement.classList.add('cw-cg'); return; }
+        var txt = textoPlano(e, pix); if (!sl || !txt || document.querySelector('.cw-nokit')) return;
+        var ln = document.createElement('div'); ln.className = 'cw-nokit'; ln.textContent = txt;
+        sl.classList.add('cw-et-box'); sl.appendChild(ln);
+        var fz = function(){ posNk(sl, ln); }; fz(); var i2 = sl.querySelector('img'); if (i2) i2.addEventListener('load', fz);
+        window.addEventListener('resize', fz); setTimeout(fz, 800); setTimeout(fz, 2500);
+      });
       /* a descricao do kit tinha a arte antiga (com preco) embutida: troca pela foto principal atual */
       var mi = sl && sl.querySelector('img'), mu = mi && (mi.getAttribute('data-src') || mi.src);
       if (mu) [].forEach.call(document.querySelectorAll('#descricao img'), function(x){ var u = x.getAttribute('src') || ''; if (/img_prod\/920697\/.*_1_\d{14}_/.test(u) && u !== mu) x.setAttribute('src', mu); });
     } else {
       var cd = b.closest('div.product[data-ga4-id]'), im = cd && cd.querySelector('.image');
       if (!im || im.querySelector('.cw-et-p')) return;
-      im.classList.add('cw-et-box');
-      var q = document.createElement('div'); q.className = 'cw-et-p cw-sm'; q.textContent = '-' + pc + '%'; im.appendChild(q);
-      var ak = cd.querySelector('a.product-button[href*="/kits-e-combos/"]');
-      if (ak && !cd.querySelector('.cw-nokit-c')) itensCard(cd.getAttribute('data-ga4-id'), ak.getAttribute('href')).then(function(its){
-        var t = textoKit(its, pix, (cd.querySelector('.product-name') || {}).textContent || ''); if (!t || cd.querySelector('.cw-nokit-c')) return;
-        var l = document.createElement('div'); l.className = 'cw-nokit-c'; l.textContent = t.replace(/^No kit: /, '');
+      var id = cd.getAttribute('data-ga4-id');
+      plano().then(function(P){
+        var e = P[id]; if (!e || e.t !== 'kit' || im.querySelector('.cw-et-p')) return;
+        im.classList.add('cw-et-box');
+        if (pc >= 1) { var q = document.createElement('div'); q.className = 'cw-et-p cw-sm'; q.textContent = '-' + pc + '%'; im.appendChild(q); }
+        var t = textoPlano(e, pix); if (!t || cd.querySelector('.cw-nokit-c')) return;
+        var l = document.createElement('div'); l.className = 'cw-nokit-c'; l.textContent = t;
         im.parentNode.insertBefore(l, im.nextSibling);
       });
     }
