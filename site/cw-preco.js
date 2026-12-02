@@ -152,7 +152,7 @@
    + '.cw-et s{display:block;color:#aaa;font-size:15px;font-weight:600}.cw-et b{display:block;font-size:30px;font-weight:800;color:#fff}'
    + '.cw-et-p{position:absolute;right:3%;top:3%;background:#16A34A;color:#fff;font-weight:800;font-size:17px;line-height:1.3;padding:3px 11px;border-radius:14px;z-index:6;pointer-events:none}'
    + '.cw-et-p.cw-sm{font-size:12px;padding:2px 8px;border-radius:10px}'
-   + '.cw-nokit{font-size:13px;font-weight:600;color:#555;line-height:1.4;margin:8px 0 4px;text-align:center}'
+   + '.cw-nokit{position:absolute;left:4%;right:4%;font-size:13px;font-weight:600;color:#555;line-height:1.35;text-align:center;z-index:6;pointer-events:none}@media(max-width:768px){.cw-nokit{font-size:12px}}'
    + '@media(max-width:768px){.cw-et{padding:4px 10px 6px;border-radius:8px}.cw-et s{font-size:12px}.cw-et b{font-size:22px}.cw-et-p{font-size:14px}.cw-et-p.cw-sm{font-size:11px}}';
   document.head.appendChild(st);
   var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
@@ -221,25 +221,34 @@
     e.style.left = Math.round(x + dw * 0.03) + 'px'; e.style.bottom = 'auto';
     e.style.top = Math.round(y + dh * 0.97 - e.offsetHeight) + 'px';
   }
+  function posNk(sl, e){
+    var i = sl.querySelector('img'); if (!i || !i.naturalWidth || !i.clientWidth) return;
+    var W = i.clientWidth, H = i.clientHeight, nw = i.naturalWidth, nh = i.naturalHeight, k = Math.min(W / nw, H / nh), dh = nh * k;
+    var ri = i.getBoundingClientRect(), rs = sl.getBoundingClientRect(), y = ri.top - rs.top + (H - dh) / 2;
+    e.style.top = Math.round(Math.min(y + dh + 6, rs.height - e.offsetHeight - 4)) + 'px';
+  }
   function etiqueta(b, s, pix, pag){
     var pc = Math.round((1 - pix / s) * 100); if (!(pc >= 1)) return;
     if (pag) {
       /* linha "No kit: ..." embaixo da foto, com o valor de cada produto no Pix (opcao B do Juliano, 02/12) */
       var sl = document.querySelector('.product-gallery .product-images .image.swiper-slide:not(.swiper-slide-duplicate)');
-      var gal = document.querySelector('.product-gallery');
-      if (gal && !document.querySelector('.cw-nokit')) {
+      if (sl && !document.querySelector('.cw-nokit')) {
         var its = [].slice.call(document.querySelectorAll('li.tray-kit-item')).map(function(li){
           var a = li.querySelector('.tray-kit-name a') || li.querySelector('.tray-kit-name');
           return { n: (a ? a.textContent : '').replace(/\s+/g, ' ').trim(), h: a && a.getAttribute ? (a.getAttribute('href') || '') : '', p: +(li.getAttribute('data-price') || 0) };
         }).filter(function(x){ return x.p > 0 && !BRINDE.test(x.n); });
         if (its.length) {
           var curto = function(t){ t = t.split(' (')[0].split(' - ')[0].replace(/^100%\s+/i, '').replace(/\b(Refil|Pote|Novos Sabores|Hipercal[oó]rico)\b/gi, '').replace(/\s+/g, ' ').trim(); return t.split(' ').slice(0, 3).join(' '); };
-          var px = function(v){ return brl(Math.round(v * 0.94 * 100) / 100); };
+          var vs = its.map(function(x){ return Math.round(x.p * 0.94 * 100) / 100; }), so = vs.reduce(function(a, c){ return a + c; }, 0), dif = Math.round((pix - so) * 100) / 100;
+          if (Math.abs(dif) <= 0.05) { var mx = vs.indexOf(Math.max.apply(null, vs)); vs[mx] = Math.round((vs[mx] + dif) * 100) / 100; }
+          its.forEach(function(x, k){ x.v = vs[k]; });
           var iguais = its.every(function(x){ return x.h && x.h === its[0].h && x.p === its[0].p; });
-          var txt = iguais && its.length > 1 ? 'No kit: ' + px(its[0].p) + ' cada no Pix'
-            : 'No kit: ' + its.map(function(x){ return curto(x.n) + ' ' + px(x.p); }).join(' · ') + ' no Pix';
+          var txt = iguais && its.length > 1 ? 'No kit: ' + brl(its[0].v) + ' cada no Pix'
+            : 'No kit: ' + its.map(function(x){ return curto(x.n) + ' ' + brl(x.v); }).join(' · ') + ' no Pix';
           var ln = document.createElement('div'); ln.className = 'cw-nokit'; ln.textContent = txt;
-          gal.parentNode.insertBefore(ln, gal.nextSibling);
+          sl.classList.add('cw-et-box'); sl.appendChild(ln);
+          var fz = function(){ posNk(sl, ln); }; fz(); var i2 = sl.querySelector('img'); if (i2) i2.addEventListener('load', fz);
+          window.addEventListener('resize', fz); setTimeout(fz, 800); setTimeout(fz, 2500);
         }
       }
       /* a descricao do kit tinha a arte antiga (com preco) embutida: troca pela foto principal atual */
