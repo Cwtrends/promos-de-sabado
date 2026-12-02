@@ -312,9 +312,7 @@
         var e = P[id]; if (!e || e.t !== 'kit' || im.querySelector('.cw-et-p')) return;
         im.classList.add('cw-et-box');
         if (pc >= 1) { var q = document.createElement('div'); q.className = 'cw-et-p cw-sm'; q.textContent = '-' + pc + '%'; im.appendChild(q); }
-        var t = textoPlano(e, pix); if (!t || cd.querySelector('.cw-nokit-c')) return;
-        var l = document.createElement('div'); l.className = 'cw-nokit-c'; l.textContent = t;
-        im.parentNode.insertBefore(l, im.nextSibling);
+        /* vitrine: so a %. O valor de cada produto fica so na pagina do kit (Juliano 02/12 13h52: na vitrine poluia) */
       });
     }
   }
