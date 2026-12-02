@@ -152,6 +152,7 @@
    + '.cw-et s{display:block;color:#aaa;font-size:15px;font-weight:600}.cw-et b{display:block;font-size:30px;font-weight:800;color:#fff}'
    + '.cw-et-p{position:absolute;right:3%;top:3%;background:#16A34A;color:#fff;font-weight:800;font-size:17px;line-height:1.3;padding:3px 11px;border-radius:14px;z-index:6;pointer-events:none}'
    + '.cw-et-p.cw-sm{font-size:12px;padding:2px 8px;border-radius:10px}'
+   + '.cw-nokit{font-size:13px;font-weight:600;color:#555;line-height:1.4;margin:8px 0 4px;text-align:center}'
    + '@media(max-width:768px){.cw-et{padding:4px 10px 6px;border-radius:8px}.cw-et s{font-size:12px}.cw-et b{font-size:22px}.cw-et-p{font-size:14px}.cw-et-p.cw-sm{font-size:11px}}';
   document.head.appendChild(st);
   var BRINDE = /coqueteleira|camiseta|garrafa|squeeze|brinde/i;
@@ -223,18 +224,27 @@
   function etiqueta(b, s, pix, pag){
     var pc = Math.round((1 - pix / s) * 100); if (!(pc >= 1)) return;
     if (pag) {
+      /* linha "No kit: ..." embaixo da foto, com o valor de cada produto no Pix (opcao B do Juliano, 02/12) */
       var sl = document.querySelector('.product-gallery .product-images .image.swiper-slide:not(.swiper-slide-duplicate)');
-      if (!sl || sl.querySelector('.cw-et')) return;
-      sl.classList.add('cw-et-box');
-      var e = document.createElement('div'); e.className = 'cw-et';
-      e.innerHTML = '<s></s><b></b>'; e.querySelector('s').textContent = brl(s); e.querySelector('b').textContent = brl(pix);
-      sl.appendChild(e);
-      var f = function(){ posEt(sl, e); }; f();
+      var gal = document.querySelector('.product-gallery');
+      if (gal && !document.querySelector('.cw-nokit')) {
+        var its = [].slice.call(document.querySelectorAll('li.tray-kit-item')).map(function(li){
+          var a = li.querySelector('.tray-kit-name a') || li.querySelector('.tray-kit-name');
+          return { n: (a ? a.textContent : '').replace(/\s+/g, ' ').trim(), h: a && a.getAttribute ? (a.getAttribute('href') || '') : '', p: +(li.getAttribute('data-price') || 0) };
+        }).filter(function(x){ return x.p > 0 && !BRINDE.test(x.n); });
+        if (its.length) {
+          var curto = function(t){ t = t.split(' (')[0].split(' - ')[0].replace(/^100%\s+/i, '').replace(/\b(Refil|Pote|Novos Sabores|Hipercal[oó]rico)\b/gi, '').replace(/\s+/g, ' ').trim(); return t.split(' ').slice(0, 3).join(' '); };
+          var px = function(v){ return brl(Math.round(v * 0.94 * 100) / 100); };
+          var iguais = its.every(function(x){ return x.h && x.h === its[0].h && x.p === its[0].p; });
+          var txt = iguais && its.length > 1 ? 'No kit: ' + px(its[0].p) + ' cada no Pix'
+            : 'No kit: ' + its.map(function(x){ return curto(x.n) + ' ' + px(x.p); }).join(' · ') + ' no Pix';
+          var ln = document.createElement('div'); ln.className = 'cw-nokit'; ln.textContent = txt;
+          gal.parentNode.insertBefore(ln, gal.nextSibling);
+        }
+      }
       /* a descricao do kit tinha a arte antiga (com preco) embutida: troca pela foto principal atual */
-      var mi = sl.querySelector('img'), mu = mi && (mi.getAttribute('data-src') || mi.src);
+      var mi = sl && sl.querySelector('img'), mu = mi && (mi.getAttribute('data-src') || mi.src);
       if (mu) [].forEach.call(document.querySelectorAll('#descricao img'), function(x){ var u = x.getAttribute('src') || ''; if (/img_prod\/920697\/.*_1_\d{14}_/.test(u) && u !== mu) x.setAttribute('src', mu); });
-      var i = sl.querySelector('img'); if (i) i.addEventListener('load', f);
-      window.addEventListener('resize', f); setTimeout(f, 800); setTimeout(f, 2500);
     } else {
       var cd = b.closest('div.product[data-ga4-id]'), im = cd && cd.querySelector('.image');
       if (!im || im.querySelector('.cw-et-p')) return;
