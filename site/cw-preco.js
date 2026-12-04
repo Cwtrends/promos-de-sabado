@@ -19,6 +19,13 @@
   function run(){
     [].forEach.call(document.querySelectorAll('.rebuilded-price'), function(b){
       var card = txt(b.querySelector('.price-card')), parc = txt(b.querySelector('.price-plots')) || '6x';
+      // 04/12: na página do produto com sabores a Tray não manda .price-card; cartão = Pix / 0,94 (regra da loja), senão parcela x vezes
+      if (!card) {
+        var num = function(s){ s = String(s || '').replace(/[^\d,]/g, '').replace(',', '.'); return s ? parseFloat(s) : 0; };
+        var v = num(txt(b.querySelector('.price-avista'))) / 0.94;
+        if (!v) v = num(txt(b.querySelector('.price-a-part'))) * (parseInt(parc, 10) || 0);
+        if (v) card = 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
+      }
       if (!card) return;
       var linha = 'ou ' + card + ' em até ' + parc + ' sem juros';
       var pc = b.querySelector('.cw-pc');
