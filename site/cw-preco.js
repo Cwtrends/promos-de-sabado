@@ -22,9 +22,10 @@
       // 04/12: cartão = Pix / 0,94 SEMPRE (regra da loja), em todo lugar (página, vitrine, busca, home).
       // A Tray manda .price-card errado no card de produto com sabor (preço cheio 297,76) e não manda na página do produto.
       var num = function(s){ s = String(s || '').replace(/[^\d,]/g, '').replace(',', '.'); return s ? parseFloat(s) : 0; };
-      var v = num(txt(b.querySelector('.price-avista'))) / 0.94;
-      if (v) card = 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
-      else card = txt(b.querySelector('.price-card'));
+      // Se a Tray mandou o cartão e ele bate com Pix ÷ 0,94 (diferença de centavos), usa o da Tray (é o que cobra no checkout).
+      var v = num(txt(b.querySelector('.price-avista'))) / 0.94, tc = txt(b.querySelector('.price-card')), tv = num(tc);
+      if (tv && (!v || Math.abs(tv - v) <= 0.05)) card = tc;
+      else if (v) card = 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
       if (!card) return;
       var linha = 'ou ' + card + ' em até ' + parc + ' sem juros';
       var pc = b.querySelector('.cw-pc');
