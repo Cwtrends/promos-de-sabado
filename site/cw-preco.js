@@ -200,8 +200,13 @@
   function caixa(b){ return b.parentElement || b; }
   function avulso(b){
     var z = caixa(b), de = z.querySelector('.new-old-price span'), pix = num((b.querySelector('.price-avista')||{}).textContent);
-    var v = de ? num(de.textContent) : 0; if (!v || !pix || v <= pix) return false;
-    var w = z.querySelector('.old-price-wrap'); if (w && v - pix > 0.5) pilula(w, Math.round((v - pix) * 100) / 100);
+    var v = de ? (+de.getAttribute('data-cwde') || num(de.textContent)) : 0; if (!v || !pix || v <= pix) return false;
+    /* 05/12: Pix com Pix. O "de" riscado vira o preço cheio no Pix (cheio x 0,94) e o Economize compara Pix com Pix */
+    if (!de.getAttribute('data-cwde')) de.setAttribute('data-cwde', v);
+    var vp = Math.round(v * 0.94 * 10) / 10, w = z.querySelector('.old-price-wrap');
+    if (vp - pix <= 0.5) { if (w) w.style.display = 'none'; return true; }
+    de.textContent = brl(vp);
+    if (w) pilula(w, Math.round((vp - pix) * 100) / 100);
     return true;
   }
   function kit(b, id, url, nome, doc){
@@ -371,7 +376,8 @@
       if (/KIT/.test((c.querySelector('.cwod-tag')||{}).textContent || '')) { c.setAttribute('data-cwav', '1'); return; }
       c.setAttribute('data-cwav', '1');
       if (!s || !pix) return;
-      var v = num(s.textContent); if (v - pix <= 0.5) return;
+      var v = Math.round(num(s.textContent) * 0.94 * 10) / 10; if (v - pix <= 0.5) { s.style.display = 'none'; return; }
+      s.textContent = brl(v); /* 05/12: Pix com Pix */
       var a = c.querySelector('.cwod-im'); if (!a || a.querySelector('.cwod-eco')) return;
       var e = document.createElement('span'); e.className = 'cwod-eco'; e.textContent = 'Economize ' + brl(r90(v - pix));
       a.appendChild(e); c.classList.add('cweco', 'cwav');
