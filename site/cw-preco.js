@@ -502,3 +502,24 @@
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 150); }).observe(document.documentElement, {childList:true, subtree:true});
   run();
 })();
+
+/* Faixa do topo (brinde da pasta) e nota do Google com o mesmo número em todo o site · 05/12/2026 */
+(function(){
+  if (window.cwTxt0512) return; window.cwTxt0512 = 1;
+  var TOPO = '🎁 Compras a partir de R$ 199,90 no Pix em itens fora da promoção ganham uma Pasta de Amendoim';
+  var AV = '3.227';
+  function topo(){ var a = document.querySelector('.top-header a'); if (a && /212,66/.test(a.textContent)) a.textContent = TOPO; }
+  function nota(){
+    [].forEach.call(document.querySelectorAll('p, span.sobre-a-loja, div.text'), function(e){
+      if (e.children.length || e.getAttribute('data-cwav5')) return;
+      var t = e.textContent, n = t
+        .replace(/mais de 3\.000 avaliações 5 estrelas/i, 'nota 5,0 no Google com ' + AV + ' avaliações')
+        .replace(/Mais de 3\.200 avaliações/, AV + ' avaliações')
+        .replace(/com mais de 3\.200 avaliações/, 'com ' + AV + ' avaliações');
+      if (n !== t) { e.textContent = n; e.setAttribute('data-cwav5', '1'); }
+    });
+  }
+  function tudo(){ try { topo(); nota(); } catch(e){} }
+  tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(tudo, 50); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+})();
