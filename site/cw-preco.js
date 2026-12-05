@@ -534,3 +534,47 @@
   tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(tudo, 50); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
+
+/* Compre & Ganhe de produto SEM sabor (a troca antiga só funciona com sabor) · 05/12/2026
+   Ômega 3 Dux 180 (4438) → kit 6558 com SmartDose; Creatina Probiótica 300g (4472) → kit 6560 com Strap.
+   Mesmas travas da troca antiga: com cupom não troca; kit sem estoque ou mais caro que o avulso, cai no avulso. */
+(function(){
+  if (window.cwTrocaNV) return; window.cwTrocaNV = 1;
+  var NV = {'4438': '6558', '4472': '6560'}, passa = false;
+  function sess(){ try { return cart.session(); } catch(e){ return ''; } }
+  function cupom(){ try { var a = JSON.parse(localStorage.getItem('cwCupomOk') || 'null'); if (a && a.code && a.s === sess()) return true; var c = JSON.parse(localStorage.getItem('cwCupomLink') || 'null'); if (c && c.code && Date.now() - c.ts < 6048e5) return true; } catch(e){} return false; }
+  function prod(id){ return fetch('/web_api/products/' + id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(j){ return j.Product; }); }
+  function preco(p){ var c = parseFloat(p.promotional_price) || 0; return c > 0 ? c : (parseFloat(p.price) || 0); }
+  function noCarrinho(kit){ return fetch('/web_api/carts/' + sess() + '?n=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(a){ var n = 0; (Array.isArray(a) ? a : []).forEach(function(x){ x = x.Cart; if (x.product_id === kit) n += parseInt(x.quantity, 10) || 0; }); return n; }).catch(function(){ return -1; }); }
+  function abre(){ var a = document.querySelectorAll('a.cart-toggle'); for (var i = 0; i < a.length; i++) if (a[i].offsetParent) { a[i].click(); break; } }
+  document.addEventListener('click', function(ev){
+    var bt = ev.target.closest && ev.target.closest('#button-buy'); if (!bt || passa) return;
+    var f = document.getElementById('form_comprar'); if (!f) return;
+    var m = String(f.getAttribute('action') || '').match(/IdProd=(\d+)/), id = m ? m[1] : '', kit = NV[id];
+    if (!kit || f.querySelector('input[name=variacao]') || cupom()) return;
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    var q = parseInt((f.querySelector('[name=quant]') || {}).value, 10) || 1;
+    var normal = function(){ passa = true; bt.click(); setTimeout(function(){ passa = false; }, 500); };
+    Promise.all([prod(kit), prod(id)]).then(function(r){
+      var K = r[0], A = r[1];
+      if (!K || String(K.available) !== '1' || (+K.stock || 0) < q || preco(K) > preco(A) + 0.01) return normal();
+      var url = String(K.url && (K.url.https || K.url.http) || '').replace(/^https?:\/\/[^/]+/, '');
+      return fetch(url, {credentials:'same-origin', cache:'no-cache'}).then(function(x){ return x.arrayBuffer(); }).then(function(b){
+        var d = new DOMParser().parseFromString(new TextDecoder(document.characterSet || 'windows-1252').decode(b), 'text/html'), kf = d.getElementById('form_comprar');
+        if (!kf || kf.querySelector('input[type=radio]')) return normal();
+        var body = new URLSearchParams();
+        [].forEach.call(kf.querySelectorAll('input'), function(i){ if (i.type === 'radio' || i.type === 'checkbox' || i.type === 'submit') return; body.append(i.name, i.name === 'quant' ? String(q) : i.value); });
+        if (!body.has('quant')) body.append('quant', String(q));
+        return noCarrinho(kit).then(function(antes){
+          if (antes < 0) return normal();
+          return fetch('/mvc/store/element/snippets/cart_preview/?loja=920697&callback=' + encodeURIComponent(kf.getAttribute('action')), {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest'}, body: body.toString()})
+            .then(function(){ return noCarrinho(kit); }).then(function(depois){
+              if (depois < antes + q) return normal();
+              try { window.dataLayer = window.dataLayer || []; dataLayer.push({event:'cw_troca_kit', produto:id, kit:kit, qtd:q, origem:'sem-sabor'}); } catch(e){}
+              abre();
+            });
+        });
+      });
+    }).catch(normal);
+  }, true);
+})();
