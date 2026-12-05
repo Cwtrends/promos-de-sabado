@@ -508,6 +508,7 @@
   if (window.cwTxt0512) return; window.cwTxt0512 = 1;
   var TOPO = '🎁 Compras a partir de R$ 199,90 no Pix em itens fora da promoção ganham uma Pasta de Amendoim';
   var AV = '3.227';
+  var st6 = document.createElement('style'); st6.textContent = 'html body .cw-eco,html body .cwod-eco{background:#E8F5E9!important;color:#1B5E20!important;font-weight:700!important;border-radius:6px!important}'; (document.head || document.documentElement).appendChild(st6); /* 05/12 selo opção B por cima do verde da cwl6css */
   function topo(){ var a = document.querySelector('.top-header a'); if (a && /212,66/.test(a.textContent)) a.textContent = TOPO; }
   function nota(){
     [].forEach.call(document.querySelectorAll('p, span.sobre-a-loja, div.text'), function(e){
