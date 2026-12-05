@@ -536,11 +536,11 @@
 })();
 
 /* Compre & Ganhe de produto SEM sabor (a troca antiga só funciona com sabor) · 05/12/2026
-   Ômega 3 Dux 180 (4438) → kit 6558 com SmartDose; Creatina Probiótica 300g (4472) → kit 6560 com Strap.
+   Ômega 3 Dux 180 (4438) → kit 6562 com SmartDose; Creatina Probiótica 300g (4472) → kit 6564 com Strap.
    Mesmas travas da troca antiga: com cupom não troca; kit sem estoque ou mais caro que o avulso, cai no avulso. */
 (function(){
   if (window.cwTrocaNV) return; window.cwTrocaNV = 1;
-  var NV = {'4438': '6558', '4472': '6560'}, passa = false;
+  var NV = {'4438': '6562', '4472': '6564'}, passa = false;
   function sess(){ try { return cart.session(); } catch(e){ return ''; } }
   function cupom(){ try { var a = JSON.parse(localStorage.getItem('cwCupomOk') || 'null'); if (a && a.code && a.s === sess()) return true; var c = JSON.parse(localStorage.getItem('cwCupomLink') || 'null'); if (c && c.code && Date.now() - c.ts < 6048e5) return true; } catch(e){} return false; }
   function prod(id){ return fetch('/web_api/products/' + id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(j){ return j.Product; }); }
