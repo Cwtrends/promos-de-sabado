@@ -958,7 +958,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function pid() { var f = document.getElementById('form_comprar'); var m = f && String(f.getAttribute('action') || '').match(/IdProd=(\d+)/); return m ? m[1] : ''; }
 
   function kits() {
-    return cache('cwKp2_lista', H, function () {
+    return cache('cwKp3_lista', H, function () {
       var pg = [1, 2, 3];
       return Promise.all(pg.map(function (p) { return get('/web_api/products?is_kit=1&available=1&limit=50&page=' + p).catch(function () { return {}; }); })).then(function (rs) {
         var v = [];
@@ -972,7 +972,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   function comp(k) {
-    return cache('cwKp2_c_' + k.id, 12 * H, function () {
+    return cache('cwKp3_c_' + k.id, 12 * H, function () {
       return get(k.url, 1).then(function (h) {
         var d = new DOMParser().parseFromString(h, 'text/html');
         return [].map.call(d.querySelectorAll('.tray-kit-item'), function (li) {
@@ -984,8 +984,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   function avulsoPix(ref) {
-    return cache('cwKp2_r_' + ref, 3 * H, function () {
-      return get('/web_api/products?reference=' + encodeURIComponent(ref)).then(function (j) { var p = (j.Products || []).map(function (x) { return x.Product; }).filter(function (x) { return x && String(x.reference || '').trim() === ref; })[0]; return p ? pixOf(p) : 0; });
+    return cache('cwKp3_r_' + ref, 3 * H, function () {
+      return get('/web_api/products?reference=' + encodeURIComponent(ref)).then(function (j) { var ps = (j.Products || []).map(function (x) { return x.Product; }), p = ps.filter(function (x) { return x && String(x.reference || '').trim() === ref; })[0] || (((j.paging || {}).total == 1) ? ps[0] : null); return p ? pixOf(p) : 0; });
     });
   }
 
