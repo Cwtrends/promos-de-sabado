@@ -804,7 +804,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var pagos = e.i.filter(function(x){ return x.v > 0; }), brindes = e.i.filter(function(x){ return !(x.v > 0); });
     if (!pagos.length) return null;
     var vs = pagos.map(function(x){ return x.v; }), l;
-    if (Math.max.apply(null, vs) - Math.min.apply(null, vs) < 0.01) l = [(pagos.length === 1 && brindes.length ? pagos[0].n + ' ' : '') + brl(vs[0]) + ' cada'];
+    if (Math.max.apply(null, vs) - Math.min.apply(null, vs) < 0.01) l = [brl(vs[0]) + ' cada'];
     else l = pagos.map(function(x){ return (x.q > 1 ? x.q + ' ' : '') + x.n + ' ' + brl(x.v) + (x.q > 1 ? ' cada' : ''); });
     brindes.forEach(function(x){ l.push(x.n + ' de brinde'); });
     if (l.length > 2) l = [l[0], l.slice(1).join(' · ')];
