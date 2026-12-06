@@ -935,6 +935,124 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   try {
     var ks = [], tot = 0;
     for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), n = (localStorage.getItem(k) || '').length; tot += n; ks.push([k, n]); }
-    if (tot > 1500000) ks.forEach(function(x){ if (/^(cwci\d*:|cweco2:|cwi2:|cwnk:|cw3t:)/.test(x[0])) localStorage.removeItem(x[0]); });
+    if (tot > 1500000) ks.forEach(function(x){ if (/^(cwci\d*:|cweco2:|cwi2:|cwnk:|cw3t:|cwKp_)/.test(x[0])) localStorage.removeItem(x[0]); });
   } catch(e){}
 })();
+
+
+/* CW: na página do produto, mostra todos os kits em que ele entra (preço do kit no Pix, quanto economiza, link). 06/12 */
+(function () {
+  if (window.cwKitsProdOn) return; window.cwKitsProdOn = 1;
+  if (/\/checkout|\/carrinho|\/loja\/carrinho/.test(location.pathname)) return;
+  var PIX = 0.94, H = 36e5, CATS_FORA = { 452: 1, 464: 1 }, STOP = { de: 1, da: 1, 'do': 1, e: 1, com: 1, em: 1, kit: 1, human: 1, health: 1, nutrition: 1, labs: 1, lab: 1 }, GEN = {}; 'whey protein proteina 100% 900g 1kg 300g 600g refil pote pre treino creatina 3w sache bar barra caixa zero'.split(' ').forEach(function (w) { GEN[w] = 1; });
+  function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function toks(s) { return norm(s).replace(/[^a-z0-9,% ]+/g, ' ').split(/\s+/).filter(function (t) { return t && !STOP[t]; }); }
+  function brl(n) { return 'R$ ' + n.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function pix(v) { return Math.round(v * PIX * 100) / 100; }
+  function eff(p) { var a = +p.price || 0, b = +p.promotional_price || 0; return b > 0 && b < a ? b : a; }
+  function eco(v) { var c = Math.floor(v * 100 + 1e-6) / 100, r = Math.floor(c); var f = c - r; return f >= 0.9 ? r + 0.9 : r; } /* termina em ,00 ou ,90, pra baixo */
+  function cache(k, ttl, fn) { var c = ls(k); if (c && Date.now() - c.t < ttl) return Promise.resolve(c.v); return fn().then(function (v) { ls(k, { t: Date.now(), v: v }); return v; }); }
+  function get(u, txt) { return fetch(u, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw r.status; return txt ? r.arrayBuffer().then(function (b) { return new TextDecoder('windows-1252').decode(b); }) : r.json(); }); }
+  function pid() { var f = document.getElementById('form_comprar'); var m = f && String(f.getAttribute('action') || '').match(/IdProd=(\d+)/); return m ? m[1] : ''; }
+
+  function kits() {
+    return cache('cwKp_lista', H, function () {
+      var pg = [1, 2, 3];
+      return Promise.all(pg.map(function (p) { return get('/web_api/products?is_kit=1&available=1&limit=50&page=' + p).catch(function () { return {}; }); })).then(function (rs) {
+        var v = [];
+        rs.forEach(function (j) { (j.Products || []).forEach(function (x) { var p = x.Product;
+          if (!p || String(p.available) !== '1' || CATS_FORA[p.category_id] || /gr[aá]tis\s*$/i.test(p.name)) return;
+          var u = (p.url && (p.url.https || p.url.http)) || ''; u = String(u).replace(/^https?:\/\/[^/]+/, '');
+          v.push({ id: p.id, br: /brinde\s*$/i.test(p.name), nome: p.name, url: u, pix: pix(eff(p)), img: (p.ProductImage && p.ProductImage[0] && (p.ProductImage[0].https || p.ProductImage[0].http)) || '' });
+        }); });
+        return v;
+      });
+    });
+  }
+  function comp(k) {
+    return cache('cwKp_c_' + k.id, 12 * H, function () {
+      return get(k.url, 1).then(function (h) {
+        var d = new DOMParser().parseFromString(h, 'text/html');
+        return [].map.call(d.querySelectorAll('.tray-kit-item'), function (li) {
+          var a = li.querySelector('.tray-kit-name a'), ref = ((li.querySelector('small') || {}).textContent || '').replace(/^\s*Ref:\s*/i, '').trim();
+          var labs = [].map.call(li.querySelectorAll('input[type=radio][name^=radioVariant]'), function (r) { if (r.disabled) return null; var lb = r.closest('label') || r.parentNode; return (lb ? lb.textContent : '').replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+          return { ref: ref, url: a ? String(a.getAttribute('href') || '').replace(/^https?:\/\/[^/]+/, '').split('?')[0] : '', nome: a ? a.textContent.replace(/\s+/g, ' ').trim() : '', sab: labs };
+        });
+      });
+    });
+  }
+  function avulsoPix(ref) {
+    return cache('cwKp_r_' + ref, 3 * H, function () {
+      return get('/web_api/products?reference=' + encodeURIComponent(ref)).then(function (j) { var p = j.Products && j.Products[0] && j.Products[0].Product; return p ? pix(eff(p)) : 0; });
+    });
+  }
+
+  function desenha(lista, meuNome) {
+    var alvo = document.querySelector('.cw-of-p') || document.getElementById('button-buy');
+    var bloco = alvo && (alvo.classList && alvo.classList.contains('cw-of-p') ? alvo : (alvo.closest('.cw-of-p') || alvo.parentNode));
+    if (!bloco || !bloco.parentNode || document.getElementById('cwkp')) return;
+    var css = document.createElement('style'); css.id = 'cwkp-css';
+    css.textContent = '#cwkp{margin:10px 0;padding:12px 14px;border:1.5px solid #16a900;border-radius:12px;background:#fff;font-family:inherit;color:#222}' +
+      '#cwkp .cwkp-t{font-weight:700;font-size:15px;margin-bottom:8px}#cwkp .cwkp-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee}' +
+      '#cwkp .cwkp-r:first-of-type{border-top:0}#cwkp img{width:52px;height:52px;object-fit:contain;flex:0 0 52px}' +
+      '#cwkp .cwkp-n{font-size:13px;line-height:1.3;font-weight:600}#cwkp .cwkp-s{font-size:12px;color:#555;margin-top:1px}' +
+      '#cwkp .cwkp-p{font-size:13px;margin-top:2px}#cwkp .cwkp-p b{color:#16a900}' +
+      '#cwkp a.cwkp-b{margin-left:auto;flex:0 0 auto;background:#111;color:#fff!important;border-radius:8px;padding:9px 14px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}' +
+      'a.cw-of-p[href*="/kits-e-combos/"],a.cw-of-p[href*="/kits-promocionais/"]{display:none!important}' +
+      '@media(max-width:600px){#cwkp a.cwkp-b{padding:8px 10px}}';
+    document.head.appendChild(css);
+    var d = document.createElement('div'); d.id = 'cwkp';
+    d.innerHTML = '<div class="cwkp-t"></div>';
+    d.querySelector('.cwkp-t').textContent = 'Também tem em kit, sai mais barato';
+    lista.forEach(function (k) {
+      var r = document.createElement('div'); r.className = 'cwkp-r';
+      r.innerHTML = (k.img ? '<img alt="" loading="lazy">' : '') + '<div><div class="cwkp-n"></div>' + (k.obs ? '<div class="cwkp-s"></div>' : '') + '<div class="cwkp-p"></div></div><a class="cwkp-b">Ver kit</a>';
+      if (k.img) r.querySelector('img').src = k.img;
+      r.querySelector('.cwkp-n').textContent = k.nome;
+      if (k.obs) r.querySelector('.cwkp-s').textContent = k.obs;
+      var p = r.querySelector('.cwkp-p'); var b1 = document.createElement('b'); b1.textContent = brl(k.pix) + ' no Pix'; p.appendChild(b1);
+      if (k.eco >= 1) p.appendChild(document.createTextNode('. Economiza ' + brl(k.eco)));
+      var a = r.querySelector('a'); a.href = k.url;
+      a.addEventListener('click', function () { try { window.dataLayer = window.dataLayer || []; dataLayer.push({ event: 'cw_kit_produto_click', de: pid(), para: k.id }); } catch (e) {} });
+      d.appendChild(r);
+    });
+    bloco.parentNode.insertBefore(d, bloco);
+    try { window.dataLayer = window.dataLayer || []; dataLayer.push({ event: 'cw_kit_produto_visto', de: pid(), kits: lista.map(function (k) { return k.id; }).join(',') }); } catch (e) {}
+  }
+
+  function rodar() {
+    var id = pid(); if (!id || document.getElementById('cwkp')) return;
+    var aqui = location.pathname.replace(/\/$/, '');
+    Promise.all([get('/web_api/products/' + id), kits()]).then(function (r) {
+      var me = r[0] && r[0].Product, ks = r[1] || []; if (!me || String(me.is_kit) === '1') return;
+      var ref = String(me.reference || '').trim(), mt = toks(String(me.name).replace(/\s-\s[^-]+$/, '').replace(/[()]/g, ' ')), marca = toks((String(me.name).match(/\s-\s([^-]+)$/) || [])[1] || '')[0] || '';
+            var chaves = mt.filter(function (t) { return t.length >= 3 && !GEN[t] && !/^\d/.test(t); });
+      var cand = ks.filter(function (k) { var kt = toks(k.nome); return (marca && kt.indexOf(marca) >= 0) || chaves.some(function (w) { return kt.indexOf(w) >= 0; }); }).slice(0, 8);
+      if (!cand.length) return;
+      return Promise.all(cand.map(function (k) { return comp(k).then(function (it) { return { k: k, it: it }; }).catch(function () { return null; }); })).then(function (cs) {
+        var meus = cs.filter(function (c) { return c && c.it.some(function (x) { return (ref && x.ref === ref) || (x.url && x.url.replace(/\/$/, '') === aqui); }); });
+        if (!meus.length) return;
+        return Promise.all(meus.map(function (c) {
+          return Promise.all(c.it.map(function (x) { return x.ref ? avulsoPix(x.ref) : Promise.resolve(0); })).then(function (vs) {
+            var gift = {}; c.it.forEach(function (x, i) { if (/^COQ/i.test(x.ref) || /coqueteleira|camiseta|strap/i.test(x.nome)) gift[i] = 1; });
+            if (c.k.br && !Object.keys(gift).length) gift[c.it.length - 1] = 1;
+            var ib = Object.keys(gift).length ? +Object.keys(gift)[0] : -1;
+            var soma = vs.reduce(function (a, b, i) { return gift[i] ? a : a + b; }, 0), falta = vs.some(function (v, i) { return !gift[i] && !v; });
+            var linhasMeu = c.it.filter(function (x) { return (ref && x.ref === ref) || (x.url && x.url.replace(/\/$/, '') === aqui); });
+            var obs = '';
+            if (linhasMeu.length === 2) { var a = linhasMeu[0].sab, b = linhasMeu[1].sab; var curta = a.length <= b.length ? a : b, longa = a.length <= b.length ? b : a;
+              if (curta.length && curta.length <= 3 && longa.length > curta.length) obs = '1 ' + curta.join(' ou ') + ' + 1 do sabor que você quiser'; }
+            if (ib >= 0) { var bn = c.it[ib].nome.replace(/\s*\([^)]*\)/g, '').replace(/\s+-\s+[^-]+$/, '').trim(); obs = (obs ? obs + '. ' : '') + 'Vai ' + bn + ' de brinde'; }
+            return { id: c.k.id, nome: c.k.nome, url: c.k.url, img: c.k.img, pix: c.k.pix, eco: falta ? 0 : eco(soma - c.k.pix), obs: obs };
+          });
+        })).then(function (lista) {
+          lista = lista.filter(function (k) { return k.eco >= 1; }).sort(function (a, b) { return b.eco - a.eco; }).slice(0, 4);
+          if (lista.length) desenha(lista, me.name);
+        });
+      });
+    }).catch(function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(rodar, 700); }); else setTimeout(rodar, 700);
+})();
+
