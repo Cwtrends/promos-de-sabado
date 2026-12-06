@@ -942,7 +942,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 
 /* CW: na página do produto, mostra todos os kits em que ele entra (preço do kit no Pix, quanto economiza, link). 06/12 */
 (function () {
-  if (window.cwKitsProdOn) return; window.cwKitsProdOn = 1;
+  if (window.cwKitsProdOn) return; window.cwKitsProdOn = 1; var NK = {};
   if (/\/checkout|\/carrinho|\/loja\/carrinho/.test(location.pathname)) return;
   var PIX = 0.94, H = 36e5, CATS_FORA = { 452: 1, 464: 1 }, STOP = { de: 1, da: 1, 'do': 1, e: 1, com: 1, em: 1, kit: 1, human: 1, health: 1, nutrition: 1, labs: 1, lab: 1 }, GEN = {}; 'whey protein proteina 100% 900g 1kg 300g 600g refil pote pre treino creatina 3w sache bar barra caixa zero'.split(' ').forEach(function (w) { GEN[w] = 1; });
   function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
@@ -1025,7 +1025,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function rodar() {
     var id = pid(); if (!id || document.getElementById('cwkp')) return;
     var aqui = location.pathname.replace(/\/$/, '');
-    Promise.all([get('/web_api/products/' + id), kits()]).then(function (r) {
+    Promise.all([get('/web_api/products/' + id), kits(), fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function (r) { return r.json(); }).catch(function () { return {}; })]).then(function (r) {
+      NK = r[2] || {};
       var me = r[0] && r[0].Product, ks = r[1] || []; if (!me || String(me.is_kit) === '1') return;
       var ref = String(me.reference || '').trim(), mt = toks(String(me.name).replace(/\s-\s[^-]+$/, '').replace(/[()]/g, ' ')), marca = toks((String(me.name).match(/\s-\s([^-]+)$/) || [])[1] || '')[0] || '';
             var chaves = mt.filter(function (t) { return t.length >= 3 && !GEN[t] && !/^\d/.test(t); });
@@ -1036,7 +1037,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
         if (!meus.length) return;
         return Promise.all(meus.map(function (c) {
           return Promise.all(c.it.map(function (x) { return x.ref ? avulsoPix(x.ref) : Promise.resolve(0); })).then(function (vs) {
-            var gift = {}; c.it.forEach(function (x, i) { if (/^COQ/i.test(x.ref) || /coqueteleira|camiseta|strap/i.test(x.nome)) gift[i] = 1; });
+            var gift = {}, zero = ((NK[c.k.id] || {}).i || []).filter(function (z) { return !(+z.v); }).map(function (z) { return norm(z.n); });
+            c.it.forEach(function (x, i) { if (/^COQ/i.test(x.ref) || /coqueteleira|camiseta|strap/i.test(x.nome) || zero.some(function (n) { return norm(x.nome).indexOf(n) >= 0; })) gift[i] = 1; });
             if (c.k.br && !Object.keys(gift).length) gift[c.it.length - 1] = 1;
             var ib = Object.keys(gift).length ? +Object.keys(gift)[0] : -1;
             var soma = vs.reduce(function (a, b, i) { return gift[i] ? a : a + b; }, 0), falta = vs.some(function (v, i) { return !gift[i] && !v; });
