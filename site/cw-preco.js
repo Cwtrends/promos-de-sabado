@@ -578,3 +578,10 @@
     }).catch(normal);
   }, true);
 })();
+
+/* 06/12/2026 · tira o banner Estica Black do rotativo da home (pedido do Juliano). Provisório: o certo é apagar o slot 1 no tema. */
+(function(){var n=0;function tira(){var w=document.querySelector('.banner-home .swiper-container, .banner-home .swiper');var sw=w&&w.swiper;
+ if(!sw){if(++n<40)setTimeout(tira,150);return}
+ var rm=[];[].forEach.call(sw.slides,function(s){if(!s.classList.contains('swiper-slide-duplicate')&&s.querySelector('img[src*="/settings/estica1_"]'))rm.push(+s.getAttribute('data-swiper-slide-index'))});
+ if(!rm.length)return;rm.sort(function(a,b){return b-a}).forEach(function(i){sw.removeSlide(i)});sw.update();if(sw.slideToLoop)sw.slideToLoop(0,0)}
+ if(location.pathname==='/'||location.pathname==='')tira()})();
