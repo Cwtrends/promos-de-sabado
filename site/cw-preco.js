@@ -694,3 +694,40 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   liga();
 })();
+
+/* 06/12/2026 · Preço do sabor escolhido. A Tray escreve o Pix da página pelo preço cheio do sabor e ignora a promoção que está só no sabor
+   (ex.: SuperCoffee 380g Doce de Leite: carrinho cobra 166,91 = 156,90 no Pix, mas a página mostrava 189,90). Aqui o Pix segue o sabor marcado. */
+(function(){
+  if (window.cwVarPrecoOn) return; window.cwVarPrecoOn = 1;
+  var cache = {};
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function hoje(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function variante(id){
+    if (!cache[id]) cache[id] = fetch('/web_api/products/variants/' + id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return d.Variant || null; }).catch(function(){ delete cache[id]; return null; });
+    return cache[id];
+  }
+  function marcado(f){
+    var ins = f.querySelectorAll('input[type=radio][name^=radioVariant]:checked'); if (ins.length === 1) return ins[0].value;
+    var m = location.search.match(/[?&]variant_id=(\d+)/); return m ? m[1] : '';
+  }
+  var ult = '';
+  function ajusta(){
+    var f = document.getElementById('form_comprar'); if (!f || f.querySelector('.tray-kit-item')) return;
+    if (f.querySelectorAll('input[type=radio][name^=radioVariant]').length && new Set([].map.call(f.querySelectorAll('input[type=radio][name^=radioVariant]'), function(i){ return i.name; })).size > 1) return;
+    var id = marcado(f); if (!id) return;
+    variante(id).then(function(v){
+      if (!v) return;
+      var cheio = +v.price || 0, pr = +v.promotional_price || 0, h = hoje();
+      var ativa = pr > 0 && pr < cheio && (!v.start_promotion || v.start_promotion <= h) && (!v.end_promotion || v.end_promotion === '0000-00-00' || v.end_promotion >= h);
+      var pix = Math.round((ativa ? pr : cheio) * 0.94 * 100) / 100;
+      var el = f.querySelector('.price-avista'); if (!el) return;
+      var alvo = brl(pix);
+      if (el.textContent.trim() !== alvo) { el.textContent = alvo; }
+      ult = id + '|' + alvo;
+    });
+  }
+  var t; function agenda(){ clearTimeout(t); t = setTimeout(ajusta, 150); }
+  document.addEventListener('change', function(e){ if (e.target && /^radioVariant/.test(e.target.name || '')) agenda(); }, true);
+  ajusta(); document.addEventListener('DOMContentLoaded', ajusta); window.addEventListener('load', ajusta);
+  new MutationObserver(function(){ var f = document.getElementById('form_comprar'), el = f && f.querySelector('.price-avista'); if (el && ult.split('|')[1] !== el.textContent.trim()) agenda(); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+})();
