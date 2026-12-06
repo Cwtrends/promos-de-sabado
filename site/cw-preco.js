@@ -731,3 +731,76 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   ajusta(); document.addEventListener('DOMContentLoaded', ajusta); window.addEventListener('load', ajusta);
   new MutationObserver(function(){ var f = document.getElementById('form_comprar'), el = f && f.querySelector('.price-avista'); if (el && ult.split('|')[1] !== el.textContent.trim()) agenda(); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
+
+/* 06/12/2026 · Cards da faixa "Ofertas de hoje" no modelo B aprovado pelo Juliano:
+   produto maior (foto cortada rente), nome numa linha, valor de cada item (um por linha quando os preços são diferentes,
+   "R$ X cada" quando são iguais), preço no Pix, "Economiza R$ X" embaixo do preço, sem riscado e sem selo em cima da foto.
+   Os valores de cada item vêm do kits-nokit.json e só aparecem se a soma bater com o Pix do kit. */
+(function(){
+  if (window.cwCardBOn) return; window.cwCardBOn = 1;
+  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+  var css = ''
+   + '.cwod-c.cwB .cwod-tag,.cwod-c.cwB .cwod-eco,.cwod-c.cwB .cwod-l s{display:none!important}'
+   + '.cwod-c.cwB .cwod-im{padding-bottom:0!important;aspect-ratio:1/0.9;display:flex!important;align-items:center;justify-content:center}'
+   + '.cwod-c.cwB .cwod-im img.cwod-f{width:100%!important;height:100%!important;object-fit:contain!important}'
+   + '.cwod-c.cwB .cwod-n{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;height:auto!important;min-height:0!important;max-height:none!important}'
+   + '.cwod-c.cwB .cwB-it{font-size:11px;color:#555;line-height:1.35;min-height:30px;margin-top:2px}'
+   + '.cwod-c.cwB .cwB-it div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+   + '.cwod-c.cwB .cwB-eco{font-size:11px;font-weight:700;color:#1B5E20;margin-top:1px;white-space:nowrap}'
+   + '.cwod-c.cwB.cwBk .cwod-l{display:none!important}';
+  var st = document.createElement('style'); st.id = 'cw-card-b'; st.textContent = css; document.head.appendChild(st);
+  function num(s){ s = String(s || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return s ? +(s[1] + '.' + s[2]) : 0; }
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function curto(n){ return String(n || '').replace(/^\s*kit\s+/i, '').replace(/\s*\(?\d+([.,]\d+)?\s?(g|kg|ml|caps|c[aá]psulas|doses)\)?(?=\s|$|\+)/gi, '').replace(/\s{2,}/g, ' ').replace(/\s+\+\s+/g, ' + ').trim(); }
+  function nz(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^kit\s+/,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+  var planoP = null;
+  function plano(){
+    if (planoP) return planoP;
+    return (planoP = fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }));
+  }
+  var ids = null;
+  function idDe(c){
+    var a = c.querySelector('.cwod-n'), h = a && a.getAttribute('href') || '';
+    var m = h.match(/IdProd=(\d+)/i); if (m) return Promise.resolve(m[1]);
+    var path = h.replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0];
+    if (!ids) ids = fetch('/web_api/products?is_kit=1&available=1&limit=50', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      var o = {}; (d.Products || []).forEach(function(x){ var q = x.Product || {}, u = q.url && (q.url.https || q.url) || ''; o[String(u).replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]] = String(q.id); o['n:' + nz(q.name)] = String(q.id); }); return o;
+    }).catch(function(){ return {}; });
+    return ids.then(function(o){ return o[path] || o['n:' + nz(a ? a.textContent : '')] || ''; });
+  }
+  function linhas(e, pix){
+    if (!e || e.t !== 'kit' || !e.i || !e.i.length) return null;
+    var soma = e.i.reduce(function(s, x){ return s + (x.q || 1) * x.v; }, 0); if (Math.abs(soma - pix) > 0.05) return null;
+    var pagos = e.i.filter(function(x){ return x.v > 0; }), brindes = e.i.filter(function(x){ return !(x.v > 0); });
+    if (!pagos.length) return null;
+    var vs = pagos.map(function(x){ return x.v; }), l;
+    if (Math.max.apply(null, vs) - Math.min.apply(null, vs) < 0.01) l = [(pagos.length === 1 && brindes.length ? pagos[0].n + ' ' : '') + brl(vs[0]) + ' cada'];
+    else l = pagos.map(function(x){ return (x.q > 1 ? x.q + ' ' : '') + x.n + ' ' + brl(x.v) + (x.q > 1 ? ' cada' : ''); });
+    brindes.forEach(function(x){ l.push(x.n + ' de brinde'); });
+    if (l.length > 2) l = [l[0], l.slice(1).join(' · ')];
+    return l;
+  }
+  function trata(c){
+    if (c.getAttribute('data-cwb')) return; c.setAttribute('data-cwb', '1'); c.classList.add('cwB');
+    var n = c.querySelector('.cwod-n'); if (n && !n.getAttribute('data-cwnome')) { n.setAttribute('data-cwnome', n.textContent.trim()); n.setAttribute('title', n.textContent.trim()); n.textContent = curto(n.textContent); }
+    var px = c.querySelector('.cwod-px'), pix = num(px && px.textContent);
+    var eco = c.querySelector('.cwod-eco'), ev = eco ? num(eco.textContent) : 0;
+    if (!ev) { var s = c.querySelector('.cwod-l s'); if (s && pix) ev = Math.round((num(s.textContent) - pix) * 100) / 100; }
+    if (px && ev > 0.5 && !c.querySelector('.cwB-eco')) { var e = document.createElement('div'); e.className = 'cwB-eco'; e.textContent = 'Economiza ' + brl(ev).replace(',00', ''); px.parentNode.insertBefore(e, px.nextSibling); }
+    var img = c.querySelector('img.cwod-f');
+    if (img && window.cwTrim) { var corta = function(){ var u = img.currentSrc || img.src; if (!u || img.getAttribute('data-cwtrim') === u) return; window.cwTrim(u).then(function(d){ if (d) { img.setAttribute('data-cwtrim', d); img.src = d; } }); }; if (img.complete) corta(); img.addEventListener('load', corta); }
+    if (!c.classList.contains('cwkit')) return;
+    var brinde = ''; var l = c.querySelector('.cwod-l'); if (l) { var m = l.textContent.match(/\+\s*(.+?)\s+de presente/i); if (m) brinde = m[1] + ' de presente'; }
+    Promise.all([idDe(c), plano()]).then(function(r){
+      var ls = linhas(r[1][r[0]], pix); if (!ls) ls = [];
+      if (brinde && ls.length < 2) ls.push(brinde);
+      if (!ls.length) return;
+      var box = c.querySelector('.cwB-it'); if (!box) { box = document.createElement('div'); box.className = 'cwB-it'; n.parentNode.insertBefore(box, n.nextSibling); }
+      box.innerHTML = ''; ls.forEach(function(t){ var d = document.createElement('div'); d.textContent = t; box.appendChild(d); });
+      c.classList.add('cwBk');
+    });
+  }
+  function run(){ [].forEach.call(document.querySelectorAll('.cwod-c'), trata); }
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 200); }).observe(document.documentElement, {childList:true, subtree:true});
+  run(); window.addEventListener('load', run);
+})();
