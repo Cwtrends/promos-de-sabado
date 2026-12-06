@@ -928,3 +928,13 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var st = document.createElement('style'); st.id = 'cw-sem-itens';
   st.textContent = 'div.product .cwBn-it,div.product .cw-nokit-c,.cwod-c .cwB-it,.cwod-c .cw-nokit-c{display:none!important}.cwod-c.cwB.cwBk .cwod-l{display:none!important}';
   document.head.appendChild(st); })();
+
+/* 06/12/2026 17h20 · O cache de fotos (cwci*) enchia o localStorage do domínio e o admin da Tray (mesmo domínio) ficava em branco.
+   Limpa os caches nossos quando passar de ~1,5 MB e não deixa a chave crescer. */
+(function(){
+  try {
+    var ks = [], tot = 0;
+    for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), n = (localStorage.getItem(k) || '').length; tot += n; ks.push([k, n]); }
+    if (tot > 1500000) ks.forEach(function(x){ if (/^(cwci\d*:|cweco2:|cwi2:|cwnk:|cw3t:)/.test(x[0])) localStorage.removeItem(x[0]); });
+  } catch(e){}
+})();
