@@ -314,10 +314,11 @@
   function planoDeCsv(t){ var P = {}, cur = null; csvLinhas(t).slice(1).forEach(function(r){ var id = String(r[0] || '').trim(); if (/^\d+$/.test(id)) { cur = P[id] = { t: 'kit', i: [] }; } var nm = String(r[3] || '').trim(); if (cur && nm) cur.i.push({ n: nm, q: parseInt(r[4], 10) || 1, v: nnum(r[6]) }); }); return P; }
   function plano(){
     if (planoP) return planoP;
-    try { var c = JSON.parse(localStorage.getItem('cwplano2') || 'null'); if (c && Date.now() - c.t < 6e5) return (planoP = Promise.resolve(c.v)); } catch(e){}
-    var salva = function(P){ try { localStorage.setItem('cwplano2', JSON.stringify({v:P, t:Date.now()})); } catch(e){} return P; };
-    return (planoP = fetch('https://docs.google.com/spreadsheets/d/' + PLAN_ID + '/gviz/tq?tqx=out:csv&gid=0').then(function(x){ if (!x.ok) throw 0; return x.text(); }).then(function(t){ if (/<html/i.test(t)) throw 0; return salva(planoDeCsv(t)); })
-      .catch(function(){ return fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(x){ return x.json(); }).then(salva); })
+    try { var c = JSON.parse(localStorage.getItem('cwplano3') || 'null'); if (c && Date.now() - c.t < 6e5) return (planoP = Promise.resolve(c.v)); } catch(e){}
+    var salva = function(P){ try { localStorage.setItem('cwplano3', JSON.stringify({v:P, t:Date.now()})); } catch(e){} return P; };
+    /* 06/12: fonte principal = kits-nokit.json (gerado da Mesa, valor de cada item que o Juliano decide); a planilha antiga fica só de reserva */
+    return (planoP = fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(x){ if (!x.ok) throw 0; return x.json(); }).then(salva)
+      .catch(function(){ return fetch('https://docs.google.com/spreadsheets/d/' + PLAN_ID + '/gviz/tq?tqx=out:csv&gid=0').then(function(x){ if (!x.ok) throw 0; return x.text(); }).then(function(t){ if (/<html/i.test(t)) throw 0; return salva(planoDeCsv(t)); }); })
       .catch(function(){ return {}; }));
   }
   function etiqueta(b, s, pix, pag){
