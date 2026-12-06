@@ -865,3 +865,57 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(aplica, 250); }).observe(document.documentElement, {childList:true, subtree:true});
   aplica(); window.addEventListener('load', aplica);
 })();
+
+/* 06/12/2026 · Modelo B também nas vitrines do tema (categoria, busca, "Quem viu este produto", home):
+   sem selo de % em cima da foto, sem riscado e sem pílula; "Economiza R$ X" (Pix com Pix) embaixo do Pix;
+   nos kits, o valor de cada item (kits-nokit.json, só se a soma bater com o Pix). Página do produto não muda. */
+(function(){
+  if (window.cwCardBNOn) return; window.cwCardBNOn = 1;
+  var css = ''
+   + 'div.product.cwBn .cw-et-p,div.product.cwBn .product-tags,div.product.cwBn .tag-discount{display:none!important}'
+   + 'div.product.cwBn .old-price-wrap{display:none!important}'
+   + 'div.product.cwBn .cwBn-eco{font-size:12px;font-weight:700;color:#1B5E20;min-height:16px;margin-top:2px;text-align:center}'
+   + 'div.product.cwBn .cwBn-it{font-size:12px;color:#555;line-height:1.3;text-align:center;margin:3px 4px 0;min-height:31px}'
+   + 'div.product.cwBn .cwBn-it div{white-space:normal}'
+   + '@media(max-width:768px){div.product.cwBn .cwBn-it,div.product.cwBn .cwBn-eco{font-size:10.5px}}';
+  var st = document.createElement('style'); st.id = 'cw-card-bn'; st.textContent = css; document.head.appendChild(st);
+  function num(s){ s = String(s || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return s ? +(s[1] + '.' + s[2]) : 0; }
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  var P = null;
+  function plano(){ if (!P) P = fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }); return P; }
+  function linhas(e, pix){
+    if (!e || e.t !== 'kit' || !e.i || !e.i.length) return null;
+    var soma = e.i.reduce(function(s, x){ return s + (x.q || 1) * x.v; }, 0); if (Math.abs(soma - pix) > 0.05) return null;
+    var pagos = e.i.filter(function(x){ return x.v > 0; }), brindes = e.i.filter(function(x){ return !(x.v > 0); });
+    if (!pagos.length) return null;
+    var vs = pagos.map(function(x){ return x.v; }), l;
+    if (Math.max.apply(null, vs) - Math.min.apply(null, vs) < 0.01) l = [brl(vs[0]) + ' cada'];
+    else l = pagos.map(function(x){ return (x.q > 1 ? x.q + ' ' : '') + x.n + ' ' + brl(x.v) + (x.q > 1 ? ' cada' : ''); });
+    brindes.forEach(function(x){ l.push(x.n + ' de brinde'); });
+    if (l.length > 2) l = [l[0], l.slice(1).join(' · ')];
+    return l;
+  }
+  function trata(c){
+    if (c.closest('#form_comprar')) return;
+    c.classList.add('cwBn');
+    var pr = c.querySelector('.product-price'), av = c.querySelector('.new-price-avista'); if (!pr || !av) return;
+    var pix = num((c.querySelector('.price-avista') || {}).textContent);
+    /* Economiza: pílula Pix com Pix já calculada; sem ela, riscado x 0,94 menos o Pix */
+    var pl = c.querySelector('.cw-eco'), ev = pl ? num(pl.textContent) : 0;
+    if (!ev) { var de = c.querySelector('.new-old-price span'); var dv = de ? (+de.getAttribute('data-cwde') || 0) : 0; if (dv && pix) ev = Math.round((dv * 0.94 - pix) * 100) / 100; }
+    var e = c.querySelector('.cwBn-eco'); if (!e) { e = document.createElement('div'); e.className = 'cwBn-eco'; av.parentNode.insertBefore(e, av.nextSibling); }
+    var tx = ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; if (e.textContent !== tx) e.textContent = tx;
+    var a = c.querySelector('a.product-info, a.space-image'), h = a && a.getAttribute('href') || '';
+    if (!/kits-e-combos/i.test(h) || c.getAttribute('data-cwbn')) return;
+    c.setAttribute('data-cwbn', '1');
+    var id = c.getAttribute('data-ga4-id'), nm = c.querySelector('.product-name');
+    plano().then(function(j){
+      var ls = linhas(j[id], num((c.querySelector('.price-avista') || {}).textContent)); if (!ls || !nm) return;
+      var b = c.querySelector('.cwBn-it'); if (!b) { b = document.createElement('div'); b.className = 'cwBn-it'; nm.parentNode.insertBefore(b, nm.nextSibling); }
+      b.innerHTML = ''; ls.forEach(function(t){ var d = document.createElement('div'); d.textContent = t; b.appendChild(d); });
+    });
+  }
+  function run(){ [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]'), trata); }
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 250); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+  run(); window.addEventListener('load', run);
+})();
