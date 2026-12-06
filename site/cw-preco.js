@@ -874,6 +874,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var css = ''
    + 'div.product.cwBn .cw-et-p,div.product.cwBn .product-tags,div.product.cwBn .tag-discount{display:none!important}'
    + 'div.product.cwBn .old-price-wrap{display:none!important}'
+   + 'div.product.cwBn .image .space-image img{width:100%!important;height:100%!important;object-fit:contain!important;padding:4px}'
    + 'div.product.cwBn .cwBn-eco{font-size:12px;font-weight:700;color:#1B5E20;min-height:16px;margin-top:2px;text-align:center}'
    + 'div.product.cwBn .cwBn-it{font-size:12px;color:#555;line-height:1.3;text-align:center;margin:3px 4px 0;min-height:31px}'
    + 'div.product.cwBn .cwBn-it div{white-space:normal}'
@@ -898,6 +899,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function trata(c){
     if (c.closest('#form_comprar')) return;
     c.classList.add('cwBn');
+    /* 06/12: foto sem sobra de branco em todo card (produto ocupa o quadro) */
+    var fi = c.querySelector('.image img'); if (fi && window.cwTrim && !fi.getAttribute('data-cwbni')) { fi.setAttribute('data-cwbni', '1'); var tr = function(){ var u = fi.currentSrc || fi.src; if (!u || /^data:/.test(u) || fi.getAttribute('data-cwtrim') === u) return; fi.setAttribute('data-cwtrim', u); window.cwTrim(u).then(function(d){ if (d) { fi.setAttribute('data-cwtrim', d); fi.src = d; fi.style.objectFit = 'contain'; } }); }; if (fi.complete && fi.naturalWidth) tr(); fi.addEventListener('load', tr); }
     var pr = c.querySelector('.product-price'), av = c.querySelector('.new-price-avista'); if (!pr || !av) return;
     var pix = num((c.querySelector('.price-avista') || {}).textContent);
     /* Economiza: pílula Pix com Pix já calculada; sem ela, riscado x 0,94 menos o Pix */
