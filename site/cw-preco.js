@@ -595,7 +595,7 @@
 
 /* 06/12: produtos que entraram em promo saíram das faixas 28/30 da Tray; esconde o bloco "Leve mais, pague menos" da tag do GTM pra eles. Tirar daqui quando a lista f da tag "CW desconto progressivo" for limpa no GTM. */
 (function(){var FORA=['6204','5962','6284','4880'];var n=0;function id(){var i=document.querySelector('input[name="ProductComment[product_id]"]')||document.querySelector('[name="product_id"]')||document.querySelector('#product_id');return i&&i.value}
-function tira(){var p=id();if(!p){if(++n<40)setTimeout(tira,150);return}if(FORA.indexOf(String(p))<0)return;
+function tira(){var p=id();if(!p){if(++n<40)setTimeout(tira,150);return}/* 06/12 tarde: Leve 2/Leve 3 desligado na Tray, some de todos */
 var st=document.createElement('style');st.textContent='#cw-progressivo{display:none!important}';document.head.appendChild(st);
 var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTimeout(tira,250)}tira()})();
 
@@ -634,3 +634,61 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 
 /* 06/12/2026 · Ação da pasta de amendoim encerrada (pedido do Juliano): some o aviso do brinde no carrinho e no checkout. */
 (function(){ var s = document.createElement('style'); s.textContent = '.cw-acao{display:none!important}'; (document.head || document.documentElement).appendChild(s); })();
+
+
+/* 06/12/2026 tarde · Aba "Leve 3, pague menos" vira "Validade curta" (categoria 466). Cards montados pela API pública, no mesmo visual da faixa. */
+(function(){
+  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+  if (window.cwVcOn) return; window.cwVcOn = 1;
+  var VAR = {'6204':['7160'], '4802':['6354'], '1491':['4134','5564'], '1493':['5592','3724']};
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function r10(v){ return Math.round(v*10)/10; }
+  function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  var dados = null;
+  function carrega(){
+    if (dados) return dados;
+    return (dados = fetch('/web_api/products?category_id=466&available=1&limit=50').then(function(r){ return r.json(); }).then(function(d){
+      var ps = (d.Products || []).map(function(x){ return x.Product; }).filter(function(q){ return +q.stock > 0; });
+      return Promise.all(ps.map(function(q){
+        var vs = VAR[q.id];
+        var base = {id:q.id, nome:q.name, url:(q.url||{}).https || '#', img:((q.ProductImage||[])[0]||{}).https || '', cheio:+q.price, promo:+q.promotional_price};
+        if (!vs) return Promise.resolve(base);
+        return Promise.all(vs.map(function(v){ return fetch('/web_api/products/variants/' + v).then(function(r){ return r.json(); }).then(function(x){ return x.Variant; }).catch(function(){ return null; }); })).then(function(l){
+          var v = l.filter(function(x){ return x && +x.stock > 0 && +x.promotional_price > 0; })[0]; if (!v) return null;
+          var sab = ((v.Sku||[])[0]||{}).value || '';
+          base.nome = q.name.replace(/\s*-\s*[^-]+$/, '') + (sab ? ' · ' + sab : ''); base.cheio = +v.price; base.promo = +v.promotional_price; base.url += (base.url.indexOf('?') < 0 ? '?' : '&') + 'variant_id=' + v.id;
+          var im = ((v.VariantImage||[])[0]||{}).https; if (im) base.img = im;
+          return base;
+        });
+      })).then(function(l){ return l.filter(function(x){ return x && x.promo > 0 && x.promo < x.cheio; }); });
+    }).catch(function(){ return []; }));
+  }
+  function cards(l){
+    return l.map(function(x){
+      var pix = Math.round(x.promo*0.94*100)/100, ris = r10(x.cheio*0.94), eco = Math.round((ris - pix)*100)/100;
+      return '<div class="cwod-c cweco cwvc"><span class="cwod-off" style="background:#E8590C">VALIDADE</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy" data-cw2="1">' + (eco > 0.5 ? '<span class="cwod-eco">' + brl(eco) + ' a menos</span>' : '') + '</a><a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a><div class="cwod-l">' + (eco > 0.5 ? '<s>' + brl(ris) + '</s>' : '') + '</div><div class="cwod-px">' + brl(pix) + ' <small>no Pix</small></div><a class="cwod-b" href="' + esc(x.url) + '" style="text-align:center;text-decoration:none">Ver</a></div>';
+    }).join('');
+  }
+  function tab(){ return [].slice.call(document.querySelectorAll('.cwod-tabs .cwod-tab')).filter(function(b){ return /leve\s*3|validade/i.test(b.textContent); })[0]; }
+  function aplica(){
+    var t = tab(); if (!t) return;
+    if (!/validade/i.test(t.textContent)) t.textContent = 'Validade curta';
+    if (!t.classList.contains('on')) return;
+    var g = document.querySelector('.cwod-in .cwod-g'); if (!g || g.querySelector('.cwvc') || g.getAttribute('data-cwvc') === '1') return;
+    g.setAttribute('data-cwvc', '1'); g.style.visibility = 'hidden';
+    carrega().then(function(l){
+      if (!tab() || !tab().classList.contains('on')) { g.removeAttribute('data-cwvc'); g.style.visibility = ''; return; }
+      if (!l.length) { tab().style.display = 'none'; g.style.visibility = ''; return; }
+      g.innerHTML = cards(l); g.removeAttribute('data-cwvc'); g.style.visibility = '';
+      var w = g.closest('.cwod-w'); if (w) w.scrollLeft = 0;
+    });
+  }
+  var n = 0;
+  function liga(){
+    var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 60) setTimeout(liga, 250); return; }
+    carrega().then(function(l){ var t = tab(); if (t && !l.length) t.style.display = 'none'; });
+    aplica();
+    new MutationObserver(function(){ var g = document.querySelector('.cwod-in .cwod-g'); var t = tab(); if (g && t && !t.classList.contains('on')) g.removeAttribute('data-cwvc'); aplica(); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+  }
+  liga();
+})();
