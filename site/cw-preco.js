@@ -983,9 +983,13 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       });
     });
   }
-  function avulsoPix(ref) {
-    return cache('cwKp3_r_' + ref, 3 * H, function () {
-      return get('/web_api/products?reference=' + encodeURIComponent(ref)).then(function (j) { var ps = (j.Products || []).map(function (x) { return x.Product; }), p = ps.filter(function (x) { return x && String(x.reference || '').trim() === ref; })[0] || (((j.paging || {}).total == 1) ? ps[0] : null); return p ? pixOf(p) : 0; });
+  function avulsoPix(ref, nome) {
+    function pega(j, ok) { var ps = (j.Products || []).map(function (x) { return x.Product; }).filter(function (x) { return x && String(x.is_kit) !== '1'; });
+      var p = ps.filter(ok)[0] || (ps.length === 1 ? ps[0] : null); return p ? pixOf(p) : 0; }
+    function porNome() { return nome ? get('/web_api/products?name=' + encodeURIComponent(nome)).then(function (j) { return pega(j, function (x) { return norm(x.name).trim() === norm(nome).trim(); }); }) : Promise.resolve(0); }
+    return cache('cwKp3_r_' + (ref || norm(nome).replace(/\W+/g, '')), 3 * H, function () {
+      if (!ref) return porNome();
+      return get('/web_api/products?reference=' + encodeURIComponent(ref)).then(function (j) { return pega(j, function (x) { return String(x.reference || '').trim() === ref; }); }).then(function (v) { return v || porNome(); });
     });
   }
 
@@ -1000,7 +1004,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       '#cwkp .cwkp-n{font-size:13px;line-height:1.3;font-weight:600}#cwkp .cwkp-s{font-size:12px;color:#555;margin-top:1px}' +
       '#cwkp .cwkp-p{font-size:13px;margin-top:2px}#cwkp .cwkp-p b{color:#16a900}' +
       '#cwkp a.cwkp-b{margin-left:auto;flex:0 0 auto;background:#111;color:#fff!important;border-radius:8px;padding:9px 14px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}' +
-      'a.cw-of-p[href*="/kits-e-combos/"],a.cw-of-p[href*="/kits-promocionais/"]{display:none!important}' +
+      'a.cw-of-p[href*="/kits-e-combos/"],a.cw-of-p[href*="/kits-promocionais/"]' + lista.map(function (k) { return ',a.cw-of-p[href*="' + String(k.url).replace(/["\\]/g, '') + '"]'; }).join('') + '{display:none!important}' +
       '@media(max-width:600px){#cwkp a.cwkp-b{padding:8px 10px}}';
     document.head.appendChild(css);
     var d = document.createElement('div'); d.id = 'cwkp';
@@ -1036,7 +1040,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
         var meus = cs.filter(function (c) { return c && c.it.some(function (x) { return (ref && x.ref === ref) || (x.url && x.url.replace(/\/$/, '') === aqui); }); });
         if (!meus.length) return;
         return Promise.all(meus.map(function (c) {
-          return Promise.all(c.it.map(function (x) { return x.ref ? avulsoPix(x.ref) : Promise.resolve(0); })).then(function (vs) {
+          return Promise.all(c.it.map(function (x) { return (x.ref || x.nome) ? avulsoPix(x.ref, x.nome) : Promise.resolve(0); })).then(function (vs) {
             var gift = {}, zero = ((NK[c.k.id] || {}).i || []).filter(function (z) { return !(+z.v); }).map(function (z) { return norm(z.n); });
             c.it.forEach(function (x, i) { if (/^COQ/i.test(x.ref) || /coqueteleira|camiseta|strap/i.test(x.nome) || zero.some(function (n) { return norm(x.nome).indexOf(n) >= 0; })) gift[i] = 1; });
             if (c.k.br && !Object.keys(gift).length) gift[c.it.length - 1] = 1;
