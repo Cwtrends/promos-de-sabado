@@ -453,16 +453,23 @@
       });
     }).catch(function(){ return []; }));
   }
+  // 06/12: montagem guardada por produto; o cartão nasce escondido e já recebe a montagem pronta (sem a troca de foto de meio segundo)
+  var m3 = {};
+  (function(){ var s = document.createElement('style'); s.textContent = '.cwod-c[data-cw3m] img.cwod-f:not([data-cw2]):not([data-cw3x]){opacity:0!important}'; document.head.appendChild(s); })();
   function leve3(c){
     if (c.getAttribute('data-cw3m')) return; c.setAttribute('data-cw3m', '1');
     var a = c.querySelector('.cwod-im'), im = c.querySelector('img.cwod-f'); if (!a || !im) return;
-    sabores(a.getAttribute('href')).then(function(us){
-      if (!us.length) return;
+    var href = a.getAttribute('href');
+    if (m3[href]) { im.src = m3[href]; im.setAttribute('data-cw2', '1'); return; }
+    var solta = setTimeout(function(){ im.setAttribute('data-cw3x', '1'); }, 1500);
+    sabores(href).then(function(us){
+      if (!us.length) { clearTimeout(solta); im.setAttribute('data-cw3x', '1'); return; }
       var tres = [us[0], us[1 % us.length], us[2 % us.length]];
       return Promise.all(tres.map(recorte)).then(function(cs){
-        if (cs.some(function(x){ return !x; })) return;
-        var d = url(monta(cs, 640, 470, 'leque')); if (!d) return;
-        im.src = d; im.setAttribute('data-cw2', '1');
+        clearTimeout(solta);
+        if (cs.some(function(x){ return !x; })) { im.setAttribute('data-cw3x', '1'); return; }
+        var d = url(monta(cs, 640, 470, 'leque')); if (!d) { im.setAttribute('data-cw3x', '1'); return; }
+        m3[href] = d; im.src = d; im.setAttribute('data-cw2', '1');
       });
     });
   }
@@ -591,3 +598,35 @@
 function tira(){var p=id();if(!p){if(++n<40)setTimeout(tira,150);return}if(FORA.indexOf(String(p))<0)return;
 var st=document.createElement('style');st.textContent='#cw-progressivo{display:none!important}';document.head.appendChild(st);
 var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTimeout(tira,250)}tira()})();
+
+
+/* 06/12/2026 · Faixa "Ofertas de hoje": sem Black Week (aba e vitrine da home) e com rodízio automático das abas, parando quando o cliente mexe. */
+(function(){
+  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+  if (window.cwOdRodaOn) return; window.cwOdRodaOn = 1;
+  var st = document.createElement('style'); st.textContent = '.cwod-tab.cw-fora{display:none!important}'; document.head.appendChild(st);
+  var mexeu = 0, n = 0;
+  function abas(){ return [].slice.call(document.querySelectorAll('.cwod-tabs .cwod-tab')); }
+  function limpa(){
+    abas().forEach(function(b){ if (/black\s*week|black\s*friday/i.test(b.textContent)) { b.classList.add('cw-fora'); if (b.classList.contains('on')) { var o = abas().filter(function(x){ return !/black/i.test(x.textContent); })[0]; if (o) o.click(); } } });
+    [].forEach.call(document.querySelectorAll('h2'), function(h){
+      if (!/^\s*black\s*(week|friday)\s*$/i.test(h.textContent)) return;
+      var s = h; for (var i = 0; i < 6 && s && s.parentElement && !/showcase|vitrine|section|container/i.test(s.className); i++) s = s.parentElement;
+      if (s && s !== document.body) s.style.display = 'none';
+    });
+  }
+  function liga(){
+    var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 60) return setTimeout(liga, 250); return; }
+    limpa(); setTimeout(limpa, 1500);
+    ['touchstart','mousedown','wheel','keydown'].forEach(function(ev){ f.addEventListener(ev, function(e){ if (e.isTrusted) mexeu = Date.now(); }, {passive:true}); });
+    f.addEventListener('mouseenter', function(){ mexeu = Date.now(); });
+    setInterval(function(){
+      if (document.hidden || Date.now() - mexeu < 20000) return;
+      var r = f.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      var a = abas().filter(function(b){ return !b.classList.contains('cw-fora') && b.offsetParent; }); if (a.length < 2) return;
+      var i = a.findIndex(function(b){ return b.classList.contains('on'); });
+      a[(i + 1) % a.length].click(); limpa();
+    }, 7000);
+  }
+  liga();
+})();
