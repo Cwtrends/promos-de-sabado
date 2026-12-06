@@ -648,13 +648,13 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function carrega(){
     if (dados) return dados;
     return (dados = fetch('/web_api/products?category_id=466&available=1&limit=50').then(function(r){ return r.json(); }).then(function(d){
-      var ps = (d.Products || []).map(function(x){ return x.Product; }).filter(function(q){ return +q.stock > 0; });
+      var ps = (d.Products || []).map(function(x){ return x.Product; }).filter(function(q){ return q.stock === undefined || +q.stock > 0; });
       return Promise.all(ps.map(function(q){
         var vs = VAR[q.id];
         var base = {id:q.id, nome:q.name, url:(q.url||{}).https || '#', img:((q.ProductImage||[])[0]||{}).https || '', cheio:+q.price, promo:+q.promotional_price};
         if (!vs) return Promise.resolve(base);
         return Promise.all(vs.map(function(v){ return fetch('/web_api/products/variants/' + v).then(function(r){ return r.json(); }).then(function(x){ return x.Variant; }).catch(function(){ return null; }); })).then(function(l){
-          var v = l.filter(function(x){ return x && +x.stock > 0 && +x.promotional_price > 0; })[0]; if (!v) return null;
+          var v = l.filter(function(x){ return x && (x.stock === undefined || +x.stock > 0) && +x.promotional_price > 0; })[0]; if (!v) return null;
           var sab = ((v.Sku||[])[0]||{}).value || '';
           base.nome = q.name.replace(/\s*-\s*[^-]+$/, '') + (sab ? ' · ' + sab : ''); base.cheio = +v.price; base.promo = +v.promotional_price; base.url += (base.url.indexOf('?') < 0 ? '?' : '&') + 'variant_id=' + v.id;
           var im = ((v.VariantImage||[])[0]||{}).https; if (im) base.img = im;
