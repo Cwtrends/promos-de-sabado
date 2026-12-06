@@ -1004,7 +1004,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       '#cwkp .cwkp-n{font-size:13px;line-height:1.3;font-weight:600}#cwkp .cwkp-s{font-size:12px;color:#555;margin-top:1px}' +
       '#cwkp .cwkp-p{font-size:13px;margin-top:2px}#cwkp .cwkp-p b{color:#16a900}' +
       '#cwkp a.cwkp-b{margin-left:auto;flex:0 0 auto;background:#111;color:#fff!important;border-radius:8px;padding:9px 14px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}' +
-      'a.cw-of-p[href*="/kits-e-combos/"],a.cw-of-p[href*="/kits-promocionais/"]' + lista.map(function (k) { return ',a.cw-of-p[href*="' + String(k.url).replace(/["\\]/g, '') + '"]'; }).join('') + '{display:none!important}' +
+      'a.cw-of-p[href*="/kits-e-combos/"],a.cw-of-p[href*="/kits-promocionais/"]' + lista.map(function (k) { return ',a.cw-of-p[href*="' + String(k.url).replace(/["\\]/g, '') + '"],a.cw-of-p[href$="IdProd=' + (+k.id) + '"]'; }).join('') + '{display:none!important}' +
       '@media(max-width:600px){#cwkp a.cwkp-b{padding:8px 10px}}';
     document.head.appendChild(css);
     var d = document.createElement('div'); d.id = 'cwkp';
