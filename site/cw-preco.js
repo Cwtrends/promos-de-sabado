@@ -587,7 +587,7 @@
  if(location.pathname==='/'||location.pathname==='')tira()})();
 
 /* 06/12: produtos que entraram em promo saíram das faixas 28/30 da Tray; esconde o bloco "Leve mais, pague menos" da tag do GTM pra eles. Tirar daqui quando a lista f da tag "CW desconto progressivo" for limpa no GTM. */
-(function(){var FORA=['6204','5962'];var n=0;function id(){var i=document.querySelector('input[name="ProductComment[product_id]"]')||document.querySelector('[name="product_id"]')||document.querySelector('#product_id');return i&&i.value}
+(function(){var FORA=['6204','5962','6284','4880'];var n=0;function id(){var i=document.querySelector('input[name="ProductComment[product_id]"]')||document.querySelector('[name="product_id"]')||document.querySelector('#product_id');return i&&i.value}
 function tira(){var p=id();if(!p){if(++n<40)setTimeout(tira,150);return}if(FORA.indexOf(String(p))<0)return;
 var st=document.createElement('style');st.textContent='#cw-progressivo{display:none!important}';document.head.appendChild(st);
 var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTimeout(tira,250)}tira()})();
