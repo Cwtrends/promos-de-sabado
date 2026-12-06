@@ -616,6 +616,17 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       if (s && s !== document.body) s.style.display = 'none';
     });
   }
+  /* 06/12: cada volta da aba mostra outros produtos (avança uma tela de cards a cada visita) */
+  var visitas = {};
+  function gira(nome){
+    var cs = [].filter.call(document.querySelectorAll('.cwod-c'), function(c){ return c.offsetParent; }); if (cs.length < 2) return;
+    var box = cs[0].parentElement, n = cs.length, vis = Math.max(1, Math.floor(box.clientWidth / Math.max(1, cs[0].offsetWidth)));
+    if (n <= vis) return;
+    visitas[nome] = (visitas[nome] || 0) + 1;
+    var off = ((visitas[nome] - 1) * vis) % n; if (!off) return;
+    for (var k = 0; k < off; k++) box.appendChild(cs[k]);
+    box.scrollLeft = 0;
+  }
   function liga(){
     var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 60) return setTimeout(liga, 250); return; }
     limpa(); setTimeout(limpa, 1500);
@@ -626,7 +637,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       var r = f.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
       var a = abas().filter(function(b){ return !b.classList.contains('cw-fora') && b.offsetParent; }); if (a.length < 2) return;
       var i = a.findIndex(function(b){ return b.classList.contains('on'); });
-      a[(i + 1) % a.length].click(); limpa();
+      var prox = a[(i + 1) % a.length]; prox.click(); limpa();
+      setTimeout(function(){ gira(prox.textContent.trim()); }, 450);
     }, 7000);
   }
   liga();
@@ -686,6 +698,17 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   var n = 0;
+  /* 06/12: cada volta da aba mostra outros produtos (avança uma tela de cards a cada visita) */
+  var visitas = {};
+  function gira(nome){
+    var cs = [].filter.call(document.querySelectorAll('.cwod-c'), function(c){ return c.offsetParent; }); if (cs.length < 2) return;
+    var box = cs[0].parentElement, n = cs.length, vis = Math.max(1, Math.floor(box.clientWidth / Math.max(1, cs[0].offsetWidth)));
+    if (n <= vis) return;
+    visitas[nome] = (visitas[nome] || 0) + 1;
+    var off = ((visitas[nome] - 1) * vis) % n; if (!off) return;
+    for (var k = 0; k < off; k++) box.appendChild(cs[k]);
+    box.scrollLeft = 0;
+  }
   function liga(){
     var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 60) setTimeout(liga, 250); return; }
     carrega().then(function(l){ var t = tab(); if (t && !l.length) t.style.display = 'none'; });
@@ -743,9 +766,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    + '.cwod-c.cwB .cwod-tag,.cwod-c.cwB .cwod-eco,.cwod-c.cwB .cwod-l s{display:none!important}'
    + '.cwod-c.cwB .cwod-im{padding-bottom:0!important;aspect-ratio:1/0.9;display:flex!important;align-items:center;justify-content:center}'
    + '.cwod-c.cwB .cwod-im img.cwod-f{width:100%!important;height:100%!important;object-fit:contain!important}'
-   + '.cwod-c.cwB .cwod-n{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;-webkit-line-clamp:unset!important;height:auto!important;min-height:0!important;max-height:none!important}'
+   + '.cwod-c.cwB .cwod-n{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;white-space:normal!important;overflow:hidden!important;line-height:1.25!important;height:2.5em!important;min-height:2.5em!important;max-height:2.5em!important}'
    + '.cwod-c.cwB .cwB-it{font-size:11px;color:#555;line-height:1.35;min-height:30px;margin-top:2px}'
-   + '.cwod-c.cwB .cwB-it div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+   + '.cwod-c.cwB .cwB-it div{white-space:normal;line-height:1.3}'
+   + '@media(max-width:600px){.cwod-c.cwB .cwod-im{aspect-ratio:1/0.82}.cwod-c.cwB .cwB-it{font-size:10.5px}}'
    + '.cwod-c.cwB .cwB-eco{font-size:11px;font-weight:700;color:#1B5E20;margin-top:1px;white-space:nowrap}'
    + '.cwod-c.cwB.cwBk .cwod-l,.cwod-c.cwB.cwvc .cwod-l{display:none!important}'
    + '.cwod-c.cwB{height:auto!important;min-height:0!important}.cwod-c.cwB>*{flex-shrink:0!important}'
@@ -788,11 +812,14 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var n = c.querySelector('.cwod-n'); if (n && !n.getAttribute('data-cwnome')) { n.setAttribute('data-cwnome', n.textContent.trim()); n.setAttribute('title', n.textContent.trim()); n.textContent = curto(n.textContent); }
     var px = c.querySelector('.cwod-px'), pix = num(px && px.textContent);
     var eco = c.querySelector('.cwod-eco'), ev = eco ? num(eco.textContent) : 0;
-    if (!ev) { var s = c.querySelector('.cwod-l s'); if (s && pix) ev = Math.round((num(s.textContent) - pix) * 100) / 100; }
+    /* Economize é Pix com Pix: preço cheio do cartão x 0,94 menos o Pix */
+    if (!ev) { var s = c.querySelector('.cwod-l s'); if (s && pix) ev = Math.round((num(s.textContent) * 0.94 - pix) * 100) / 100; }
     if (px && ev > 0.5 && !c.querySelector('.cwB-eco')) { var e = document.createElement('div'); e.className = 'cwB-eco'; e.textContent = 'Economiza ' + brl(ev).replace(',00', ''); px.parentNode.insertBefore(e, px.nextSibling); }
     var img = c.querySelector('img.cwod-f');
     if (img && window.cwTrim) { var corta = function(){ var u = img.currentSrc || img.src; if (!u || img.getAttribute('data-cwtrim') === u) return; window.cwTrim(u).then(function(d){ if (d) { img.setAttribute('data-cwtrim', d); img.src = d; } }); }; if (img.complete) corta(); img.addEventListener('load', corta); }
-    if (!c.classList.contains('cwkit')) return;
+    var hk = (n && n.getAttribute('href')) || '', bt = c.querySelector('.cwod-b');
+    var ehKit = c.classList.contains('cwkit') || /kits-e-combos/i.test(hk) || (bt && /comprar o kit/i.test(bt.textContent));
+    if (!ehKit) return;
     var brinde = ''; var l = c.querySelector('.cwod-l'); if (l) { var m = l.textContent.match(/\+\s*(.+?)\s+de presente/i); if (m) brinde = m[1] + ' de presente'; }
     Promise.all([idDe(c), plano()]).then(function(r){
       var ls = linhas(r[1][r[0]], pix); if (!ls) ls = [];
