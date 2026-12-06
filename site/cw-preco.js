@@ -807,3 +807,29 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 200); }).observe(document.documentElement, {childList:true, subtree:true});
   run(); window.addEventListener('load', run);
 })();
+
+/* 06/12/2026 · Validade nos sabores de Validade Curta: na página do produto, ao lado do sabor, "vence MM/AA";
+   produto sem sabor ganha a linha "Validade MM/AAAA" acima do preço. Datas em site/validades.json (fonte Recebimento CW). */
+(function(){
+  if (window.cwValSaborOn) return; window.cwValSaborOn = 1;
+  var V = null;
+  function dados(){ if (!V) V = fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {v:{}, p:{}}; }).catch(function(){ return {v:{}, p:{}}; }); return V; }
+  var st = document.createElement('style');
+  st.textContent = '.cw-vence{display:inline-block;margin-left:5px;font-size:10px;font-weight:700;color:#C2410C;background:#FFF1E6;border-radius:4px;padding:1px 5px;vertical-align:middle}.cw-vence-p{font-size:13px;font-weight:700;color:#C2410C;margin:4px 0}';
+  document.head.appendChild(st);
+  function aplica(){
+    var f = document.getElementById('form_comprar'); if (!f) return;
+    dados().then(function(d){
+      [].forEach.call(f.querySelectorAll('li[data-id]'), function(li){
+        var dt = d.v && d.v[li.getAttribute('data-id')]; if (!dt || li.querySelector('.cw-vence')) return;
+        var alvo = li.querySelector('span[id^=label_valor]') || li.querySelector('label') || li;
+        var s = document.createElement('span'); s.className = 'cw-vence'; s.textContent = 'vence ' + dt; alvo.appendChild(s);
+      });
+      var dl = (window.dataLayer || []).filter(function(x){ return x && x.idProduct; })[0];
+      var pd = dl && d.p && d.p[String(dl.idProduct)];
+      if (pd && !f.querySelector('.cw-vence-p')) { var pr = f.querySelector('.rebuilded-price') || f.querySelector('.actions'); if (pr) { var q = document.createElement('div'); q.className = 'cw-vence-p'; q.textContent = 'Validade ' + pd.replace('/', '/20'); pr.parentNode.insertBefore(q, pr); } }
+    });
+  }
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(aplica, 250); }).observe(document.documentElement, {childList:true, subtree:true});
+  aplica(); window.addEventListener('load', aplica);
+})();
