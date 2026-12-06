@@ -747,7 +747,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    + '.cwod-c.cwB .cwB-it{font-size:11px;color:#555;line-height:1.35;min-height:30px;margin-top:2px}'
    + '.cwod-c.cwB .cwB-it div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
    + '.cwod-c.cwB .cwB-eco{font-size:11px;font-weight:700;color:#1B5E20;margin-top:1px;white-space:nowrap}'
-   + '.cwod-c.cwB.cwBk .cwod-l{display:none!important}';
+   + '.cwod-c.cwB.cwBk .cwod-l,.cwod-c.cwB.cwvc .cwod-l{display:none!important}'
+   + '.cwod-c.cwB{height:auto!important;min-height:0!important}.cwod-c.cwB>*{flex-shrink:0!important}'
+   + '.cwod-c.cwB .cwod-b{margin-top:auto!important;position:static!important}.cwod-c.cwB .cwB-eco{margin-bottom:6px}'
+   + '.cwod-c.cwB.cwkit [class*=cwod-pct],.cwod-c.cwB.cwkit .cwod-tag{display:none!important}';
   var st = document.createElement('style'); st.id = 'cw-card-b'; st.textContent = css; document.head.appendChild(st);
   function num(s){ s = String(s || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return s ? +(s[1] + '.' + s[2]) : 0; }
   function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
