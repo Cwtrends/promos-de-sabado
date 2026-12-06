@@ -513,10 +513,10 @@
 /* Faixa do topo (brinde da pasta) e nota do Google com o mesmo número em todo o site · 05/12/2026 */
 (function(){
   if (window.cwTxt0512) return; window.cwTxt0512 = 1;
-  var TOPO = '🎁 Compras a partir de R$ 199,90 no Pix em itens fora da promoção ganham uma Pasta de Amendoim';
+  var TOPO = '3% do valor volta pra você em crédito pra próxima compra no site'; /* 06/12: ação da pasta encerrada */
   var AV = '3.227';
   var st6 = document.createElement('style'); st6.textContent = 'html body .cw-eco,html body .cwod-eco{background:#E8F5E9!important;color:#1B5E20!important;font-weight:700!important;border-radius:6px!important}'; (document.head || document.documentElement).appendChild(st6); /* 05/12 selo opção B por cima do verde da cwl6css */
-  function topo(){ var a = document.querySelector('.top-header a'); if (a && /212,66/.test(a.textContent)) a.textContent = TOPO; }
+  function topo(){ var a = document.querySelector('.top-header a'); if (a && /212,66|199,90|pasta de amendoim/i.test(a.textContent)) a.textContent = TOPO; }
   function nota(){
     [].forEach.call(document.querySelectorAll('p, span.sobre-a-loja, div.text'), function(e){
       if (e.children.length || e.getAttribute('data-cwav5')) return;
@@ -589,7 +589,7 @@
 /* 06/12/2026 · tira o banner Estica Black do rotativo da home (pedido do Juliano). Provisório: o certo é apagar o slot 1 no tema. */
 (function(){var n=0;function tira(){var w=document.querySelector('.banner-home .swiper-container, .banner-home .swiper');var sw=w&&w.swiper;
  if(!sw){if(++n<40)setTimeout(tira,150);return}
- var rm=[];[].forEach.call(sw.slides,function(s){if(!s.classList.contains('swiper-slide-duplicate')&&s.querySelector('img[src*="/settings/estica1_"]'))rm.push(+s.getAttribute('data-swiper-slide-index'))});
+ var rm=[];[].forEach.call(sw.slides,function(s){if(!s.classList.contains('swiper-slide-duplicate')&&s.querySelector('img[src*="/settings/estica1_"],img[src*="/settings/bannerbrownie"]'))rm.push(+s.getAttribute('data-swiper-slide-index'))});
  if(!rm.length)return;rm.sort(function(a,b){return b-a}).forEach(function(i){sw.removeSlide(i)});sw.update();if(sw.slideToLoop)sw.slideToLoop(0,0)}
  if(location.pathname==='/'||location.pathname==='')tira()})();
 
@@ -630,3 +630,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   liga();
 })();
+
+
+/* 06/12/2026 · Ação da pasta de amendoim encerrada (pedido do Juliano): some o aviso do brinde no carrinho e no checkout. */
+(function(){ var s = document.createElement('style'); s.textContent = '.cw-acao{display:none!important}'; (document.head || document.documentElement).appendChild(s); })();
