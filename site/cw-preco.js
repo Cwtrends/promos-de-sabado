@@ -922,3 +922,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 250); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
   run(); window.addEventListener('load', run);
 })();
+
+/* 06/12/2026 17h10 · Juliano: valor de cada item volta pra foto do kit; some o texto embaixo do nome nos cards */
+(function(){ if (window.cwSemItensOn) return; window.cwSemItensOn = 1;
+  var st = document.createElement('style'); st.id = 'cw-sem-itens';
+  st.textContent = 'div.product .cwBn-it,div.product .cw-nokit-c,.cwod-c .cwB-it,.cwod-c .cw-nokit-c{display:none!important}.cwod-c.cwB.cwBk .cwod-l{display:none!important}';
+  document.head.appendChild(st); })();
