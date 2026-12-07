@@ -1070,27 +1070,42 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
   if (window.cwAmOn) return; window.cwAmOn = 1;
   var KITS = [['6586',['5038','6520']],['6588',['5196','4244']],['6590',['5196','6372']]];
-  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(',00', ''); }
   function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
   function pr(q){ var pp = +q.promotional_price || 0, c = +q.price || 0; return pp > 0 && pp < c ? pp : c; }
   function get(id){ return fetch('/web_api/products/' + id).then(function(r){ return r.json(); }).then(function(d){ return d.Product; }); }
+  function curto(n){ return n.replace(/\s*\(.*$/, '').replace(/\s+-\s+.*$/, '').replace(/\s+\d+g\b.*$/i, '').trim(); }
+  if (!document.getElementById('cwam-css')) { var st = document.createElement('style'); st.id = 'cwam-css'; st.textContent =
+    '.cwam2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;justify-content:flex-start}' +
+    '.cwam2 .am{flex:0 0 236px;scroll-snap-align:start;background:#fff;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;color:#111;text-decoration:none;font-family:inherit}' +
+    '.cwam2 .am-t{align-self:flex-start;background:#B71C1C;color:#fff;font-size:11px;font-weight:700;letter-spacing:.3px;border-radius:20px;padding:3px 10px}' +
+    '.cwam2 .am-f{display:flex;align-items:center;justify-content:center;height:130px;gap:2px}' +
+    '.cwam2 .am-f img{flex:1 1 0;min-width:0;height:130px;object-fit:contain}' +
+    '.cwam2 .am-f b{color:#B71C1C;font-size:18px;flex:0 0 auto}' +
+    '.cwam2 .am-n{font-size:13px;line-height:1.3;font-weight:600;min-height:34px}' +
+    '.cwam2 .am-p{font-size:20px;font-weight:800}.cwam2 .am-p small{font-size:12px;font-weight:400;color:#666}' +
+    '.cwam2 .am-e{color:#1f9a00;font-size:13px;font-weight:700;min-height:17px}' +
+    '.cwam2 .am-b{margin-top:2px;background:#111;color:#fff;border-radius:8px;text-align:center;padding:9px;font-size:13px;font-weight:700}' +
+    '@media(max-width:600px){.cwam2 .am{flex-basis:72%}}';
+    document.head.appendChild(st); }
   var dados = null;
   function carrega(){
     if (dados) return dados;
     return (dados = Promise.all(KITS.map(function(k){
       return Promise.all([get(k[0])].concat(k[1].map(get))).then(function(l){
         var kit = l[0]; if (!kit || kit.available != '1' || (kit.stock !== undefined && +kit.stock < 1)) return null;
-        var pix = Math.round(pr(kit)*0.94*100)/100, soma = 0;
-        l.slice(1).forEach(function(q){ soma += Math.round(pr(q)*0.94*100)/100; });
-        return {nome:kit.name.replace(/^Kit Amigo Secreto\s*/i,''), url:(kit.url||{}).https || '#', img:((kit.ProductImage||[])[0]||{}).https || '', pix:pix, soma:Math.round(soma*100)/100};
+        var pix = Math.round(pr(kit)*0.94*100)/100, soma = 0, it = [];
+        l.slice(1).forEach(function(q){ soma += Math.round(pr(q)*0.94*100)/100; it.push({n:curto(q.name), img:((q.ProductImage||[])[0]||{}).https || ''}); });
+        return {url:(kit.url||{}).https || '#', it:it, pix:pix, soma:Math.round(soma*100)/100};
       }).catch(function(){ return null; });
     })).then(function(l){ return l.filter(Boolean); }));
   }
   function cards(l){
-    return l.map(function(x){
-      var eco = Math.round((x.soma - x.pix)*100)/100;
-      return '<div class="cwod-c cwam" data-cweco="1"><span class="cwod-off" style="background:#C62828">AMIGO SECRETO</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy" data-cw2="1"></a><a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a><div class="cwod-l">' + (eco > 0.5 ? '<s>' + brl(x.soma) + '</s>' : '') + '</div><div class="cwod-px">' + brl(x.pix) + ' <small>no Pix</small></div>' + (eco > 0.5 ? '<div style="color:#1f9a00;font-size:12px;font-weight:700">Economiza ' + brl(eco).replace(',00','') + '</div>' : '') + '<a class="cwod-b" href="' + esc(x.url) + '" style="text-align:center;text-decoration:none">Ver o kit</a></div>';
-    }).join('');
+    return '<div class="cwam2">' + l.map(function(x){
+      var eco = Math.round((x.soma - x.pix)*100)/100, fx = Math.ceil(x.pix/50)*50;
+      var fotos = x.it.map(function(i){ return '<img src="' + esc(i.img) + '" alt="' + esc(i.n) + '" loading="lazy">'; }).join('<b>+</b>');
+      return '<a class="am" href="' + esc(x.url) + '"><span class="am-t">Presente até R$ ' + fx + '</span><div class="am-f">' + fotos + '</div><div class="am-n">' + esc(x.it.map(function(i){ return i.n; }).join(' + ')) + '</div><div class="am-p">' + brl(x.pix) + ' <small>no Pix</small></div><div class="am-e">' + (eco > 0.5 ? 'Economiza ' + brl(eco) : '') + '</div><span class="am-b">Ver o kit</span></a>';
+    }).join('') + '</div>';
   }
   var orig = null, grid = null;
   function tabs(){ return document.querySelector('.cwod-tabs'); }
@@ -1104,7 +1119,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     carrega().then(function(l){
       if (!b.classList.contains('on')) { g.style.visibility = ''; return; }
       if (!l.length) { b.style.display = 'none'; g.innerHTML = orig; g.style.visibility = ''; return; }
-      g.innerHTML = cards(l); g.style.visibility = '';
+      g.innerHTML = cards(l); g.style.display = 'block'; g.style.visibility = '';
       var w = g.closest('.cwod-w'); if (w) w.scrollLeft = 0;
     });
   }
@@ -1117,7 +1132,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); abre(b); }, true);
     t.addEventListener('click', function(e){
       var x = e.target.closest('.cwod-tab'); if (!x || x === b) return;
-      if (grid && b.classList.contains('on') && orig !== null) { grid.innerHTML = orig; }
+      if (grid && b.classList.contains('on') && orig !== null) { grid.innerHTML = orig; grid.style.display = ''; }
       b.classList.remove('on');
     }, true);
     carrega();
