@@ -1063,3 +1063,64 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(rodar, 700); }); else setTimeout(rodar, 700);
 })();
 
+
+
+/* 06/12/2026 noite · Aba "Amigo secreto" na faixa Ofertas de hoje (pedido do Juliano). Kits de Natal em carrossel, preço e economia pela API pública. */
+(function(){
+  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+  if (window.cwAmOn) return; window.cwAmOn = 1;
+  var KITS = [['6586',['5038','6520']],['6588',['5196','4244']],['6590',['5196','6372']]];
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
+  function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function pr(q){ var pp = +q.promotional_price || 0, c = +q.price || 0; return pp > 0 && pp < c ? pp : c; }
+  function get(id){ return fetch('/web_api/products/' + id).then(function(r){ return r.json(); }).then(function(d){ return d.Product; }); }
+  var dados = null;
+  function carrega(){
+    if (dados) return dados;
+    return (dados = Promise.all(KITS.map(function(k){
+      return Promise.all([get(k[0])].concat(k[1].map(get))).then(function(l){
+        var kit = l[0]; if (!kit || kit.available != '1' || (kit.stock !== undefined && +kit.stock < 1)) return null;
+        var pix = Math.round(pr(kit)*0.94*100)/100, soma = 0;
+        l.slice(1).forEach(function(q){ soma += Math.round(pr(q)*0.94*100)/100; });
+        return {nome:kit.name.replace(/^Kit Amigo Secreto\s*/i,''), url:(kit.url||{}).https || '#', img:((kit.ProductImage||[])[0]||{}).https || '', pix:pix, soma:Math.round(soma*100)/100};
+      }).catch(function(){ return null; });
+    })).then(function(l){ return l.filter(Boolean); }));
+  }
+  function cards(l){
+    return l.map(function(x){
+      var eco = Math.round((x.soma - x.pix)*100)/100;
+      return '<div class="cwod-c cwam" data-cweco="1"><span class="cwod-off" style="background:#C62828">AMIGO SECRETO</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy" data-cw2="1"></a><a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a><div class="cwod-l">' + (eco > 0.5 ? '<s>' + brl(x.soma) + '</s>' : '') + '</div><div class="cwod-px">' + brl(x.pix) + ' <small>no Pix</small></div>' + (eco > 0.5 ? '<div style="color:#1f9a00;font-size:12px;font-weight:700">Economiza ' + brl(eco).replace(',00','') + '</div>' : '') + '<a class="cwod-b" href="' + esc(x.url) + '" style="text-align:center;text-decoration:none">Ver o kit</a></div>';
+    }).join('');
+  }
+  var orig = null, grid = null;
+  function tabs(){ return document.querySelector('.cwod-tabs'); }
+  function gv(){ var l = [].slice.call(document.querySelectorAll('.cwod-in .cwod-g')).filter(function(g){ return g.offsetParent; }); return l[0] || null; }
+  function abre(b){
+    var t = tabs(); if (!t) return;
+    [].forEach.call(t.querySelectorAll('.cwod-tab'), function(x){ x.classList.toggle('on', x === b); });
+    var g = gv(); if (!g) return;
+    if (!grid || grid !== g) { grid = g; orig = g.innerHTML; }
+    g.style.visibility = 'hidden';
+    carrega().then(function(l){
+      if (!b.classList.contains('on')) { g.style.visibility = ''; return; }
+      if (!l.length) { b.style.display = 'none'; g.innerHTML = orig; g.style.visibility = ''; return; }
+      g.innerHTML = cards(l); g.style.visibility = '';
+      var w = g.closest('.cwod-w'); if (w) w.scrollLeft = 0;
+    });
+  }
+  function poe(){
+    var t = tabs(); if (!t || t.querySelector('.cwam-tab')) return;
+    var ref = t.querySelector('.cwod-tab'); if (!ref) return;
+    var b = document.createElement(ref.tagName); b.className = ref.className.replace(/\bon\b/, '').trim() + ' cwam-tab'; if (ref.tagName === 'BUTTON') b.type = 'button';
+    b.textContent = 'Amigo secreto';
+    t.insertBefore(b, t.children[1] || null);
+    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); abre(b); }, true);
+    t.addEventListener('click', function(e){
+      var x = e.target.closest('.cwod-tab'); if (!x || x === b) return;
+      if (grid && b.classList.contains('on') && orig !== null) { grid.innerHTML = orig; }
+      b.classList.remove('on');
+    }, true);
+    carrega();
+  }
+  var n = 0, iv = setInterval(function(){ poe(); if (++n > 40 || (tabs() && tabs().querySelector('.cwam-tab'))) clearInterval(iv); }, 500);
+})();
