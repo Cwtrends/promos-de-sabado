@@ -817,7 +817,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var eco = c.querySelector('.cwod-eco'), ev = eco ? num(eco.textContent) : 0;
     /* Economize é Pix com Pix: preço cheio do cartão x 0,94 menos o Pix */
     if (!ev) { var s = c.querySelector('.cwod-l s'); if (s && pix) ev = Math.round((num(s.textContent) * 0.94 - pix) * 100) / 100; }
-    if (px && !c.querySelector('.cwB-eco')) { var e = document.createElement('div'); e.className = 'cwB-eco'; e.textContent = ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; px.parentNode.insertBefore(e, px.nextSibling); }
+    if (px && !c.querySelector('.cwB-eco') && !c.classList.contains('cwam')) { var e = document.createElement('div'); e.className = 'cwB-eco'; e.textContent = ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; px.parentNode.insertBefore(e, px.nextSibling); }
     /* sem linha de itens nem brinde: reserva o espaço pra o preço ficar na mesma altura em todos os cards */
     if (n && !c.querySelector('.cwB-it') && !((c.querySelector('.cwod-l') || {}).textContent || '').trim()) { var it0 = document.createElement('div'); it0.className = 'cwB-it'; n.parentNode.insertBefore(it0, n.nextSibling); }
     var img = c.querySelector('img.cwod-f');
