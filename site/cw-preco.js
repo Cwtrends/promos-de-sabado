@@ -1076,7 +1076,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function get(id){ return fetch('/web_api/products/' + id).then(function(r){ return r.json(); }).then(function(d){ return d.Product; }); }
   function curto(n){ return n.replace(/\s*\(.*$/, '').replace(/\s+-\s+.*$/, '').replace(/\s+\d+g\b.*$/i, '').trim(); }
   if (!document.getElementById('cwam-css')) { var st = document.createElement('style'); st.id = 'cwam-css'; st.textContent =
-    '.cwam2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;justify-content:flex-start}' +
+    '.cwam2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;justify-content:flex-start;scrollbar-width:none;-ms-overflow-style:none}.cwam2::-webkit-scrollbar{display:none}' +
+    '.cwam-w{position:relative}.cwam-ar{position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;border:0;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);font-size:22px;line-height:32px;text-align:center;cursor:pointer;z-index:3}.cwam-ar.l{left:-8px}.cwam-ar.r{right:-8px}.cwam-ar[hidden]{display:none}@media(max-width:600px){.cwam-ar{display:none}}' +
     '.cwam2 .am{box-sizing:border-box;width:188px;max-width:188px;min-width:0;flex:0 0 188px;scroll-snap-align:start;background:#fff;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:4px;color:#111;text-decoration:none;font-family:inherit}' +
     '.cwam2 .am-t{align-self:flex-start;background:#B71C1C;color:#fff;font-size:10px;font-weight:700;letter-spacing:.3px;border-radius:20px;padding:2px 8px}' +
     '.cwam2 .am-f{display:flex;align-items:center;justify-content:center;height:92px;gap:2px;min-width:0;overflow:hidden}.cwam2 .am-f>*{min-width:0}' +
@@ -1101,11 +1102,18 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     })).then(function(l){ return l.filter(Boolean); }));
   }
   function cards(l){
-    return '<div class="cwam2">' + l.map(function(x){
+    return '<div class="cwam-w"><div class="cwam2">' + l.map(function(x){
       var eco = Math.round((x.soma - x.pix)*100)/100, fx = Math.ceil(x.pix/50)*50;
       var fotos = x.it.map(function(i){ return '<img src="' + esc(i.img) + '" alt="' + esc(i.n) + '" loading="lazy">'; }).join('<b>+</b>');
       return '<a class="am" href="' + esc(x.url) + '"><span class="am-t">Presente até R$ ' + fx + '</span><div class="am-f">' + fotos + '</div><div class="am-n">' + esc(x.it.map(function(i){ return i.n; }).join(' + ')) + '</div><div class="am-p">' + brl(x.pix) + ' <small>no Pix</small></div><div class="am-e">' + (eco > 0.5 ? 'Economiza ' + brl(eco) : '') + '</div><span class="am-b">Ver o kit</span></a>';
-    }).join('') + '</div>';
+    }).join('') + '</div><button type="button" class="cwam-ar l" aria-label="Voltar" hidden>\u2039</button><button type="button" class="cwam-ar r" aria-label="Ver mais">\u203a</button></div>';
+  }
+  /* 07/12 noite: sem barra de rolagem; setas redondas como nas outras abas. */
+  function setas(g){
+    var bx = g.querySelector('.cwam2'), sl = g.querySelector('.cwam-ar.l'), sr = g.querySelector('.cwam-ar.r'); if (!bx || !sl || !sr) return;
+    function vis(){ sl.hidden = bx.scrollLeft < 5; sr.hidden = bx.scrollLeft + bx.clientWidth > bx.scrollWidth - 5; }
+    function vai(d){ return function(e){ e.preventDefault(); e.stopPropagation(); bx.scrollBy({left: d * Math.max(200, bx.clientWidth - 200), behavior: 'smooth'}); }; }
+    sl.addEventListener('click', vai(-1)); sr.addEventListener('click', vai(1)); bx.addEventListener('scroll', vis); vis(); setTimeout(vis, 600);
   }
   var orig = null, grid = null;
   function tabs(){ return document.querySelector('.cwod-tabs'); }
@@ -1119,7 +1127,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     carrega().then(function(l){
       if (!b.classList.contains('on')) { g.style.visibility = ''; return; }
       if (!l.length) { b.style.display = 'none'; g.innerHTML = orig; g.style.visibility = ''; return; }
-      g.innerHTML = cards(l); g.style.display = 'block'; g.style.visibility = '';
+      g.innerHTML = cards(l); g.style.display = 'block'; g.style.visibility = ''; setas(g);
       var w = g.closest('.cwod-w'); if (w) w.scrollLeft = 0;
     });
   }
