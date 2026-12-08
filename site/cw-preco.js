@@ -821,7 +821,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     /* sem linha de itens nem brinde: reserva o espaço pra o preço ficar na mesma altura em todos os cards */
     if (n && !c.querySelector('.cwB-it') && !((c.querySelector('.cwod-l') || {}).textContent || '').trim()) { var it0 = document.createElement('div'); it0.className = 'cwB-it'; n.parentNode.insertBefore(it0, n.nextSibling); }
     var img = c.querySelector('img.cwod-f');
-    if (img && window.cwTrim) { var corta = function(){ var u = img.currentSrc || img.src; if (!u || img.getAttribute('data-cwtrim') === u) return; window.cwTrim(u).then(function(d){ if (d) { img.setAttribute('data-cwtrim', d); img.src = d; } }); }; if (img.complete) corta(); img.addEventListener('load', corta); }
+    if (img && window.cwTrim) { var corta = function(){ var u = img.currentSrc || img.src; if (!u || /^data:/.test(u) || /\/empty\.png/.test(u) || img.getAttribute('data-cwtrim') === u) return; window.cwTrim(u).then(function(d){ if (d && (img.currentSrc || img.src) === u) { img.setAttribute('data-cwtrim', d); img.src = d; } }); }; if (img.complete) corta(); img.addEventListener('load', corta); }
     var hk = (n && n.getAttribute('href')) || '', bt = c.querySelector('.cwod-b');
     var ehKit = c.classList.contains('cwkit') || /kits-e-combos/i.test(hk) || (bt && /comprar o kit/i.test(bt.textContent));
     if (!ehKit) return;
@@ -906,7 +906,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (c.closest('#form_comprar')) return;
     c.classList.add('cwBn');
     /* 06/12: foto sem sobra de branco em todo card (produto ocupa o quadro) */
-    var fi = c.querySelector('.image img'); if (fi && window.cwTrim && !fi.getAttribute('data-cwbni')) { fi.setAttribute('data-cwbni', '1'); var tr = function(){ var u = fi.currentSrc || fi.src; if (!u || /^data:/.test(u) || fi.getAttribute('data-cwtrim') === u) return; fi.setAttribute('data-cwtrim', u); window.cwTrim(u).then(function(d){ if (d) { fi.setAttribute('data-cwtrim', d); fi.src = d; fi.style.objectFit = 'contain'; } }); }; if (fi.complete && fi.naturalWidth) tr(); fi.addEventListener('load', tr); }
+    var fi = c.querySelector('.image img'); if (fi && window.cwTrim && !fi.getAttribute('data-cwbni')) { fi.setAttribute('data-cwbni', '1'); /* 08/12: não recorta a imagem vazia de espera (empty.png) e só troca a foto se ela ainda for a mesma que foi recortada. Sem isso, no iPhone o recorte da imagem vazia chegava depois da foto de verdade e deixava o card em branco. */ var tr = function(){ var u = fi.currentSrc || fi.src; if (!u || /^data:/.test(u) || /\/empty\.png/.test(u) || fi.naturalWidth < 40 || fi.getAttribute('data-cwtrim') === u) return; fi.setAttribute('data-cwtrim', u); window.cwTrim(u).then(function(d){ if (d && (fi.currentSrc || fi.src) === u) { fi.setAttribute('data-cwtrim', d); fi.src = d; fi.style.objectFit = 'contain'; } }); }; if (fi.complete && fi.naturalWidth) tr(); fi.addEventListener('load', tr); }
     var pr = c.querySelector('.product-price'), av = c.querySelector('.new-price-avista'); if (!pr || !av) return;
     var pix = num((c.querySelector('.price-avista') || {}).textContent);
     /* Economiza: pílula Pix com Pix já calculada; sem ela, riscado x 0,94 menos o Pix */
