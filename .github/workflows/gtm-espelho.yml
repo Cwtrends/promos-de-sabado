@@ -1,0 +1,24 @@
+name: Espelho do GTM (pra quem tem bloqueador)
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  espelho:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixa o gtm.js publicado
+        run: |
+          curl -sf -o /tmp/gtm.js "https://www.googletagmanager.com/gtm.js?id=GTM-N9P54DLJ"
+          test $(wc -c < /tmp/gtm.js) -gt 100000
+          mkdir -p site/gtm
+          cp /tmp/gtm.js site/gtm/espelho.js
+      - name: Salva se mudou
+        run: |
+          git config user.name "cw-espelho"
+          git config user.email "cw-espelho@users.noreply.github.com"
+          git add site/gtm/espelho.js
+          git diff --cached --quiet || (git commit -m "Espelho do GTM atualizado" && git push)
