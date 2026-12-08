@@ -1097,6 +1097,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     '.cwam2 .am-e{color:#1f9a00;font-size:12px;font-weight:700;min-height:15px}' +
     '.cwam2 .am-b{margin-top:2px;background:#111;color:#fff;border-radius:8px;text-align:center;padding:7px;font-size:12px;font-weight:700}' +
     '@media(max-width:600px){.cwam2{gap:8px;padding:2px 0 6px}.cwam2 .am{width:43%;max-width:43%;flex:0 0 43%;padding:8px;gap:3px;border-radius:12px}.cwam2 .am-t{font-size:9px;padding:2px 7px}.cwam2 .am-f,.cwam2 .am-f img{height:78px}.cwam2 .am-f b{font-size:13px}.cwam2 .am-n{font-size:11px;line-height:1.25;min-height:28px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cwam2 .am-p{font-size:15px}.cwam2 .am-p small{font-size:10px}.cwam2 .am-e{font-size:11px;min-height:14px}.cwam2 .am-b{padding:6px;font-size:11px;border-radius:7px}}';
+    /* 08/12: card do kit de presente com fotos maiores e um produto por linha (aprovado pelo Juliano na previa). */
+    st.textContent += '.cwam2 .am{padding:10px!important;gap:5px!important;position:relative} .cwam2 .am-t{position:absolute;top:9px;left:9px;z-index:3;font-size:10.5px!important} .cwam2 .am-f{height:150px!important;gap:0!important;margin-top:20px;overflow:visible!important} .cwam2 .am-f img{flex:0 0 auto!important;width:56%!important;height:150px!important;object-fit:contain;margin:0 -7%!important} .cwam2 .am-f img:nth-of-type(3),.cwam2 .am-f img:nth-of-type(3)~img,.cwam2 .am-f:has(img:nth-of-type(3)) img{width:40%!important;margin:0 -4%!important} .cwam2 .am-f b{z-index:2;flex:0 0 22px!important;width:22px;height:22px;line-height:21px;border-radius:50%;background:#B71C1C;color:#fff!important;font-size:15px!important;text-align:center;margin:0 -11px;box-shadow:0 0 0 2px #fff} .cwam2 .am-n{font-size:13px!important;line-height:1.3!important;-webkit-line-clamp:3!important;min-height:51px!important} .cwam2 .am-n i{font-style:normal;color:#B71C1C;font-weight:800} .cwam2 .am-p{font-size:19px!important} .cwam2 .am-e{align-self:flex-start;background:#e9f8e4;border-radius:20px;padding:2px 9px;min-height:0!important} .cwam2 .am-e:empty{visibility:hidden;padding:2px 0}.cwam2 .am-e:empty::before{content:"."} .cwam2 .am-b{padding:9px!important;font-size:13px!important;margin-top:4px!important} @media(max-width:600px){.cwam2 .am{width:58%!important;max-width:58%!important;flex:0 0 58%!important}.cwam2 .am-f,.cwam2 .am-f img{height:130px!important}.cwam2 .am-n{font-size:12.5px!important;min-height:49px!important}.cwam2 .am-p{font-size:18px!important}.cwam2 .am-e{font-size:11.5px!important}.cwam2 .am-b{font-size:12.5px!important}}';
     document.head.appendChild(st); }
   var dados = null;
   function carrega(){
@@ -1114,7 +1116,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     return '<div class="cwam-w"><div class="cwam2">' + l.map(function(x){
       var eco = Math.round((x.soma - x.pix)*100)/100, fx = Math.ceil(x.pix/50)*50;
       var fotos = x.it.map(function(i){ return '<img src="' + esc(i.img) + '" alt="' + esc(i.n) + '" loading="lazy">'; }).join('<b>+</b>');
-      return '<a class="am" href="' + esc(x.url) + '"><span class="am-t">Presente até R$ ' + fx + '</span><div class="am-f">' + fotos + '</div><div class="am-n">' + esc(x.it.map(function(i){ return i.n; }).join(' + ')) + '</div><div class="am-p">' + brl(x.pix) + ' <small>no Pix</small></div><div class="am-e">' + (eco > 0.5 ? 'Economiza ' + brl(eco) : '') + '</div><span class="am-b">Ver o kit</span></a>';
+      return '<a class="am" href="' + esc(x.url) + '"><span class="am-t">Presente até R$ ' + fx + '</span><div class="am-f">' + fotos + '</div><div class="am-n">' + x.it.map(function(i, k){ return (k ? '<i>+ </i>' : '') + esc(i.n); }).join('<br>') + '</div><div class="am-p">' + brl(x.pix) + ' <small>no Pix</small></div><div class="am-e">' + (eco > 0.5 ? 'Economiza ' + brl(eco) : '') + '</div><span class="am-b">Ver o kit</span></a>';
     }).join('') + '</div><button type="button" class="cwam-ar l" aria-label="Voltar" hidden>\u2039</button><button type="button" class="cwam-ar r" aria-label="Ver mais">\u203a</button></div>';
   }
   /* 07/12 noite: sem barra de rolagem; setas redondas como nas outras abas. */
@@ -1125,7 +1127,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     function cabe(){
       if (window.innerWidth <= 600) { bx.style.removeProperty('--amw'); passo = 0; return; }
       var W = bx.clientWidth - 4; if (W < 300) return;
-      var n = Math.max(2, Math.floor((W + 12) / (176 + 12))), cw = Math.floor((W - 12 * (n - 1)) / n);
+      var n = Math.max(2, Math.floor((W + 12) / (215 + 12))), cw = Math.floor((W - 12 * (n - 1)) / n);
       bx.style.setProperty('--amw', cw + 'px'); passo = n * (cw + 12);
     }
     function vis(){ sl.hidden = bx.scrollLeft < 5; sr.hidden = bx.scrollLeft + bx.clientWidth > bx.scrollWidth - 5; }
