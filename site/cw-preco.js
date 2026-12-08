@@ -680,7 +680,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function cards(l){
     return l.map(function(x){
       var pix = Math.round(x.promo*0.94*100)/100, ris = r10(x.cheio*0.94), eco = Math.round((ris - pix)*100)/100;
-      return '<div class="cwod-c cweco cwvc"><span class="cwod-off" style="background:#E8590C">VALIDADE</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy" data-cw2="1">' + (eco > 0.5 ? '<span class="cwod-eco">' + brl(eco) + ' a menos</span>' : '') + '</a><a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a><div class="cwod-l">' + (eco > 0.5 ? '<s>' + brl(ris) + '</s>' : '') + '</div><div class="cwod-px">' + brl(pix) + ' <small>no Pix</small></div><a class="cwod-b" href="' + esc(x.url) + '" style="text-align:center;text-decoration:none">Ver</a></div>';
+      return '<div class="cwod-c cweco cwvc"><span class="cwod-off" style="background:#E8590C">VALIDADE</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy" data-cw2="1">' + (eco > 0.5 ? '<span class="cwod-eco">' + brl(eco) + ' a menos</span>' : '') + '</a><a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a><div class="cwod-l">' + (eco > 0.5 ? '<s>' + brl(ris) + '</s>' : '') + '</div><div class="cwod-px">' + brl(pix) + ' <small>no Pix</small></div><a class="cwod-b" href="' + esc(x.url) + '" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none">Ver oferta</a></div>';
     }).join('');
   }
   function gv(){ var l = [].slice.call(document.querySelectorAll('.cwod-in .cwod-g')).filter(function(g){ return g.offsetParent; }); return l[0] || null; }
@@ -715,7 +715,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 60) setTimeout(liga, 250); return; }
     carrega().then(function(l){ var t = tab(); if (t && !l.length) t.style.display = 'none'; });
     aplica();
-    new MutationObserver(function(){ var t = tab(); if (t && !t.classList.contains('on')) [].forEach.call(document.querySelectorAll('.cwod-in .cwod-g[data-cwvc]'), function(x){ x.removeAttribute('data-cwvc'); }); setTimeout(aplica, 60); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+    new MutationObserver(function(){ var t = tab(); if (t && !t.classList.contains('on')) [].forEach.call(document.querySelectorAll('.cwod-in .cwod-g[data-cwvc]'), function(x){ x.removeAttribute('data-cwvc'); }); aplica(); setTimeout(aplica, 60); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
   }
   liga();
 })();
@@ -836,7 +836,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   function run(){ [].forEach.call(document.querySelectorAll('.cwod-c:not(.cwod-v)'), trata); }
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 200); }).observe(document.documentElement, {childList:true, subtree:true});
+  /* 08/12: card novo da faixa é arrumado na hora (antes de aparecer), sem esperar 200 ms; evita o card trocar de cara depois de pintado. */
+  function novos(){ var l = document.querySelectorAll('.cwod-c:not(.cwod-v):not(.cwod-sk):not([data-cwb])'); if (l.length) [].forEach.call(l, trata); }
+  var t; new MutationObserver(function(){ novos(); clearTimeout(t); t = setTimeout(run, 200); }).observe(document.documentElement, {childList:true, subtree:true});
   run(); window.addEventListener('load', run);
 })();
 
