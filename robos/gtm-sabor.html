@@ -38,7 +38,12 @@
     if (old) {
       var oc = old.cloneNode(true), par = old.parentNode, nx = old.nextSibling, t;
       document.documentElement.classList.add('cwsab-de');
-      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (!form.querySelector('.new-old-price') && par.isConnected) par.insertBefore(oc.cloneNode(true), nx && nx.parentNode === par ? nx : null); }, 120); }).observe(form, { childList: true, subtree: true });
+      var mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () {
+        var cur = form.querySelector('.new-old-price');
+        if (!cur) { if (par.isConnected) par.insertBefore(oc.cloneNode(true), nx && nx.parentNode === par ? nx : null); }
+        else if (cur.innerHTML !== oc.innerHTML) cur.innerHTML = oc.innerHTML;
+      }, 60); });
+      mo.observe(form, { childList: true, subtree: true, characterData: true });
     }
     var sel = form.querySelector('#selectedVariant');
     var ja = lis.filter(function (li) { var i = li.querySelector('input'); return i && (i.checked || (sel && sel.value && i.value === sel.value)); })[0];
