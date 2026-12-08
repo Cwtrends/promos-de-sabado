@@ -34,17 +34,23 @@
       li.querySelector('label').addEventListener('click', function () { marca(li); });
     });
     /* mantem o "de R$" do produto quando o sabor e marcado (a Tray troca pelo preco do cartao do sabor) */
-    var old = form.querySelector('.new-old-price');
-    if (old) {
-      var oc = old.cloneNode(true), par = old.parentNode, nx = old.nextSibling, t;
-      document.documentElement.classList.add('cwsab-de');
-      var mo = new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () {
-        var cur = form.querySelector('.new-old-price');
-        if (!cur) { if (par.isConnected) par.insertBefore(oc.cloneNode(true), nx && nx.parentNode === par ? nx : null); }
-        else if (cur.innerHTML !== oc.innerHTML) cur.innerHTML = oc.innerHTML;
-      }, 60); });
-      mo.observe(form, { childList: true, subtree: true, characterData: true });
-    }
+    var esperaDe = new Promise(function (res) {
+      var k = 0;
+      (function p() {
+        var old = form.querySelector('.new-old-price');
+        if (!old && ++k <= 16) return setTimeout(p, 250);
+        if (old) {
+          var oc = old.cloneNode(true), par = old.parentNode, nx = old.nextSibling, t;
+          document.documentElement.classList.add('cwsab-de');
+          new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () {
+            var cur = form.querySelector('.new-old-price');
+            if (!cur) { if (par.isConnected) par.insertBefore(oc.cloneNode(true), nx && nx.parentNode === par ? nx : null); }
+            else if (cur.innerHTML !== oc.innerHTML) cur.innerHTML = oc.innerHTML;
+          }, 60); }).observe(form, { childList: true, subtree: true, characterData: true });
+        }
+        res();
+      })();
+    });
     var sel = form.querySelector('#selectedVariant');
     var ja = lis.filter(function (li) { var i = li.querySelector('input'); return i && (i.checked || (sel && sel.value && i.value === sel.value)); })[0];
     if (ja) { marca(ja); return; }
@@ -52,7 +58,7 @@
     var pidEl = form.querySelector('[data-product-id]'); var pid = pidEl && pidEl.getAttribute('data-product-id');
     function clica(vid) {
       var li = (vid && lis.filter(function (x) { var i = x.querySelector('input'); return i && i.value === String(vid); })[0]) || lis[0];
-      var lb = li.querySelector('label'); if (lb) lb.click(); marca(li);
+      esperaDe.then(function () { var lb = li.querySelector('label'); if (lb) lb.click(); marca(li); });
     }
     var feito = 0, timer = setTimeout(function () { if (!feito) { feito = 1; clica(null); } }, 2500);
     fetch('https://cwtrends.github.io/promos-de-sabado/site/sabor/foto.json?h=' + Math.floor(Date.now() / 9e5)).then(function (r) { return r.json(); }).then(function (m) {
