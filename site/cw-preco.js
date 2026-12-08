@@ -1167,3 +1167,49 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var n = 0, iv = setInterval(function(){ poe(); if (++n > 40 || (tabs() && tabs().querySelector('.cwam-tab'))) clearInterval(iv); }, 500);
 })();
+
+/* 08/12/2026 · Página do pedido (/my-account/orders/...): previsão de entrega certa pra entrega no mesmo dia.
+   A tabela de frete da Tray tem prazo fixo de 1 dia e não tem horário de corte, então a página dizia "amanhã" até pra pedido pago às 9h.
+   Regra (Juliano): pago até 12h de dia útil chega no mesmo dia, à tarde; depois das 12h, no próximo dia útil. Sem sábado, domingo e feriado.
+   Só troca quando o frete do pedido é "mesmo dia" e a etapa ainda diz "Entrega prevista". Feriados: lista FER (atualizar todo ano). */
+(function(){
+  if (window.cwPrevOn) return; window.cwPrevOn = 1;
+  if (!/^\/my-account\/orders\/./.test(location.pathname)) return;
+  var MES = {jan:0, fev:1, mar:2, abr:3, mai:4, jun:5, jul:6, ago:7, set:8, out:9, nov:10, dez:11};
+  var FER = ['2026-12-25', '2027-01-01', '2027-03-26', '2027-04-21', '2027-05-01', '2027-05-27', '2027-09-07', '2027-09-08', '2027-10-12', '2027-11-02', '2027-11-15', '2027-11-20', '2027-12-25'];
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function iso(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function util(d){ var w = d.getDay(); return w > 0 && w < 6 && FER.indexOf(iso(d)) < 0; }
+  function prox(d){ var x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); while (!util(x)) x.setDate(x.getDate() + 1); return x; }
+  function le(s){
+    s = String(s || '');
+    var m = /(\d{1,2})\s+([a-zç]{3})[a-zç.]*,?\s+(\d{4})(?:\D+(\d{1,2})\s*[h:]\s*(\d{2}))?/i.exec(s), mes = m && MES[m[2].toLowerCase()];
+    if (m && mes != null) return {d: new Date(+m[3], mes, +m[1]), h: m[4] != null ? +m[4] + (+m[5]) / 60 : null};
+    m = /(\d{2})\/(\d{2})\/(\d{4})(?:\D+(\d{1,2})\s*[h:]\s*(\d{2}))?/.exec(s);
+    return m ? {d: new Date(+m[3], +m[2] - 1, +m[1]), h: m[4] != null ? +m[4] + (+m[5]) / 60 : null} : null;
+  }
+  var SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function texto(p){
+    if (p.h == null) return 'Pedido pago até 12h de dia útil chega no mesmo dia, à tarde. Depois das 12h, no próximo dia útil.';
+    var dia = (util(p.d) && p.h < 12) ? p.d : prox(p.d), hoje = new Date(), am = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
+    var quando = iso(dia) === iso(hoje) ? 'hoje' : iso(dia) === iso(am) ? 'amanhã' : SEM[dia.getDay()];
+    return 'Entrega prevista para ' + quando + ', ' + p2(dia.getDate()) + '/' + p2(dia.getMonth() + 1) + ', à tarde';
+  }
+  function roda(){
+    var tl = document.querySelector('.app__timeline'); if (!tl) return;
+    var st = tl.querySelector('[data-test="timeline-step-delivery"]'); if (!st || /cancel/i.test(st.className)) return;
+    var alvo = [].filter.call(st.querySelectorAll('*'), function(e){ return !e.children.length && /Entrega prevista para\s+\d/i.test(e.textContent); })[0];
+    if (!alvo) return;
+    var main = tl.closest('main') || document.body;
+    if (!/mesmo dia para pedidos/i.test(main.textContent)) return;
+    var passos = [].slice.call(tl.querySelectorAll('.app__timeline__step')), dt = '';
+    ['Pagamento confirmado', 'Pedido realizado'].some(function(rot){
+      return passos.some(function(s){ var l = s.querySelector('.app__timeline__step__label'), d = s.querySelector('.app__timeline__step__date'); if (l && d && l.textContent.indexOf(rot) >= 0 && /\d/.test(d.textContent)) { dt = d.textContent; return true; } return false; });
+    });
+    var p = le(dt); if (!p) return;
+    alvo.textContent = texto(p);
+  }
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(roda, 120); }).observe(document.documentElement, {childList: true, subtree: true, characterData: true});
+  roda();
+  window.cwPrevTeste = function(s){ var p = le(s); return p ? texto(p) : 'nao li a data'; };
+})();
