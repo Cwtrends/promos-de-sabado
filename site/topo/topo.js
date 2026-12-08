@@ -46,7 +46,7 @@
       var ap=document.querySelector('div.application'); if(!ap)return;
       if(!mob&&getComputedStyle(hd).position==='fixed'){ap.style.setProperty('padding-top',hd.offsetHeight+'px','important');}else{ap.style.removeProperty('padding-top');}
     }
-    ajusta(); setTimeout(ajusta,400); setTimeout(ajusta,1500); window.addEventListener('resize',ajusta);
+    ajusta(); setTimeout(ajusta,400); setTimeout(ajusta,1500); window.addEventListener('resize',function(){ajusta(); setTimeout(ajusta,350);});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',monta); else monta();
 })();

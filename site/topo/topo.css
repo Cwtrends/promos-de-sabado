@@ -8,6 +8,8 @@ html.cwtp .line-benefits{display:none!important}
 html.cwtd header.header .bg{height:auto!important;padding:0!important}
 html.cwtd header.header .bg .line{height:70px!important}
 html.cwtd header.header .bg a.logo,html.cwtd header.header .bg a.logo img{height:54px!important;width:auto!important}
+html.cwtd header.header .bg a.logo img{transform:scale(1.5);transform-origin:left center}
+html.cwtd header.header .bg a.logo{margin-right:26px}
 html.cwtd header.header .header-search-wrapper,html.cwtd header.header .input-search,html.cwtd header.header .button-search{height:42px!important}
 html.cwtd header.header nav.nav{height:auto!important;min-height:0!important;padding:0!important;background:#0b0b0b!important;border-top:1px solid #242424}
 html.cwtd header.header nav.nav ul.list{display:none!important}
@@ -20,9 +22,9 @@ html.cwtd #cwNvUl>li.cw-o>a{background:#0CFE00;color:#062b00;padding:0 14px;bord
 html.cwtd #cwNvUl>li.cw-o>a:hover{color:#062b00;background:#3dff33}
 html.cwtd #cwMg{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;z-index:9999;box-shadow:0 18px 30px rgba(0,0,0,.25);border-top:3px solid #0CFE00;padding:22px 0 26px;font-family:Montserrat,Arial,sans-serif}
 html.cwtd #cwMg.cw-on{display:block}
-html.cwtd #cwMg .cw-ob{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid #eee;align-items:center}
-html.cwtd #cwMg .cw-ob span{font:700 12px Montserrat,Arial,sans-serif;text-transform:uppercase;color:#777;margin-right:6px}
-html.cwtd #cwMg .cw-ob a{font:700 13px Montserrat,Arial,sans-serif;color:#111;border:1px solid #ddd;border-radius:22px;padding:8px 16px;text-decoration:none}
+html.cwtd #cwMg .cw-ob{display:flex;flex-wrap:nowrap;gap:7px;margin-bottom:20px;padding-bottom:18px;border-bottom:1px solid #eee;align-items:center}
+html.cwtd #cwMg .cw-ob span{font:700 12px Montserrat,Arial,sans-serif;text-transform:uppercase;color:#777;margin-right:4px;white-space:nowrap}
+html.cwtd #cwMg .cw-ob a{font:700 13px Montserrat,Arial,sans-serif;color:#111;border:1px solid #ddd;border-radius:22px;padding:7px 12px;text-decoration:none;white-space:nowrap;font-size:12.5px}
 html.cwtd #cwMg .cw-ob a:hover{border-color:#111}
 html.cwtd #cwMg .cw-ob a.cw-g{background:#0CFE00;border-color:#0CFE00;color:#062b00}
 html.cwtd #cwMg .cw-cols{display:flex;justify-content:space-between;gap:16px}
@@ -44,3 +46,5 @@ html.cwtm #cwNvB{overflow-x:auto;padding:9px 12px;scrollbar-width:none}
 html.cwtm #cwNvB::-webkit-scrollbar{display:none}
 html.cwtm #cwNvB .cwb-i{font-size:11.5px;gap:6px}
 html.cwtm #cwNvB svg{width:17px;height:17px}
+
+html.cwtm header.header .bg a.logo img{transform:scale(1.25)}
