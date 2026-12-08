@@ -1213,3 +1213,11 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   roda();
   window.cwPrevTeste = function(s){ var p = le(s); return p ? texto(p) : 'nao li a data'; };
 })();
+
+/* 08/12/2026 · Tela de pedidos (?pedidoscw): deixa as validades dos sabores de Validade Curta em window.cwVd,
+   pra tag "CW Pedidos do site" escrever "vcto MM.AA" na linha do sabor da mensagem de separação. Fonte: site/validades.json. */
+(function(){
+  if (window.cwVdOn || !/pedidoscw/.test(location.search)) return; window.cwVdOn = 1;
+  function pega(){ fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) window.cwVd = {v: d.v || {}, p: d.p || {}}; }).catch(function(){}); }
+  pega(); setInterval(pega, 6e5);
+})();
