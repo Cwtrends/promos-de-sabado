@@ -1,0 +1,59 @@
+<script>
+/* CW 08/12: pagina do produto no estilo Growth. Abre com o sabor da foto ja marcado (mapa site/sabor/foto.json do robo da foto),
+   "Sabor: X" em cima, botoes com bolinha de cor, e mantem o "de R$" do produto quando o sabor e marcado. */
+(function () {
+  if (window.cwSaborOn) return; window.cwSaborOn = 1;
+  var COR = [[/chocolate branco|cookie|cookies/i, '#cbb58f'], [/chocolate|cacau|brownie|mocha|mocca|cappuccino|caf[eé]|brigadeiro|avel[aã]|nutella|pa[cç]oca|amendoim/i, '#6b3a1f'],
+    [/morango|frutas vermelhas|cereja|red|strawbear|pink|melancia|framboesa|romã/i, '#d6283a'], [/p[eê]ssego|manga|laranja|tangerina|orange|tropical|mango/i, '#f39a1e'],
+    [/lim[aã]o|lemon|lime|abacaxi|maracuj|kiwi|ma[cç][aã] verde|matcha|hortel/i, '#8cc63f'], [/uva|a[cç]a[ií]|blueberry|grape|pitaya/i, '#7b2f8f'],
+    [/baunilha|vanilla|creme|leite|natural|original|neutro|sem sabor|tradicional|fior|beijinho|coco/i, '#efe3c2'], [/banana|doce de leite|caramel|toffee|mel/i, '#e2b44c']];
+  function cor(n) { for (var i = 0; i < COR.length; i++) if (COR[i][0].test(n)) return COR[i][1]; return '#c9c9c9'; }
+  var css = 'html.cwsab .product-variants .varTit{font:500 13px Montserrat,Arial,sans-serif!important;text-transform:none!important;color:#333!important;margin-bottom:8px}' +
+    'html.cwsab .product-variants .varTit b{font-weight:700}' +
+    'html.cwsab .product-variants ul.lista_radios{display:flex!important;flex-wrap:wrap!important;gap:6px!important}' +
+    'html.cwsab .product-variants .lista_radios li{margin:0!important;width:auto!important;float:none!important;display:block!important}' +
+    'html.cwsab .product-variants .lista_radios label{display:flex!important;align-items:center;gap:6px!important;padding:8px 11px!important;border:1.5px solid #d5d5d5!important;border-radius:8px!important;font:500 12.5px Montserrat,Arial,sans-serif!important;background:#fff!important;cursor:pointer;margin:0!important}' +
+    'html.cwsab .product-variants .lista_radios label span{border:0!important;padding:0!important;background:none!important;box-shadow:none!important;font:inherit!important;min-width:0!important;height:auto!important;line-height:1.2!important;color:#222!important}' +
+    'html.cwsab .product-variants .lista_radios .cwdot{width:11px;height:11px;border-radius:50%;flex:none;border:1px solid rgba(0,0,0,.15)}' +
+    'html.cwsab .product-variants .lista_radios li.cwsel label{border-color:#111!important;background:#f3f3f3!important}' +
+    'html.cwsab .product-variants .lista_radios li.cwsel label span{font-weight:700!important}' +
+    'html.cwsab .product-variants .lista_radios input{position:absolute;opacity:0;pointer-events:none}' +
+    'html.cwsab-de .product-form .precode{display:none!important}';
+  function go() {
+    var form = document.querySelector('.product-form'); if (!form) return;
+    var pv = form.querySelector('.product-variants'); if (!pv) return;
+    var tit = pv.querySelector('.varTit'); if (!tit || !/sabor/i.test(tit.textContent)) return;
+    var ul = pv.querySelectorAll('ul.lista_radios'); if (ul.length !== 1) return; /* so produto com 1 tipo de variacao */
+    var lis = [].slice.call(ul[0].querySelectorAll('li')); if (!lis.length) return;
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    document.documentElement.classList.add('cwsab');
+    function marca(li) { lis.forEach(function (x) { x.classList.remove('cwsel'); }); li.classList.add('cwsel'); var n = li.querySelector('label span'); tit.innerHTML = 'Sabor: <b>' + (n ? n.textContent.trim() : '') + '</b>'; }
+    lis.forEach(function (li) {
+      var sp = li.querySelector('label span'); if (!sp) return;
+      var dot = document.createElement('i'); dot.className = 'cwdot'; dot.style.background = cor(sp.textContent); sp.parentNode.insertBefore(dot, sp);
+      li.querySelector('label').addEventListener('click', function () { marca(li); });
+    });
+    /* mantem o "de R$" do produto quando o sabor e marcado (a Tray troca pelo preco do cartao do sabor) */
+    var old = form.querySelector('.new-old-price');
+    if (old) {
+      var oc = old.cloneNode(true), par = old.parentNode, nx = old.nextSibling, t;
+      document.documentElement.classList.add('cwsab-de');
+      new MutationObserver(function () { clearTimeout(t); t = setTimeout(function () { if (!form.querySelector('.new-old-price') && par.isConnected) par.insertBefore(oc.cloneNode(true), nx && nx.parentNode === par ? nx : null); }, 120); }).observe(form, { childList: true, subtree: true });
+    }
+    var sel = form.querySelector('#selectedVariant');
+    var ja = lis.filter(function (li) { var i = li.querySelector('input'); return i && (i.checked || (sel && sel.value && i.value === sel.value)); })[0];
+    if (ja) { marca(ja); return; }
+    if (/[?&]variant_id=/.test(location.search)) return;
+    var pidEl = form.querySelector('[data-product-id]'); var pid = pidEl && pidEl.getAttribute('data-product-id');
+    function clica(vid) {
+      var li = (vid && lis.filter(function (x) { var i = x.querySelector('input'); return i && i.value === String(vid); })[0]) || lis[0];
+      var lb = li.querySelector('label'); if (lb) lb.click(); marca(li);
+    }
+    var feito = 0, timer = setTimeout(function () { if (!feito) { feito = 1; clica(null); } }, 2500);
+    fetch('https://cwtrends.github.io/promos-de-sabado/site/sabor/foto.json?h=' + Math.floor(Date.now() / 9e5)).then(function (r) { return r.json(); }).then(function (m) {
+      if (feito) return; feito = 1; clearTimeout(timer); clica(pid && m[pid]);
+    })['catch'](function () { if (!feito) { feito = 1; clearTimeout(timer); clica(null); } });
+  }
+  var n = 0; (function tenta() { if (document.querySelector('.product-form .product-variants .lista_radios li')) go(); else if (++n < 30) setTimeout(tenta, 400); })();
+})();
+</script>
