@@ -1085,7 +1085,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (!document.getElementById('cwam-css')) { var st = document.createElement('style'); st.id = 'cwam-css'; st.textContent =
     '.cwam2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;justify-content:flex-start;scrollbar-width:none;-ms-overflow-style:none}.cwam2::-webkit-scrollbar{display:none}' +
     '.cwod-w.cwam-on .cwod-nav{display:none!important}.cwam-w{position:relative}.cwam-ar{position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;border:0;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);font-size:22px;line-height:32px;text-align:center;cursor:pointer;z-index:3}.cwam-ar.l{left:-8px}.cwam-ar.r{right:-8px}.cwam-ar[hidden]{display:none}@media(max-width:600px){.cwam-ar{display:none}}' +
-    '.cwam2 .am{box-sizing:border-box;width:188px;max-width:188px;min-width:0;flex:0 0 188px;scroll-snap-align:start;background:#fff;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:4px;color:#111;text-decoration:none;font-family:inherit}' +
+    '.cwam2 .am{box-sizing:border-box;width:var(--amw,188px);max-width:var(--amw,188px);min-width:0;flex:0 0 var(--amw,188px);scroll-snap-align:start;background:#fff;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:4px;color:#111;text-decoration:none;font-family:inherit}' +
     '.cwam2 .am-t{align-self:flex-start;background:#B71C1C;color:#fff;font-size:10px;font-weight:700;letter-spacing:.3px;border-radius:20px;padding:2px 8px}' +
     '.cwam2 .am-f{display:flex;align-items:center;justify-content:center;height:92px;gap:2px;min-width:0;overflow:hidden}.cwam2 .am-f>*{min-width:0}' +
     '.cwam2 .am-f img{flex:1 1 0;min-width:0;height:92px;object-fit:contain}' +
@@ -1118,9 +1118,19 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   /* 07/12 noite: sem barra de rolagem; setas redondas como nas outras abas. */
   function setas(g){
     var bx = g.querySelector('.cwam2'), sl = g.querySelector('.cwam-ar.l'), sr = g.querySelector('.cwam-ar.r'); if (!bx || !sl || !sr) return;
+    /* 08/12: no computador os cards fecham a largura certinho (nenhum card cortado na direita); a seta anda uma tela inteira. No celular continua 43% com o próximo aparecendo. */
+    var passo = 0;
+    function cabe(){
+      if (window.innerWidth <= 600) { bx.style.removeProperty('--amw'); passo = 0; return; }
+      var W = bx.clientWidth - 4; if (W < 300) return;
+      var n = Math.max(2, Math.floor((W + 12) / (176 + 12))), cw = Math.floor((W - 12 * (n - 1)) / n);
+      bx.style.setProperty('--amw', cw + 'px'); passo = n * (cw + 12);
+    }
     function vis(){ sl.hidden = bx.scrollLeft < 5; sr.hidden = bx.scrollLeft + bx.clientWidth > bx.scrollWidth - 5; }
-    function vai(d){ return function(e){ e.preventDefault(); e.stopPropagation(); bx.scrollBy({left: d * Math.max(200, bx.clientWidth - 200), behavior: 'smooth'}); }; }
-    sl.addEventListener('click', vai(-1)); sr.addEventListener('click', vai(1)); bx.addEventListener('scroll', vis); vis(); setTimeout(vis, 600);
+    function vai(d){ return function(e){ e.preventDefault(); e.stopPropagation(); bx.scrollBy({left: d * (passo || Math.max(200, bx.clientWidth - 200)), behavior: 'smooth'}); }; }
+    sl.addEventListener('click', vai(-1)); sr.addEventListener('click', vai(1)); bx.addEventListener('scroll', vis);
+    cabe(); vis(); setTimeout(function(){ cabe(); vis(); }, 600);
+    window.addEventListener('resize', function(){ if (document.body.contains(bx)) { cabe(); vis(); } });
   }
   var orig = null, grid = null;
   function tabs(){ return document.querySelector('.cwod-tabs'); }
