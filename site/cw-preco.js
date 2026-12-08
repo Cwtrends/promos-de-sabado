@@ -1227,7 +1227,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 (function(){
   if (window.cwOlaOn) return; window.cwOlaOn = 1;
   var st = document.createElement('style');
-  st.textContent = 'header .account .account-name,header .account .account-option{white-space:nowrap!important}header .account .account-name{overflow:hidden;text-overflow:ellipsis;max-width:150px}';
+  st.textContent = 'header .account .account-name,header .account .account-option{white-space:nowrap!important}header .account .account-name{overflow:hidden;text-overflow:ellipsis;max-width:150px}html.cwtp header .account .account-name,html.cwtp header .account .account-name *,html.cwtp header .account .account-option,html.cwtp header .account .account-option>a{color:#fff!important}html.cwtp header .account .account-option>a:hover{color:#0CFE00!important}';
   (document.head || document.documentElement).appendChild(st);
   function arruma(){
     var l = document.querySelectorAll('[data-customer="name"]');
