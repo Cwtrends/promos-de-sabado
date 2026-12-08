@@ -1221,3 +1221,22 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function pega(){ fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ if (d) window.cwVd = {v: d.v || {}, p: d.p || {}}; }).catch(function(){}); }
   pega(); setInterval(pega, 6e5);
 })();
+
+/* 08/12/2026 · Topo do computador: com a janela mais estreita o nome do cliente caia pra linha de baixo e sobrava so "Ola,".
+   Agora mostra so o primeiro nome ("Ola, Juliano") e nunca quebra a linha. */
+(function(){
+  if (window.cwOlaOn) return; window.cwOlaOn = 1;
+  var st = document.createElement('style');
+  st.textContent = 'header .account .account-name,header .account .account-option{white-space:nowrap!important}header .account .account-name{overflow:hidden;text-overflow:ellipsis;max-width:150px}';
+  (document.head || document.documentElement).appendChild(st);
+  function arruma(){
+    var l = document.querySelectorAll('[data-customer="name"]');
+    for (var i = 0; i < l.length; i++) {
+      var s = l[i], t = (s.textContent || '').trim(); if (!t || s.getAttribute('data-cw1') === t) continue;
+      var p = t.split(/\s+/)[0], n = p.charAt(0).toUpperCase() + p.slice(1).toLowerCase();
+      s.textContent = n; s.setAttribute('data-cw1', n);
+    }
+  }
+  var n = 0, iv = setInterval(function(){ arruma(); if (++n > 40) clearInterval(iv); }, 500);
+  document.addEventListener('DOMContentLoaded', arruma);
+})();
