@@ -1176,7 +1176,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (window.cwPrevOn) return; window.cwPrevOn = 1;
   if (!/^\/my-account\/orders\/./.test(location.pathname)) return;
   var MES = {jan:0, fev:1, mar:2, abr:3, mai:4, jun:5, jul:6, ago:7, set:8, out:9, nov:10, dez:11};
-  var FER = ['2026-12-25', '2027-01-01', '2027-03-26', '2027-04-21', '2027-05-01', '2027-05-27', '2027-09-07', '2027-09-08', '2027-10-12', '2027-11-02', '2027-11-15', '2027-11-20', '2027-12-25'];
+  var FER = ['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-04', /* recesso: loja entrega ate 23/12 e volta 05/01 (Juliano, 08/12) */ '2027-03-26', '2027-04-21', '2027-05-01', '2027-05-27', '2027-09-07', '2027-09-08', '2027-10-12', '2027-11-02', '2027-11-15', '2027-11-20', '2027-12-25'];
   function p2(n){ return (n < 10 ? '0' : '') + n; }
   function iso(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function util(d){ var w = d.getDay(); return w > 0 && w < 6 && FER.indexOf(iso(d)) < 0; }
