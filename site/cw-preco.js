@@ -585,6 +585,71 @@
       });
     }).catch(normal);
   }, true);
+
+  /* 10/12/2026 · troca TAMBÉM no carrinho (pedido 61040 saiu sem o strap).
+     O vigia do carrinho de cupom-janela.js só troca linha COM sabor (variant_id), então a creatina
+     e o ômega sem sabor que entravam pela listagem, busca ou carrinho lateral ficavam avulsos.
+     Aqui: achou 4438/4472 avulso no carrinho, põe o kit e tira o avulso. Mesmas travas. */
+  var ocup = false, feito = {};
+  function kitForm(K){
+    var url = String(K.url && (K.url.https || K.url.http) || '').replace(/^https?:\/\/[^/]+/, '');
+    return fetch(url, {credentials:'same-origin', cache:'no-cache'}).then(function(x){ return x.arrayBuffer(); }).then(function(b){
+      var d = new DOMParser().parseFromString(new TextDecoder(document.characterSet || 'windows-1252').decode(b), 'text/html');
+      var kf = d.getElementById('form_comprar'); return (kf && !kf.querySelector('input[type=radio]')) ? kf : null;
+    });
+  }
+  function poeKit(kit, q){
+    return prod(kit).then(function(K){
+      if (!K || String(K.available) !== '1' || (+K.stock || 0) < q) return false;
+      return kitForm(K).then(function(kf){
+        if (!kf) return false;
+        var body = new URLSearchParams();
+        [].forEach.call(kf.querySelectorAll('input'), function(i){ if (i.type === 'radio' || i.type === 'checkbox' || i.type === 'submit') return; body.append(i.name, i.name === 'quant' ? String(q) : i.value); });
+        if (!body.has('quant')) body.append('quant', String(q));
+        return noCarrinho(kit).then(function(antes){
+          if (antes < 0) return false;
+          return fetch('/mvc/store/element/snippets/cart_preview/?loja=920697&callback=' + encodeURIComponent(kf.getAttribute('action')), {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8','X-Requested-With':'XMLHttpRequest'}, body: body.toString()})
+            .then(function(){ return noCarrinho(kit); }).then(function(depois){ return depois >= antes + q; });
+        });
+      });
+    }).catch(function(){ return false; });
+  }
+  function tira(s, id){
+    var r = function(){ return fetch('/web_api/carts/' + s + '/' + id + '/0', {method:'DELETE', credentials:'same-origin'}).then(function(x){ return x.ok; }).catch(function(){ return false; }); };
+    return r().then(function(ok){ return ok || new Promise(function(t){ setTimeout(function(){ r().then(t); }, 900); }); });
+  }
+  function atualiza(){
+    try { if (window.cart && cart.listProduct) cart.listProduct(); } catch(e){}
+  }
+  function vigia(){
+    var s = sess(); if (ocup || !s || cupom()) return; ocup = true;
+    fetch('/web_api/carts/' + s + '?n=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(a){
+      var fila = Promise.resolve(), mudou = false;
+      (Array.isArray(a) ? a : []).forEach(function(x){
+        x = x.Cart; var id = String(x.product_id), kit = NV[id], v = String(x.variant_id || '0'), q = parseInt(x.quantity, 10) || 1;
+        if (!kit || (v !== '0' && v !== '') || feito[s + id]) return;
+        feito[s + id] = 1;
+        fila = fila.then(function(){
+          return Promise.all([prod(kit), prod(id)]).then(function(r){
+            if (!r[0] || preco(r[0]) > preco(r[1]) + 0.01) return false;
+            return poeKit(kit, q);
+          }).then(function(ok){
+            if (!ok) return;
+            return tira(s, id).then(function(t){
+              mudou = true;
+              try { window.dataLayer = window.dataLayer || []; dataLayer.push({event: t ? 'cw_troca_carrinho' : 'cw_troca_carrinho_erro', produto:id, kit:kit, qtd:q, origem:'sem-sabor'}); } catch(e){}
+            });
+          });
+        });
+      });
+      return fila.then(function(){ if (mudou) atualiza(); });
+    }).catch(function(){}).then(function(){ ocup = false; });
+  }
+  if (!/\/checkout/.test(location.pathname)) {
+    setTimeout(vigia, 1500);
+    document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('a.cart-toggle, #button-buy, .botao-comprar, [class*=buy], [class*=comprar]')) setTimeout(vigia, 1200); }, true);
+    setInterval(function(){ if (document.visibilityState === 'visible') vigia(); }, 8000);
+  }
 })();
 
 /* 06/12/2026 · tira o banner Estica Black do rotativo da home (pedido do Juliano). Provisório: o certo é apagar o slot 1 no tema. */
