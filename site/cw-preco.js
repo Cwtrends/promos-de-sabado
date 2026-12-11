@@ -1230,6 +1230,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       b.classList.remove('on');
     }, true);
     carrega();
+    /* 10/12: link do anúncio (?aba=amigo-secreto ou #amigo-secreto) já abre esta aba e rola a tela até a faixa. */
+    var qa = ''; try { qa = new URLSearchParams(location.search).get('aba') || ''; } catch (e) {}
+    if (qa === 'amigo-secreto' || location.hash === '#amigo-secreto') {
+      abre(b);
+      setTimeout(function(){ var y = t.getBoundingClientRect().top + window.pageYOffset - 90; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }, 400);
+    }
   }
   var n = 0, iv = setInterval(function(){ poe(); if (++n > 40 || (tabs() && tabs().querySelector('.cwam-tab'))) clearInterval(iv); }, 500);
 })();
