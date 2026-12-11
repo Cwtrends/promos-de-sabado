@@ -1359,7 +1359,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       while ((n = w.nextNode())) { if (RX.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(RX, ''); }
     });
   }
-  function selo(m){ var d = document.createElement('div'); d.className = 'cw-ps-g'; var b = document.createElement('b'); b.textContent = 'Ganhe ' + m.g; d.appendChild(b); if (m.gv) { var s = document.createElement('span'); s.textContent = 'Brinde que custa ' + R(m.gv) + ' no site'; d.appendChild(s); } return d; }
+  function selo(m){ var d = document.createElement('div'); d.className = 'cw-ps-g'; var b = document.createElement('b'); b.textContent = 'Ganhe ' + m.g; d.appendChild(b); if (m.gv) { var s = document.createElement('span'); s.textContent = 'Brinde de ' + R(m.gv); d.appendChild(s); } return d; }
   function avista(box){ if (box.parentNode.querySelector('.cw-ps-av')) return; var a = document.createElement('div'); a.className = 'cw-ps-av'; a.textContent = 'No Pix ou crédito à vista'; box.parentNode.insertBefore(a, box.nextSibling); }
   function linhaDe(m, box, pix){
     if (!m.de || !pix || m.de <= pix + 0.005) return;
