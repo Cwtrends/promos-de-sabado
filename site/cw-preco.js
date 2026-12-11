@@ -1388,7 +1388,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function banner(){
     if (!cat() || document.getElementById('cw-ps-ban')) return;
     var l = document.querySelector('.list-product'); if (!l) return;
-    var d = document.createElement('div'); d.id = 'cw-ps-ban'; var i = document.createElement('img'); i.src = BAN; i.alt = 'Degustação de Carnibol Baunilha hoje na loja'; d.appendChild(i);
+    var d = document.createElement('div'); d.id = 'cw-ps-ban'; var pc = document.createElement('picture'); var so = document.createElement('source'); so.media = '(max-width: 767px)'; so.srcset = 'https://assets-cdn.moda.app/mcp-exports/5ac6c995-1fe2-44d2-a99e-76f0e9812250/vcrdt-b0c922cf39616d4459db5aba73968690/jpeg-r1-f0-w0-p1.jpeg?Expires=1829088000&KeyName=mpwa&Signature=IF8d_-z7lQwvFYteXTaRhs1QZkQ'; pc.appendChild(so); var i = document.createElement('img'); i.src = BAN; i.alt = 'Degustação de Carnibol Baunilha hoje na loja'; pc.appendChild(i); d.appendChild(pc);
     l.parentNode.insertBefore(d, l);
   }
 
