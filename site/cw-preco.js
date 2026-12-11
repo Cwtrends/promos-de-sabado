@@ -1332,7 +1332,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var V = [
     ['Retire na loja', 'Pronto em até 2h, avisamos por e-mail'],
     ['Receba em casa', 'Pela nossa transportadora, frete calculado no carrinho'],
-    ['À vista no Pix ou no crédito 1x', 'Ou em até 6x no cartão'],
+    ['No Pix ou crédito à vista', 'Ou em até 6x no cartão'],
     ['Vale até 19h', 'Ou até acabar o estoque']
   ];
   var M = {"6622": {"de": 99.9}, "6624": {"de": 109.9}, "6626": {"de": 99.9}, "6628": {"de": 99.9}, "6620": {"g": "Pulseira Olympia", "gv": 29.9, "de": 149.9}, "6630": {"de": 239.8}, "6632": {"de": 49.9}, "6634": {"de": 149.9}, "6636": {"de": 69.9}, "6638": {"de": 79.9}, "6640": {"de": 99.9}, "6642": {"de": 89.9}, "6644": {"de": 169.9}, "6646": {"de": 79.9}, "6648": {"de": 99.9}, "6650": {"de": 74.9}, "6652": {"de": 44.9}, "6654": {"de": 89.9}, "6656": {"de": 89.9}, "6658": {"de": 79.9}, "6660": {"de": 39.9}, "6662": {"de": 69.9}, "6664": {"de": 39.9}, "6666": {"g": "Pasta de Amendoim Fit Food", "gv": 29.9}, "6668": {"de": 169.9}, "6670": {"g": "Thermo Abdômen", "gv": 29.9}, "6672": {"de": 99.9}, "6674": {"de": 59.9}, "6676": {"de": 249.8}};
@@ -1360,7 +1360,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   function selo(m){ var d = document.createElement('div'); d.className = 'cw-ps-g'; var b = document.createElement('b'); b.textContent = 'Ganhe ' + m.g; d.appendChild(b); if (m.gv) { var s = document.createElement('span'); s.textContent = 'Brinde que custa ' + R(m.gv) + ' no site'; d.appendChild(s); } return d; }
-  function avista(box){ if (box.parentNode.querySelector('.cw-ps-av')) return; var a = document.createElement('div'); a.className = 'cw-ps-av'; a.textContent = 'À vista no Pix ou no crédito'; box.parentNode.insertBefore(a, box.nextSibling); }
+  function avista(box){ if (box.parentNode.querySelector('.cw-ps-av')) return; var a = document.createElement('div'); a.className = 'cw-ps-av'; a.textContent = 'No Pix ou crédito à vista'; box.parentNode.insertBefore(a, box.nextSibling); }
   function linhaDe(m, box, pix){
     if (!m.de || !pix || m.de <= pix + 0.005) return;
     var d = document.createElement('div'); d.className = 'cw-ps-de'; d.innerHTML = 'de <s>' + R(m.de) + '</s> no Pix';
@@ -1424,17 +1424,34 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     }
     nomes(); cards(); produto(); banner(); chips(); if (SEL) filtra(SEL);
   }
+
+  var TODOS = false;
+  function troca(root, de, para){
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, l = [];
+    while ((n = w.nextNode())) l.push(n);
+    l.forEach(function(n){ var t = n.nodeValue; if (de.test(t) && t.indexOf(para) < 0) n.nodeValue = t.replace(de, para); });
+  }
+  function textoCarrinho(){
+    var sb = document.querySelector('.plugoo-cart-preview-sidebar'); if (!sb) return;
+    [].forEach.call(sb.querySelectorAll('a[href*="/promos-de-sabado-do-grupo/"]'), function(a){
+      var it = a; for (var i = 0; i < 6 && it.parentElement && !/item|product/i.test(it.className || ''); i++) it = it.parentElement;
+      troca(it, /\bno Pix\s*$/, 'no Pix ou crédito à vista'); troca(it, /\bno cartão\s*$/, 'no cartão em até 6x');
+      var nm = it.querySelectorAll('*'); [].forEach.call(nm, function(e){ if (!e.children.length && RX.test(e.textContent)) e.textContent = e.textContent.replace(RX, ''); });
+    });
+    if (TODOS) { var ft = sb.querySelector('.cart-preview-footer') || sb; troca(ft, /no Pix\s*$/, 'no Pix ou crédito à vista'); }
+  }
   var ult = 0;
   function carrinho(){
     if (Date.now() - ult < 1500) return; ult = Date.now();
     var el = document.querySelector('[data-session]'), s = el ? el.getAttribute('data-session') : '';
     if (!s) return;
     fetch('/web_api/carts/' + encodeURIComponent(s) + '?n=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(l){
-      var tem = (Array.isArray(l) ? l : []).some(function(x){ return x && x.Cart && (M[x.Cart.product_id] || /Promo de S[áa]bado/i.test(x.Cart.product_name || '')); });
-      document.documentElement.classList.toggle('cw-psab-cart', tem);
+      var L = (Array.isArray(l) ? l : []).filter(function(x){ return x && x.Cart; }), ok = function(x){ return M[x.Cart.product_id] || /Promo de S[áa]bado/i.test(x.Cart.product_name || ''); };
+      var tem = L.some(ok); TODOS = L.length > 0 && L.every(ok);
+      document.documentElement.classList.toggle('cw-psab-cart', tem); textoCarrinho();
     }).catch(function(){});
   }
   function tudo(){ try { aplica(); } catch(e){} }
   tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete-modal')) carrinho(); }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete-modal')) { carrinho(); textoCarrinho(); } }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
