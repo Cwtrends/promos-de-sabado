@@ -1233,8 +1233,14 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     /* 10/12: link do anúncio (?aba=amigo-secreto ou #amigo-secreto) já abre esta aba e rola a tela até a faixa. */
     var qa = ''; try { qa = new URLSearchParams(location.search).get('aba') || ''; } catch (e) {}
     if (qa === 'amigo-secreto' || location.hash === '#amigo-secreto') {
+      /* a faixa troca de aba sozinha enquanto carrega, então insiste por 10s até a pessoa clicar em outra aba */
+      var mexeu = false; t.addEventListener('pointerdown', function(){ mexeu = true; }, true);
+      var k = 0, iv2 = setInterval(function(){
+        if (mexeu || ++k > 20) { clearInterval(iv2); return; }
+        if (!b.classList.contains('on') || !document.querySelector('.cwam2 .am')) abre(b);
+      }, 500);
       abre(b);
-      setTimeout(function(){ var y = t.getBoundingClientRect().top + window.pageYOffset - 90; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }, 400);
+      setTimeout(function(){ var y = t.getBoundingClientRect().top + window.pageYOffset - 90; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }, 1200);
     }
   }
   var n = 0, iv = setInterval(function(){ poe(); if (++n > 40 || (tabs() && tabs().querySelector('.cwam-tab'))) clearInterval(iv); }, 500);
