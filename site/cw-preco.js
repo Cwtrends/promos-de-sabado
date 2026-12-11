@@ -1236,11 +1236,15 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       /* a faixa troca de aba sozinha enquanto carrega, então insiste por 10s até a pessoa clicar em outra aba */
       var mexeu = false; t.addEventListener('pointerdown', function(){ mexeu = true; }, true);
       var k = 0, iv2 = setInterval(function(){
-        if (mexeu || ++k > 20) { clearInterval(iv2); return; }
+        if (document.hidden) return; if (mexeu || ++k > 20) { clearInterval(iv2); return; }
         if (!b.classList.contains('on') || !document.querySelector('.cwam2 .am')) abre(b);
       }, 500);
       abre(b);
-      setTimeout(function(){ var y = t.getBoundingClientRect().top + window.pageYOffset - 90; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }, 1200);
+      function rola(){ var y = t.getBoundingClientRect().top + window.pageYOffset - 90; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }
+      setTimeout(rola, 1200);
+      /* 11/12: o navegador do Facebook/Instagram carrega a página escondida antes do toque; quando ela aparece, abre e rola de novo */
+      function volta(){ if (mexeu || document.hidden) return; if (!b.classList.contains('on')) abre(b); setTimeout(rola, 300); }
+      document.addEventListener('visibilitychange', volta); window.addEventListener('pageshow', volta); window.addEventListener('focus', volta);
     }
   }
   var n = 0, iv = setInterval(function(){ poe(); if (++n > 40 || (tabs() && tabs().querySelector('.cwam-tab'))) clearInterval(iv); }, 500);
