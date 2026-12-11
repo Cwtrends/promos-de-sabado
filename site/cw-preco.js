@@ -1436,7 +1436,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     hrefs.forEach(function(h){
       fetch(h + (h.indexOf('?') < 0 ? '?' : '&') + 'cwv=' + VER, {credentials:'same-origin'}).then(function(r){ return r.arrayBuffer(); }).then(function(b){ return new TextDecoder('iso-8859-1').decode(b); }) /* 11/12 noite: a página vem em ISO-8859-1; como texto UTF-8 os acentos viravam S\ufffdbado */.then(function(t){
         var d = new DOMParser().parseFromString(t, 'text/html'), lp = d.querySelector('.list-product'); if (!lp) return;
-        [].forEach.call(lp.children, function(it){ var id = (it.querySelector('div.product[data-ga4-id]') || {getAttribute:function(){return '';}}).getAttribute('data-ga4-id'); if (id && !l.querySelector('div.product[data-ga4-id="' + id + '"]')) l.appendChild(document.importNode(it, true)); });
+        [].forEach.call(lp.children, function(it){ var id = (it.querySelector('div.product[data-ga4-id]') || {getAttribute:function(){return '';}}).getAttribute('data-ga4-id'); if (id && !l.querySelector('div.product[data-ga4-id="' + id + '"]')) { var nv = document.importNode(it, true); [].forEach.call(nv.querySelectorAll('img[data-src]'), function(im){ im.src = im.getAttribute('data-src'); im.classList.remove('lazyload'); im.classList.add('lazyloaded'); }); [].forEach.call(nv.querySelectorAll('[data-srcset]'), function(im){ im.setAttribute('srcset', im.getAttribute('data-srcset')); }); l.appendChild(nv); } }); /* 11/12 19h20: fotos da página 2 vinham em branco (lazyload não pegava os cards novos) */
         tudo(); if (SEL) filtra(SEL);
       }).catch(function(){});
     });
