@@ -1483,6 +1483,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
     if (TODOS) { var ft = sb.querySelector('.cart-preview-footer') || sb; troca(ft, /no Pix\s*$/, 'no Pix ou crédito à vista'); }
   }
+
+  /* Entrega na segunda-feira (tabela 38): só aparece se o carrinho tiver produto da promo de sábado */
+  function segunda(){
+    var temPromo;
+    if (/^\/checkout/.test(location.pathname)) temPromo = /Promo de S[áa]bado/i.test(document.body ? document.body.innerText : '');
+    else temPromo = document.documentElement.classList.contains('cw-psab-cart');
+    var w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT), n, alvo = [];
+    while ((n = w.nextNode())) if (/Entrega na segunda-feira/i.test(n.nodeValue)) alvo.push(n.parentElement);
+    alvo.forEach(function(e){
+      var c = e.closest('.cw-op, label, li, tr, [class*="shipping"], [class*="frete"]') || e;
+      if (c.id === 'cw-frete' || c.classList.contains('cw-frete')) c = e;
+      c.style.display = temPromo ? '' : 'none';
+    });
+  }
   var ult = 0;
   function carrinho(){
     if (Date.now() - ult < 1500) return; ult = Date.now();
@@ -1491,10 +1505,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     fetch('/web_api/carts/' + encodeURIComponent(s) + '?n=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(l){
       var L = (Array.isArray(l) ? l : []).filter(function(x){ return x && x.Cart; }), ok = function(x){ return M[x.Cart.product_id] || /Promo de S[áa]bado/i.test(x.Cart.product_name || ''); };
       var tem = L.some(ok); TODOS = L.length > 0 && L.every(ok);
-      document.documentElement.classList.toggle('cw-psab-cart', tem); textoCarrinho();
+      document.documentElement.classList.toggle('cw-psab-cart', tem); textoCarrinho(); segunda();
     }).catch(function(){});
   }
   function tudo(){ try { aplica(); } catch(e){} }
   tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete-modal')) { carrinho(); textoCarrinho(); } }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete-modal')) { carrinho(); textoCarrinho(); } try { segunda(); } catch(e){} }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
