@@ -719,7 +719,6 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 (function(){
   var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
   if (window.cwVcOn) return; window.cwVcOn = 1;
-  var VAR = {'6204':['7160'], '4802':['6354'], '1491':['4134','5564'], '1493':['5592','3724']};
   function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ','); }
   function r10(v){ return Math.round(v*10)/10; }
   function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
@@ -729,11 +728,11 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     return (dados = fetch('/web_api/products?category_id=466&available=1&limit=50').then(function(r){ return r.json(); }).then(function(d){
       var ps = (d.Products || []).map(function(x){ return x.Product; }).filter(function(q){ return String(q.available) !== '0' && (q.stock == null || +q.stock > 0); });
       return Promise.all(ps.map(function(q){
-        var vs = VAR[q.id];
         var base = {id:q.id, nome:q.name, url:(q.url||{}).https || '#', img:((q.ProductImage||[])[0]||{}).https || '', cheio:+q.price, promo:+q.promotional_price};
-        if (!vs) return Promise.resolve(base);
-        return Promise.all(vs.map(function(v){ return fetch('/web_api/products/variants/' + v).then(function(r){ return r.json(); }).then(function(x){ return x.Variant; }).catch(function(){ return null; }); })).then(function(l){
-          var hoje = new Date().toISOString().slice(0,10); var v = l.filter(function(x){ return x && String(x.available) !== '0' && (x.stock == null || +x.stock > 0) && +x.promotional_price > 0 && (!x.end_promotion || x.end_promotion === '0000-00-00' || x.end_promotion >= hoje); })[0]; if (!v) return null; /* 10/12: a API pública não manda o estoque do sabor; sabor zerado vem com available 0 */
+        /* 10/12 noite: sem lista fixa. Lê todos os sabores do produto e usa o que estiver disponível e em promoção válida */
+        return fetch('/web_api/products/variants?product_id=' + q.id + '&limit=50').then(function(r){ return r.json(); }).then(function(d){ return (d.Variants || []).map(function(x){ return x.Variant; }); }).catch(function(){ return []; }).then(function(l){
+          if (!l.length) return base;
+          var hoje = new Date().toISOString().slice(0,10); var v = l.filter(function(x){ return x && String(x.available) !== '0' && (x.stock == null || +x.stock > 0) && +x.promotional_price > 0 && (!x.end_promotion || x.end_promotion === '0000-00-00' || x.end_promotion >= hoje); })[0]; if (!v) return base; /* 10/12: a API pública não manda o estoque do sabor; sabor zerado vem com available 0 */
           var sab = ((v.Sku||[])[0]||{}).value || '';
           base.nome = q.name.replace(/\s*-\s*[^-]+$/, '') + (sab ? ' · ' + sab : ''); base.cheio = +v.price; base.promo = +v.promotional_price; base.url += (base.url.indexOf('?') < 0 ? '?' : '&') + 'variant_id=' + v.id;
           var im = ((v.VariantImage||[])[0]||{}).https; if (im) base.img = im;
