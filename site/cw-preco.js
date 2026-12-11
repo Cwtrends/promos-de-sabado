@@ -1388,6 +1388,29 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var d = document.createElement('div'); d.id = 'cw-ps-ban'; var i = document.createElement('img'); i.src = BAN; i.alt = 'Degustação de Carnibol Baunilha hoje na loja'; d.appendChild(i);
     l.parentNode.insertBefore(d, l);
   }
+
+  var GR = [["Kits", ["6630", "6676"]], ["Compre & Ganhe", ["6666", "6670"]], ["Proteínas", ["6620", "6634", "6644", "6668", "6672"]], ["Hipercalóricos", ["6636"]], ["Creatinas", ["6632", "6638"]], ["Aminoácidos", ["6650"]], ["Pré Treinos", ["6622", "6624", "6626", "6628"]], ["Vitaminas e Saúde", ["6652", "6654", "6656", "6658", "6674"]], ["Gourmet", ["6640", "6642"]], ["Emagrecimento", ["6646", "6648"]], ["Corrida e Endurance", ["6660", "6662", "6664"]]], SEL = '';
+  st.textContent += '#cw-ps-ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#cw-ps-ch a{display:inline-block;padding:7px 12px;border:1px solid #ddd;border-radius:20px;font-size:13px;font-weight:600;color:#222;background:#fff;cursor:pointer;text-decoration:none}#cw-ps-ch a.on{background:#111;color:#fff;border-color:#111}#cw-ps-ch a small{color:#999;font-weight:500;margin-left:4px}#cw-ps-ch a.on small{color:#bbb}'
+    + 'html.cw-psab-cat .filter-categories,html.cw-psab-cat [class*="filter"] [data-filter-name*="ategor"]{}';
+  function filtra(g){
+    SEL = g; var ids = null; GR.forEach(function(x){ if (x[0] === g) ids = x[1]; });
+    [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]'), function(c){
+      var it = c.closest('.item') || c; it.style.display = (!ids || ids.indexOf(c.getAttribute('data-ga4-id')) >= 0) ? '' : 'none';
+    });
+    [].forEach.call(document.querySelectorAll('#cw-ps-ch a'), function(a){ a.classList.toggle('on', (a.getAttribute('data-g') || '') === g); });
+  }
+  function chips(){
+    if (!cat() || document.getElementById('cw-ps-ch')) return;
+    var ref = document.getElementById('cw-ps-ban') || document.querySelector('.list-product'); if (!ref) return;
+    var d = document.createElement('div'); d.id = 'cw-ps-ch';
+    var tot = 0; GR.forEach(function(x){ tot += x[1].length; });
+    [['', tot, 'Todas']].concat(GR.map(function(x){ return [x[0], x[1].length, x[0]]; })).forEach(function(x){
+      var a = document.createElement('a'); a.setAttribute('data-g', x[0]); a.textContent = x[2]; var sm = document.createElement('small'); sm.textContent = x[1]; a.appendChild(sm);
+      a.addEventListener('click', function(e){ e.preventDefault(); filtra(x[0]); var l = document.querySelector('.list-product'); if (l && x[0]) l.scrollIntoView({behavior:'smooth', block:'start'}); });
+      d.appendChild(a);
+    });
+    ref.parentNode.insertBefore(d, ref); filtra('');
+  }
   function aplica(){
     if (!ehPromo()) return;
     document.documentElement.classList.add('cw-psab');
@@ -1398,7 +1421,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       if (b && b.textContent !== V[i][0]) b.textContent = V[i][0];
       if (s && s.textContent !== V[i][1]) s.textContent = V[i][1];
     }
-    nomes(); cards(); produto(); banner();
+    nomes(); cards(); produto(); banner(); chips(); if (SEL) filtra(SEL);
   }
   var ult = 0;
   function carrinho(){
