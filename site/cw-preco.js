@@ -1338,7 +1338,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var M = {"6622": {"de": 99.9}, "6624": {"de": 109.9}, "6626": {"de": 99.9}, "6628": {"de": 99.9}, "6620": {"g": "Pulseira Olympia", "gv": 29.9, "de": 149.9}, "6630": {"de": 239.8}, "6632": {"de": 49.9}, "6634": {"de": 149.9}, "6636": {"de": 69.9}, "6638": {"de": 79.9}, "6640": {"de": 99.9}, "6642": {"de": 89.9}, "6644": {"de": 169.9}, "6646": {"de": 79.9}, "6648": {"de": 99.9}, "6650": {"de": 74.9}, "6652": {"de": 44.9}, "6654": {"de": 89.9}, "6656": {"de": 89.9}, "6658": {"de": 79.9}, "6660": {"de": 39.9}, "6662": {"de": 69.9}, "6664": {"de": 39.9}, "6666": {"g": "Pasta de Amendoim Fit Food", "gv": 29.9}, "6668": {"de": 169.9}, "6670": {"g": "Thermo Abdômen", "gv": 29.9}, "6672": {"de": 99.9}, "6674": {"de": 59.9}, "6676": {"de": 249.8}};
   var NC = {"6670": "Tasty Iso (900g)", "6666": "Whey Concentrado Dux (900g)", "6620": "Carnibol (900g)", "6630": "Kit Whey 100% Pure Refil + Dilatex", "6676": "Kit Prestígio (cx 12) + SuperCoffee", "6640": "Protein Crisp Ovomaltine (cx 12)", "6642": "Protein Crisp Bar (cx 12)", "6654": "Ômega 3 IFOS (240 cápsulas)", "6660": "GO! Gel Recovery (cx 10)", "6664": "Salt Reload (30 cápsulas)", "6624": "Vasculor Muscle Pump (300g)", "6628": "Vasculor Sem Cafeína (300g)", "6646": "X-Carnitine Líquida (480ml)", "6648": "Black Acqua (90 cápsulas)", "6662": "GO! My Run Boost (680g)"};
   var BAN = 'https://assets-cdn.moda.app/mcp-exports/46d7812c-3dff-456b-97f2-79535f3d1df8/vcrdt-8c6cfaa39abf63230c1715371b33b937/jpeg-r1-f0-w0-p1.jpeg?Expires=1829088000&KeyName=mpwa&Signature=QfHEChTJ0shnRR-lMMP_gjK6IvU';
-  var RX = /\s*\|\s*Promo de S[áa]bado\s*$/i;
+  var RX = /\s*\|\s*Promo de S.{1,2}bado\s*$/i;
   function R(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function cat(){ return /^\/promos-de-sabado-do-grupo\/?$/.test(location.pathname); }
   function idProd(){ var f = document.getElementById('form_comprar'), m = f && String(f.getAttribute('action') || '').match(/IdProd=(\d+)/); return m ? m[1] : ''; }
@@ -1352,6 +1352,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     + '.cw-ps-de{font-size:13px;color:#888;margin:2px 0 2px}.cw-ps-de s{color:#999}.cw-ps-eco{display:inline-block;font-size:12px;font-weight:700;color:#1B5E20;background:#E8F5E9;border-radius:6px;padding:2px 8px;margin:2px 0 4px}'
     + '.cw-ps-g{display:block;background:#F2F2F2;border:1px solid #D9D9D9;color:#222;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;margin:0 0 8px;text-align:center}.cw-ps-g b{color:#111;font-weight:800}.cw-ps-g span{display:block;color:#555;font-weight:600;font-size:11px;margin-top:1px}.cw-ps-av{font-size:12px;color:#444;font-weight:600;margin:0 0 2px}'
     + '.product-form .cw-ps-g{position:static;display:inline-block;margin:6px 0;max-width:none;font-size:13px}'
+    + 'html.cw-psab .rebuilded-price .price-avista-text:after{content:"\\25C6  Pix ou cr\\E9 dito \\E0  vista"!important}html.cw-psab div.product .rebuilded-price .price-avista-text:after{display:block;width:max-content;margin:4px auto 0}html.cw-psab .cw-ps-av{display:none!important}'
     + '#cw-ps-ban{margin:0 0 18px}#cw-ps-ban img{display:block;width:100%;height:auto;border-radius:10px}';
   (document.head || document.documentElement).appendChild(st);
   function nomes(){
@@ -1433,7 +1434,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var l = document.querySelector('.list-product'); if (!l || !hrefs.length) return;
     document.documentElement.classList.add('cw-psab-c');
     hrefs.forEach(function(h){
-      fetch(h + (h.indexOf('?') < 0 ? '?' : '&') + 'cwv=' + VER, {credentials:'same-origin'}).then(function(r){ return r.text(); }).then(function(t){
+      fetch(h + (h.indexOf('?') < 0 ? '?' : '&') + 'cwv=' + VER, {credentials:'same-origin'}).then(function(r){ return r.arrayBuffer(); }).then(function(b){ return new TextDecoder('iso-8859-1').decode(b); }) /* 11/12 noite: a página vem em ISO-8859-1; como texto UTF-8 os acentos viravam S\ufffdbado */.then(function(t){
         var d = new DOMParser().parseFromString(t, 'text/html'), lp = d.querySelector('.list-product'); if (!lp) return;
         [].forEach.call(lp.children, function(it){ var id = (it.querySelector('div.product[data-ga4-id]') || {getAttribute:function(){return '';}}).getAttribute('data-ga4-id'); if (id && !l.querySelector('div.product[data-ga4-id="' + id + '"]')) l.appendChild(document.importNode(it, true)); });
         tudo(); if (SEL) filtra(SEL);
