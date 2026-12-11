@@ -1350,7 +1350,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   st.textContent = 'html.cw-psab #cw-cb,html.cw-psab .cw-desc-frete{display:none!important}html.cw-psab-cart #cw-frete .cw-fg,html.cw-psab-cart .cw-frete-modal{display:none!important}'
     + 'html.cw-psab div.product .old-price-wrap,html.cw-psab div.product .cwBn-eco,html.cw-psab .product-form .cw-kit-de,html.cw-psab .product-form .cwBn-eco{display:none!important}'
     + '.cw-ps-de{font-size:13px;color:#888;margin:2px 0 2px}.cw-ps-de s{color:#999}.cw-ps-eco{display:inline-block;font-size:12px;font-weight:700;color:#1B5E20;background:#E8F5E9;border-radius:6px;padding:2px 8px;margin:2px 0 4px}'
-    + '.cw-ps-g{display:block;background:#FFF7D6;border:1px solid #F2C200;color:#222;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;margin:0 0 8px;text-align:center}.cw-ps-g b{color:#111;font-weight:800}.cw-ps-g span{display:block;color:#7a5b00;font-weight:600;font-size:11px;margin-top:1px}.cw-ps-av{font-size:12px;color:#444;font-weight:600;margin:0 0 2px}'
+    + '.cw-ps-g{display:block;background:#F2F2F2;border:1px solid #D9D9D9;color:#222;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;margin:0 0 8px;text-align:center}.cw-ps-g b{color:#111;font-weight:800}.cw-ps-g span{display:block;color:#555;font-weight:600;font-size:11px;margin-top:1px}.cw-ps-av{font-size:12px;color:#444;font-weight:600;margin:0 0 2px}'
     + '.product-form .cw-ps-g{position:static;display:inline-block;margin:6px 0;max-width:none;font-size:13px}'
     + '#cw-ps-ban{margin:0 0 18px}#cw-ps-ban img{display:block;width:100%;height:auto;border-radius:10px}';
   (document.head || document.documentElement).appendChild(st);
@@ -1400,7 +1400,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]'), function(c){
       var it = c.closest('.item') || c; it.style.display = (!ids || ids.indexOf(c.getAttribute('data-ga4-id')) >= 0) ? '' : 'none';
     });
-    [].forEach.call(document.querySelectorAll('#cw-ps-ch a'), function(a){ a.classList.toggle('on', (a.getAttribute('data-g') || '') === g); });
+    [].forEach.call(document.querySelectorAll('#cw-ps-ch a, .cw-ps-side a'), function(a){ a.classList.toggle('on', (a.getAttribute('data-g') || '') === g); });
   }
   function chips(){
     if (!cat() || document.getElementById('cw-ps-ch')) return;
@@ -1412,9 +1412,50 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       a.addEventListener('click', function(e){ e.preventDefault(); filtra(x[0]); var l = document.querySelector('.list-product'); if (l && x[0]) l.scrollIntoView({behavior:'smooth', block:'start'}); });
       d.appendChild(a);
     });
-    ref.parentNode.insertBefore(d, ref); filtra('');
+    ref.parentNode.insertBefore(d, ref);
+    var fb = document.querySelector('.filter-block-categories');
+    if (fb && !document.querySelector('.cw-ps-side')) {
+      var sd = document.createElement('section'); sd.className = 'filter-block cw-ps-side'; var h = document.createElement('h4'); h.className = 'filter-title'; h.textContent = 'Categorias'; sd.appendChild(h);
+      [].forEach.call(d.querySelectorAll('a'), function(a0){ var a = document.createElement('a'); a.setAttribute('data-g', a0.getAttribute('data-g')); a.innerHTML = a0.innerHTML; a.addEventListener('click', function(e){ e.preventDefault(); a0.click(); }); sd.appendChild(a); });
+      fb.parentNode.insertBefore(sd, fb);
+    }
+    filtra('');
+  }
+
+  /* 11/12 noite: páginas 2+, links sem cache, menu do topo leva pros grupos da promo, botão de voltar */
+  var VER = 'p' + Math.floor(Date.now() / 6e5);
+  st.textContent += 'html.cw-psab-c .pagination,html.cw-psab .filter-block-categories{display:none!important}.cw-ps-side{margin:0 0 20px}.cw-ps-side a{display:flex;justify-content:space-between;padding:6px 2px;font-size:14px;color:#333;cursor:pointer;text-decoration:none;border-radius:6px}.cw-ps-side a.on{font-weight:800;color:#111;background:#f2f2f2;padding:6px 8px}.cw-ps-side a small{color:#999}#cw-ps-volta{position:fixed;left:12px;bottom:14px;z-index:9999;background:#111;color:#fff;font-weight:800;font-size:13px;padding:11px 16px;border-radius:24px;box-shadow:0 4px 14px rgba(0,0,0,.25);text-decoration:none}';
+  var MENU = {'ofertas':'', 'compre & ganhe':'Compre & Ganhe', 'kits':'Kits', 'whey protein':'Proteínas', 'whey':'Proteínas', 'creatina':'Creatinas', 'pré treino':'Pré Treinos', 'vitaminas':'Vitaminas e Saúde', 'doces fit':'Gourmet', 'mais vendidos':''};
+  var paginas = false;
+  function maisPaginas(){
+    if (paginas || !cat()) return; var pg = document.querySelector('.pagination'); if (!pg) return; paginas = true;
+    var hrefs = []; [].forEach.call(pg.querySelectorAll('a[href*="pg="]'), function(a){ var h = a.getAttribute('href'); if (hrefs.indexOf(h) < 0) hrefs.push(h); });
+    var l = document.querySelector('.list-product'); if (!l || !hrefs.length) return;
+    document.documentElement.classList.add('cw-psab-c');
+    hrefs.forEach(function(h){
+      fetch(h + (h.indexOf('?') < 0 ? '?' : '&') + 'cwv=' + VER, {credentials:'same-origin'}).then(function(r){ return r.text(); }).then(function(t){
+        var d = new DOMParser().parseFromString(t, 'text/html'), lp = d.querySelector('.list-product'); if (!lp) return;
+        [].forEach.call(lp.children, function(it){ var id = (it.querySelector('div.product[data-ga4-id]') || {getAttribute:function(){return '';}}).getAttribute('data-ga4-id'); if (id && !l.querySelector('div.product[data-ga4-id="' + id + '"]')) l.appendChild(document.importNode(it, true)); });
+        tudo(); if (SEL) filtra(SEL);
+      }).catch(function(){});
+    });
+  }
+  function links(){
+    [].forEach.call(document.querySelectorAll('a[href*="/promos-de-sabado-do-grupo/"]:not([data-cwv])'), function(a){ var h = a.getAttribute('href'); a.setAttribute('data-cwv', '1'); if (h.indexOf('cwv=') < 0) a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'cwv=' + VER); });
+    [].forEach.call(document.querySelectorAll('#cwNvUl a, #cwCh a'), function(a){
+      var k = a.textContent.trim().toLowerCase(); if (!(k in MENU) || a.getAttribute('data-cwps')) return;
+      a.setAttribute('data-cwps', '1'); a.setAttribute('href', '/promos-de-sabado-do-grupo?cwv=' + VER + (MENU[k] ? '#g=' + encodeURIComponent(MENU[k]) : ''));
+      a.addEventListener('click', function(e){ if (cat()) { e.preventDefault(); filtra(MENU[k]); var l = document.querySelector('.list-product'); if (l) l.scrollIntoView({behavior:'smooth', block:'start'}); } });
+    });
+  }
+  function hashGrupo(){ var m = location.hash.match(/g=([^&]+)/); if (m && cat()) { var g = decodeURIComponent(m[1]); if (SEL !== g) filtra(g); } }
+  function volta(){
+    try { if (ehPromo()) sessionStorage.setItem('cwPsabVeio', String(Date.now())); if (cat()) return; var t = +sessionStorage.getItem('cwPsabVeio') || 0; if (!t || Date.now() - t > 108e5) return; } catch(e){ return; }
+    if (/^\/checkout/.test(location.pathname) || document.getElementById('cw-ps-volta')) return;
+    var a = document.createElement('a'); a.id = 'cw-ps-volta'; a.href = '/promos-de-sabado-do-grupo?cwv=' + VER; a.textContent = '← Voltar pras promos de sábado'; (document.body || document.documentElement).appendChild(a);
   }
   function aplica(){
+    volta();
     if (!ehPromo()) return;
     document.documentElement.classList.add('cw-psab');
     var a = document.querySelector('.top-header a'); if (a && a.textContent !== TOPO) a.textContent = TOPO;
@@ -1424,7 +1465,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       if (b && b.textContent !== V[i][0]) b.textContent = V[i][0];
       if (s && s.textContent !== V[i][1]) s.textContent = V[i][1];
     }
-    nomes(); cards(); produto(); banner(); chips(); if (SEL) filtra(SEL);
+    nomes(); cards(); produto(); banner(); chips(); links(); maisPaginas(); hashGrupo(); if (SEL) filtra(SEL);
   }
 
   var TODOS = false;
