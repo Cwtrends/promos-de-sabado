@@ -1335,7 +1335,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     ['À vista no Pix ou no crédito 1x', 'Ou em até 6x no cartão'],
     ['Vale até 19h', 'Ou até acabar o estoque']
   ];
-  var M = {"6622": {"de": 99.9}, "6624": {"de": 109.9}, "6626": {"de": 99.9}, "6628": {"de": 99.9}, "6620": {"g": "Pulseira Olympia", "de": 149.9}, "6630": {"de": 239.8}, "6632": {"de": 49.9}, "6634": {"de": 149.9}, "6636": {"de": 69.9}, "6638": {"de": 79.9}, "6640": {"de": 99.9}, "6642": {"de": 89.9}, "6644": {"de": 169.9}, "6646": {"de": 79.9}, "6648": {"de": 99.9}, "6650": {"de": 74.9}, "6652": {"de": 44.9}, "6654": {"de": 89.9}, "6656": {"de": 89.9}, "6658": {"de": 79.9}, "6660": {"de": 39.9}, "6662": {"de": 69.9}, "6664": {"de": 39.9}, "6666": {"g": "Pasta de Amendoim Fit Food"}, "6668": {"de": 169.9}, "6670": {"g": "Thermo Abdômen"}, "6672": {"de": 99.9}, "6674": {"de": 59.9}, "6676": {"de": 249.8}};
+  var M = {"6622": {"de": 99.9}, "6624": {"de": 109.9}, "6626": {"de": 99.9}, "6628": {"de": 99.9}, "6620": {"g": "Pulseira Olympia", "gv": 29.9, "de": 149.9}, "6630": {"de": 239.8}, "6632": {"de": 49.9}, "6634": {"de": 149.9}, "6636": {"de": 69.9}, "6638": {"de": 79.9}, "6640": {"de": 99.9}, "6642": {"de": 89.9}, "6644": {"de": 169.9}, "6646": {"de": 79.9}, "6648": {"de": 99.9}, "6650": {"de": 74.9}, "6652": {"de": 44.9}, "6654": {"de": 89.9}, "6656": {"de": 89.9}, "6658": {"de": 79.9}, "6660": {"de": 39.9}, "6662": {"de": 69.9}, "6664": {"de": 39.9}, "6666": {"g": "Pasta de Amendoim Fit Food", "gv": 29.9}, "6668": {"de": 169.9}, "6670": {"g": "Thermo Abdômen", "gv": 29.9}, "6672": {"de": 99.9}, "6674": {"de": 59.9}, "6676": {"de": 249.8}};
   var BAN = 'https://assets-cdn.moda.app/mcp-exports/46d7812c-3dff-456b-97f2-79535f3d1df8/vcrdt-ab52ce2946cab8f85f53d3cde85cc50d/jpeg-r1-f0-w0-p1.jpeg?Expires=1829088000&KeyName=mpwa&Signature=wl0vbLclUV7voJhujmheEY2_ILM';
   var RX = /\s*\|\s*Promo de S[áa]bado\s*$/i;
   function R(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -1349,7 +1349,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   st.textContent = 'html.cw-psab #cw-cb,html.cw-psab .cw-desc-frete{display:none!important}html.cw-psab-cart #cw-frete .cw-fg,html.cw-psab-cart .cw-frete-modal{display:none!important}'
     + 'html.cw-psab div.product .old-price-wrap,html.cw-psab div.product .cwBn-eco,html.cw-psab .product-form .cw-kit-de,html.cw-psab .product-form .cwBn-eco{display:none!important}'
     + '.cw-ps-de{font-size:13px;color:#888;margin:2px 0 2px}.cw-ps-de s{color:#999}.cw-ps-eco{display:inline-block;font-size:12px;font-weight:700;color:#1B5E20;background:#E8F5E9;border-radius:6px;padding:2px 8px;margin:2px 0 4px}'
-    + '.cw-ps-g{position:absolute;left:8px;top:8px;z-index:3;background:#111;color:#fff;font-weight:800;font-size:11px;line-height:1.2;padding:6px 9px;border-radius:6px;max-width:75%;text-align:left}.cw-ps-g b{color:#F2C200;display:block;font-size:12px}'
+    + '.cw-ps-g{display:block;background:#FFF7D6;border:1px solid #F2C200;color:#222;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;margin:0 0 8px;text-align:center}.cw-ps-g b{color:#111;font-weight:800}.cw-ps-g span{display:block;color:#7a5b00;font-weight:600;font-size:11px;margin-top:1px}.cw-ps-av{font-size:12px;color:#444;font-weight:600;margin:0 0 2px}'
     + '.product-form .cw-ps-g{position:static;display:inline-block;margin:6px 0;max-width:none;font-size:13px}'
     + '#cw-ps-ban{margin:0 0 18px}#cw-ps-ban img{display:block;width:100%;height:auto;border-radius:10px}';
   (document.head || document.documentElement).appendChild(st);
@@ -1359,7 +1359,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       while ((n = w.nextNode())) { if (RX.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(RX, ''); }
     });
   }
-  function selo(g){ var d = document.createElement('div'); d.className = 'cw-ps-g'; d.innerHTML = '<b>GANHE</b>'; d.appendChild(document.createTextNode(g)); return d; }
+  function selo(m){ var d = document.createElement('div'); d.className = 'cw-ps-g'; var b = document.createElement('b'); b.textContent = 'Ganhe ' + m.g; d.appendChild(b); if (m.gv) { var s = document.createElement('span'); s.textContent = 'Brinde que custa ' + R(m.gv) + ' no site'; d.appendChild(s); } return d; }
+  function avista(box){ if (box.parentNode.querySelector('.cw-ps-av')) return; var a = document.createElement('div'); a.className = 'cw-ps-av'; a.textContent = 'À vista no Pix ou no crédito'; box.parentNode.insertBefore(a, box.nextSibling); }
   function linhaDe(m, box, pix){
     if (!m.de || !pix || m.de <= pix + 0.005) return;
     var d = document.createElement('div'); d.className = 'cw-ps-de'; d.innerHTML = 'de <s>' + R(m.de) + '</s> no Pix';
@@ -1373,14 +1374,14 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       var box = c.querySelector('.rebuilded-price'); if (!box) return;
       c.setAttribute('data-cwps', '1');
       linhaDe(m, box, precoPix(c));
-      if (m.g) { var im = c.querySelector('.image'); if (im) { im.style.position = 'relative'; im.appendChild(selo(m.g)); } }
+      avista(box); if (m.g) { var nm = c.querySelector('.product-name'); if (nm) nm.parentNode.insertBefore(selo(m), nm); }
     });
   }
   function produto(){
     var f = document.querySelector('.product-form'); if (!f || f.getAttribute('data-cwps')) return;
     var m = M[idProd()]; if (!m) return; var box = f.querySelector('.rebuilded-price'); if (!box) return;
-    f.setAttribute('data-cwps', '1'); linhaDe(m, box, precoPix(f));
-    if (m.g) box.parentNode.insertBefore(selo(m.g), box);
+    f.setAttribute('data-cwps', '1'); linhaDe(m, box, precoPix(f)); avista(box);
+    if (m.g) box.parentNode.insertBefore(selo(m), box);
   }
   function banner(){
     if (!cat() || document.getElementById('cw-ps-ban')) return;
