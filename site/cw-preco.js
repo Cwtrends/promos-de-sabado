@@ -1336,6 +1336,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     ['Vale até 19h', 'Ou até acabar o estoque']
   ];
   var M = {"6622": {"de": 99.9}, "6624": {"de": 109.9}, "6626": {"de": 99.9}, "6628": {"de": 99.9}, "6620": {"g": "Pulseira Olympia", "gv": 29.9, "de": 149.9}, "6630": {"de": 239.8}, "6632": {"de": 49.9}, "6634": {"de": 149.9}, "6636": {"de": 69.9}, "6638": {"de": 79.9}, "6640": {"de": 99.9}, "6642": {"de": 89.9}, "6644": {"de": 169.9}, "6646": {"de": 79.9}, "6648": {"de": 99.9}, "6650": {"de": 74.9}, "6652": {"de": 44.9}, "6654": {"de": 89.9}, "6656": {"de": 89.9}, "6658": {"de": 79.9}, "6660": {"de": 39.9}, "6662": {"de": 69.9}, "6664": {"de": 39.9}, "6666": {"g": "Pasta de Amendoim Fit Food", "gv": 29.9}, "6668": {"de": 169.9}, "6670": {"g": "Thermo Abdômen", "gv": 29.9}, "6672": {"de": 99.9}, "6674": {"de": 59.9}, "6676": {"de": 249.8}};
+  var NC = {"6670": "Tasty Iso (900g)", "6666": "Whey Concentrado Dux (900g)", "6620": "Carnibol (900g)", "6630": "Kit Whey 100% Pure Refil + Dilatex", "6676": "Kit Prestígio (cx 12) + SuperCoffee", "6640": "Protein Crisp Ovomaltine (cx 12)", "6642": "Protein Crisp Bar (cx 12)", "6654": "Ômega 3 IFOS (240 cápsulas)", "6660": "GO! Gel Recovery (cx 10)", "6664": "Salt Reload (30 cápsulas)", "6624": "Vasculor Muscle Pump (300g)", "6628": "Vasculor Sem Cafeína (300g)", "6646": "X-Carnitine Líquida (480ml)", "6648": "Black Acqua (90 cápsulas)", "6662": "GO! My Run Boost (680g)"};
   var BAN = 'https://assets-cdn.moda.app/mcp-exports/46d7812c-3dff-456b-97f2-79535f3d1df8/vcrdt-ab52ce2946cab8f85f53d3cde85cc50d/jpeg-r1-f0-w0-p1.jpeg?Expires=1829088000&KeyName=mpwa&Signature=wl0vbLclUV7voJhujmheEY2_ILM';
   var RX = /\s*\|\s*Promo de S[áa]bado\s*$/i;
   function R(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -1374,6 +1375,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       var box = c.querySelector('.rebuilded-price'); if (!box) return;
       c.setAttribute('data-cwps', '1');
       linhaDe(m, box, precoPix(c));
+      var pid = c.getAttribute('data-ga4-id'), nm0 = c.querySelector('.product-name'); if (NC[pid] && nm0) { nm0.textContent = NC[pid]; nm0.setAttribute('title', NC[pid]); }
       avista(box); if (m.g) { var nm = c.querySelector('.product-name'); if (nm) nm.parentNode.insertBefore(selo(m), nm); }
     });
   }
