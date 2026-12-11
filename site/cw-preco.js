@@ -1492,7 +1492,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT), n, alvo = [];
     while ((n = w.nextNode())) if (/Entrega na segunda-feira/i.test(n.nodeValue)) alvo.push(n.parentElement);
     alvo.forEach(function(e){
-      var c = e.closest('.cw-op, label, li, tr, [class*="shipping"], [class*="frete"]') || e;
+      var c = e.closest('.cw-op, label, li, tr') || e;
       if (c.id === 'cw-frete' || c.classList.contains('cw-frete')) c = e;
       c.style.display = temPromo ? '' : 'none';
     });
