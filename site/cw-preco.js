@@ -1322,3 +1322,49 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var n = 0, iv = setInterval(function(){ arruma(); if (++n > 40) clearInterval(iv); }, 500);
   document.addEventListener('DOMContentLoaded', arruma);
 })();
+
+/* Promos de sábado do grupo (categoria 488) · 11/12/2026
+   Na página das promos e nos produtos "| Promo de Sábado": troca a faixa do topo e a linha de vantagens,
+   esconde o cashback do produto e, no carrinho com item da promo, a barra de frete grátis. */
+(function(){
+  if (window.cwPsab) return; window.cwPsab = 1;
+  var TOPO = 'Promo de sábado do grupo, vale até 19h ou até acabar o estoque';
+  var V = [
+    ['Retire na loja ou receba em casa', 'Frete calculado no carrinho'],
+    ['Preço só do grupo', 'Vale até 19h ou até acabar o estoque'],
+    ['À vista no Pix ou no crédito 1x', 'Ou em até 6x no cartão'],
+    ['Sem cupom e sem cashback', 'O preço já vem com o desconto do sábado']
+  ];
+  function ehPromo(){
+    if (/^\/promos-de-sabado-do-grupo/.test(location.pathname)) return true;
+    var h = document.querySelector('h1.product-name') || document.querySelector('.product-form h1') || document.querySelector('h1');
+    return !!(h && /\|\s*Promo de S[áa]bado/i.test(h.textContent));
+  }
+  var st = document.createElement('style');
+  st.textContent = 'html.cw-psab #cw-cb,html.cw-psab .cw-desc-frete{display:none!important}html.cw-psab-cart #cw-frete .cw-fg,html.cw-psab-cart .cw-frete-modal{display:none!important}';
+  (document.head || document.documentElement).appendChild(st);
+  function aplica(){
+    if (!ehPromo()) return;
+    document.documentElement.classList.add('cw-psab');
+    var a = document.querySelector('.top-header a'); if (a && a.textContent !== TOPO) a.textContent = TOPO;
+    var it = document.querySelectorAll('#cwNvB .cwb-i');
+    for (var i = 0; i < V.length && i < it.length; i++) {
+      var b = it[i].querySelector('b'), s = it[i].querySelector('small');
+      if (b && b.textContent !== V[i][0]) b.textContent = V[i][0];
+      if (s && s.textContent !== V[i][1]) s.textContent = V[i][1];
+    }
+  }
+  var ult = 0;
+  function carrinho(){
+    if (Date.now() - ult < 1500) return; ult = Date.now();
+    var el = document.querySelector('[data-session]'), s = el ? el.getAttribute('data-session') : '';
+    if (!s) return;
+    fetch('/web_api/carts/' + encodeURIComponent(s) + '?n=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(l){
+      var tem = (Array.isArray(l) ? l : []).some(function(x){ return x && x.Cart && /Promo de S[áa]bado/i.test(x.Cart.product_name || ''); });
+      document.documentElement.classList.toggle('cw-psab-cart', tem);
+    }).catch(function(){});
+  }
+  function tudo(){ try { aplica(); } catch(e){} }
+  tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete-modal')) carrinho(); }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+})();
