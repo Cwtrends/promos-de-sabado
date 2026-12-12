@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teste do celular</title>
+<style>
+body{font:17px/1.5 -apple-system,Arial,sans-serif;margin:0;padding:20px;background:#fff;color:#111}
+h1{font-size:20px;margin:0 0 12px}
+.l{padding:8px 0;border-bottom:1px solid #eee}
+.ok{color:#1b7a00;font-weight:700}.ruim{color:#c00;font-weight:700}.esp{color:#888}
+small{color:#666;word-break:break-all}
+</style>
+</head>
+<body>
+<h1>Teste do celular · CwTrends</h1>
+<div id="r"></div>
+<script>
+(function(){
+  var R = {google: 'esperando', google_ativo: 'esperando', github: 'esperando', visual_roda: 'esperando'}, errs = [];
+  window.addEventListener('error', function(e){ errs.push((e.message || 'erro') + ' · ' + String(e.filename || '').split('/').pop().split('?')[0] + ' linha ' + e.lineno); }, true);
+  function cls(v){ return /esperando/.test(v) ? 'esp' : (/^(sim|carregou)$/.test(v) ? 'ok' : 'ruim'); }
+  function mostra(){
+    var nomes = {google: 'Arquivo do Google (GTM)', google_ativo: 'Google rodando', github: 'Arquivo do visual (GitHub)', visual_roda: 'Visual roda neste celular'};
+    var h = '';
+    Object.keys(nomes).forEach(function(k){ h += '<div class="l">' + nomes[k] + ': <span class="' + cls(R[k]) + '">' + R[k] + '</span></div>'; });
+    h += '<div class="l">Erros: <span class="' + (errs.length ? 'ruim' : 'ok') + '">' + (errs.length ? errs.join(' | ') : 'nenhum') + '</span></div>';
+    h += '<div class="l"><small>' + navigator.userAgent + '</small></div>';
+    document.getElementById('r').innerHTML = h;
+  }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({'gtm.start': Date.now(), event: 'gtm.js'});
+  var g = document.createElement('script'); g.async = true;
+  g.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-N9P54DLJ';
+  g.onload = function(){ R.google = 'carregou'; mostra(); };
+  g.onerror = function(){ R.google = 'BLOQUEADO'; mostra(); };
+  document.head.appendChild(g);
+  setTimeout(function(){
+    R.google_ativo = (window.google_tag_manager && window.google_tag_manager['GTM-N9P54DLJ']) ? 'sim' : 'NAO';
+    var s = document.createElement('script');
+    s.src = 'https://cwtrends.github.io/promos-de-sabado/site/cw-preco.js?v=' + Date.now();
+    s.onload = function(){ R.github = 'carregou'; setTimeout(function(){ R.visual_roda = window.cwPsab ? 'sim' : 'NAO'; mostra(); }, 300); };
+    s.onerror = function(){ R.github = 'BLOQUEADO'; R.visual_roda = 'NAO'; mostra(); };
+    document.head.appendChild(s);
+    mostra();
+  }, 3000);
+  mostra(); setInterval(mostra, 1000);
+})();
+</script>
+</body>
+</html>
