@@ -1508,10 +1508,23 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (TODOS) { var ft = sb.querySelector('.cart-preview-footer') || sb; troca(ft, /no Pix\s*$/, 'no Pix ou crédito à vista'); }
   }
 
+  var CHK = null, chkT = 0;
+  function chkCarrinho(){
+    if (Date.now() - chkT < 3000) return; chkT = Date.now();
+    var m = location.search.match(/session_id=([^&]+)/), sid = m ? decodeURIComponent(m[1]) : '';
+    if (!sid) { try { sid = (window.cart && cart.session && cart.session()) || localStorage.getItem('cwSid') || ''; } catch(e){} }
+    if (!sid) { CHK = false; return; }
+    fetch('/web_api/carts/' + encodeURIComponent(sid) + '?n=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(l){
+      var L = (Array.isArray(l) ? l : []).filter(function(x){ return x && x.Cart; });
+      var novo = L.some(function(x){ return M[x.Cart.product_id] || /\|\s*Promo de S.{1,2}bado/i.test(x.Cart.product_name || ''); });
+      if (novo !== CHK) { CHK = novo; segunda(); }
+    }).catch(function(){ CHK = false; });
+  }
   /* Entrega na segunda-feira (tabela 38): só aparece se o carrinho tiver produto da promo de sábado */
   function segunda(){
     var temPromo;
-    if (/^\/checkout/.test(location.pathname)) temPromo = /Promo de S[áa]bado/i.test(document.body ? document.body.innerText : '');
+    /* 12/12 11h40: no checkout o texto da própria opção ("promo de sábado") enganava a conferência. Agora vale só o carrinho de verdade (web_api). Sem resposta = esconde. */
+    if (/^\/checkout/.test(location.pathname)) { chkCarrinho(); temPromo = CHK === true; }
     else temPromo = document.documentElement.classList.contains('cw-psab-cart');
     var w = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT), n, alvo = [];
     while ((n = w.nextNode())) if (/Entrega na segunda-feira/i.test(n.nodeValue)) alvo.push(n.parentElement);
