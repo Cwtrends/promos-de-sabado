@@ -1349,7 +1349,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     return !!M[idProd()];
   }
   var st = document.createElement('style');
-  st.textContent = 'html.cw-psab #cw-cb,html.cw-psab .cw-desc-frete{display:none!important}html.cw-psab-cart #cw-frete .cw-fg,html.cw-psab-cart .cw-frete-modal{display:none!important}'
+  st.textContent = 'html.cw-psab #cw-cb,html.cw-psab .cw-desc-frete{display:none!important}html.cw-psab-cart #cw-frete .cw-fg,html.cw-psab-cart .cw-frete .cw-fg,html.cw-psab-cart .cw-frete-modal{display:none!important}'
     + 'html.cw-psab div.product .old-price-wrap,html.cw-psab div.product .cwBn-eco,html.cw-psab .product-form .cw-kit-de,html.cw-psab .product-form .cwBn-eco{display:none!important}'
     + '.cw-ps-de{font-size:13px;color:#888;margin:2px 0 2px}.cw-ps-de s{color:#999}.cw-ps-eco{display:inline-block;font-size:12px;font-weight:700;color:#1B5E20;background:#E8F5E9;border-radius:6px;padding:2px 8px;margin:2px 0 4px}'
     + '.cw-ps-g{display:block;background:#F2F2F2;border:1px solid #D9D9D9;color:#222;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;margin:0 0 8px;text-align:center}.cw-ps-g b{color:#111;font-weight:800}.cw-ps-g span{display:block;color:#555;font-weight:600;font-size:11px;margin-top:1px}.cw-ps-av{font-size:12px;color:#444;font-weight:600;margin:0 0 2px}'
@@ -1534,6 +1534,6 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function tudo(){ try { aplica(); } catch(e){} }
   tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete-modal')) { carrinho(); textoCarrinho(); } try { segunda(); } catch(e){} }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete, .cw-frete-modal, .plugoo-cart-preview-sidebar')) { carrinho(); textoCarrinho(); } try { segunda(); } catch(e){} }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
 }
