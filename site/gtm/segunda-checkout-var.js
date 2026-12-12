@@ -43,31 +43,12 @@ try { (function(){
     [].forEach.call(document.querySelectorAll('.order-summary-table tr'), function(r){ if (/Cupom de desconto/i.test(r.textContent)) r.style.display = tem ? 'none' : ''; });
   }
   function pix(){
-    if (!tem || !document.body) { [].forEach.call(document.querySelectorAll('.cw-sab-px'), function(e){ e.remove(); }); return; }
-    var todos = CART.length && CART.every(eP), soma = 0;
-    CART.forEach(function(x){
-      var c = x.Cart, q = parseInt(c.quantity, 10) || 1, v = Math.round((+c.price || 0) * 0.94 * 100) / 100 * q; soma += v;
-      if (!eP(x)) return;
-      var nome = String(c.product_name || '').split('<')[0].replace(/\s*\|\s*Promo de S.{1,2}bado\s*$/i, '').trim().slice(0, 22); if (!nome) return;
-      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
-      while ((n = w.nextNode())) {
-        if (n.nodeValue.indexOf(nome) < 0 || !n.parentElement || n.parentElement.closest('script,.cw-sab-px')) continue;
-        var box = n.parentElement.closest('tr, li') || n.parentElement.parentElement; if (!box || box.querySelector('.cw-sab-px')) continue;
-        if (/no Pix/i.test(box.textContent)) continue;
-        var d = document.createElement('div'); d.className = 'cw-sab-px'; d.style.cssText = 'color:#1a7f1a;font-weight:700;font-size:13px;margin-top:4px';
-        d.textContent = brl(v) + ' no Pix ou crédito à vista'; (n.parentElement.parentElement || n.parentElement).appendChild(d);
-      }
-    });
-    var vis = [].some.call(document.querySelectorAll('*'), function(e){ return !e.children.length && /^\s*Total no Pix/i.test(e.textContent) && e.offsetParent; });
-    [].forEach.call(document.querySelectorAll('.order-summary-table'), function(t){
-      var d = t.nextElementSibling && t.nextElementSibling.className === 'cw-sab-tot' ? t.nextElementSibling : null;
-      if (vis || !t.offsetParent) { if (d) d.remove(); return; }
-      var fr = 0, rf = [].filter.call(t.querySelectorAll('tr'), function(r){ return /^\s*Frete/i.test(r.textContent); })[0];
-      if (rf) { var mm = rf.textContent.match(/R\$\s*([\d.]+,\d{2})/); if (mm) fr = +mm[1].replace(/\./g, '').replace(',', '.'); }
-      if (!d) { d = document.createElement('div'); d.className = 'cw-sab-tot'; d.style.cssText = 'color:#1a7f1a;font-weight:800;font-size:16px;text-align:right;margin:8px 0'; t.parentNode.insertBefore(d, t.nextSibling); }
-      var tx = 'Total ' + (todos ? 'no Pix ou crédito à vista' : 'no Pix') + ': ' + brl(Math.round((soma + fr) * 100) / 100);
-      if (d.textContent !== tx) d.textContent = tx;
-    });
+    /* 12/12 12h30: o "CW pix checkout" já escreve o Pix em destaque. Aqui só completa o texto quando o carrinho é todo da promo de sábado. */
+    [].forEach.call(document.querySelectorAll('.cw-sab-px, .cw-sab-tot'), function(e){ e.remove(); });
+    if (!tem || !document.body || !CART.length || !CART.every(eP)) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, l = [];
+    while ((n = w.nextNode())) if (/\bno Pix\s*\)?\s*$/.test(n.nodeValue) && !/cr.dito/.test(n.nodeValue) && n.parentElement && !n.parentElement.closest('script,style')) l.push(n);
+    l.forEach(function(t){ t.nodeValue = t.nodeValue.replace(/\bno Pix(\s*\)?\s*)$/, 'no Pix ou crédito à vista$1'); });
   }
   setInterval(function(){ confere(); esconde(); try { cupom(); pix(); } catch(e){} }, 800);
   esconde(); confere();
