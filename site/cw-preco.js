@@ -1396,7 +1396,15 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
 
   var GR = [["Kits", ["6630", "6676"]], ["Compre & Ganhe", ["6666", "6670"]], ["Proteínas", ["6620", "6634", "6644", "6668", "6672"]], ["Hipercalóricos", ["6636"]], ["Creatinas", ["6632", "6638"]], ["Aminoácidos", ["6650"]], ["Pré Treinos", ["6622", "6624", "6626", "6628"]], ["Vitaminas e Saúde", ["6652", "6654", "6656", "6658", "6674"]], ["Gourmet", ["6640", "6642"]], ["Emagrecimento", ["6646", "6648"]], ["Corrida e Endurance", ["6660", "6662", "6664"]]], SEL = '';
-  st.textContent += '#cw-ps-ch{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}#cw-ps-ch a{display:inline-block;padding:7px 12px;border:1px solid #ddd;border-radius:20px;font-size:13px;font-weight:600;color:#222;background:#fff;cursor:pointer;text-decoration:none}#cw-ps-ch a.on{background:#111;color:#fff;border-color:#111}#cw-ps-ch a small{color:#999;font-weight:500;margin-left:4px}#cw-ps-ch a.on small{color:#bbb}'
+  /* 12/12 00h49: categorias em bolinhas com foto, deslizando pro lado (opção B aprovada pelo Juliano) */
+  var FOTO = {"Kits": "https://images.tcdn.com.br/img/img_prod/920697/180_kit_prestigio_bar_nestl_45g_caixa_com_12_supercof_1_20261211175437_06309243cbef.jpg", "Compre & Ganhe": "https://images.tcdn.com.br/img/img_prod/920697/180_compre_tasty_iso_900g_e_ganhe_thermo_abdmen_60_tab_1_20261211175417_7121ebcfcb6e.jpg", "Proteínas": "https://images.tcdn.com.br/img/img_prod/920697/180_100_whey_prime_refil_900g_promo_de_sabado_6672_1_659032a9b40a3b5eaf5f697c190530f5.jpg", "Hipercalóricos": "https://images.tcdn.com.br/img/img_prod/920697/180_creamass_hipercalorico_3kg_promo_de_sabado_6636_1_ed4398a6eeb09494007efc74cb129371.jpg", "Creatinas": "https://images.tcdn.com.br/img/img_prod/920697/180_creatina_hardcore_saborizada_350g_promo_de_sabado_6638_1_e5d53a8c4ad7270007b9fbd9c4334103.jpg", "Aminoácidos": "https://images.tcdn.com.br/img/img_prod/920697/180_beta_alanina_120g_promo_de_sabado_6650_1_66905f08d886b3952fe2c0125bbf9bce.jpg", "Pré Treinos": "https://images.tcdn.com.br/img/img_prod/920697/180_evora_pw_pre_treino_300g_promo_de_sabado_6626_1_4da628afef995e950c2f6c95cc8d0649.jpg", "Vitaminas e Saúde": "https://images.tcdn.com.br/img/img_prod/920697/180_multivitaminico_60_capsulas_promo_de_sabado_6674_1_1ef597f290d31d7b0669d931577ead42.jpg", "Gourmet": "https://images.tcdn.com.br/img/img_prod/920697/180_protein_crisp_bar_ovomaltine_45g_caixa_com_12_promo_de_sabado_6640_1_06bde914c924241e459d393db31fd6cc.jpg", "Emagrecimento": "https://images.tcdn.com.br/img/img_prod/920697/180_black_acqua_termogenico_90_capsulas_promo_de_sabado_6648_1_fd2679abf927180731ee9195662b532a.jpg", "Corrida e Endurance": "https://images.tcdn.com.br/img/img_prod/920697/180_go_my_run_boost_energy_680g_promo_de_sabado_6662_1_39bb66e6c23f7dbd944ecf2b0fab62c3.jpg"};
+  st.textContent += '#cw-ps-ch{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:14px;margin:0 0 16px;padding:6px 2px 4px}#cw-ps-ch::-webkit-scrollbar{display:none}'
+    + '@media (max-width:767px){#cw-ps-ch{margin:0 -15px 16px;padding:6px 15px 4px}}'
+    + '@media (min-width:768px){#cw-ps-ch{flex-wrap:wrap;overflow:visible;gap:8px}#cw-ps-ch a{flex:0 0 72px}}'
+    + '#cw-ps-ch a{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12px;line-height:1.2;font-weight:700;color:#222;text-decoration:none;cursor:pointer}'
+    + '#cw-ps-ch .ci{width:68px;height:68px;border-radius:50%;background:#fff;border:2px solid #e3e3e3;display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}'
+    + '#cw-ps-ch .ci img{width:54px;height:54px;object-fit:contain}#cw-ps-ch a.on .ci{border:3px solid #3ED90C}#cw-ps-ch a.on .tt{color:#000}'
+    + '#cw-ps-ch .todas{font:800 20px/1 Montserrat,Arial,sans-serif;color:#000;background:#3ED90C;width:100%;height:100%;display:flex;align-items:center;justify-content:center}'
     + 'html.cw-psab-cat .filter-categories,html.cw-psab-cat [class*="filter"] [data-filter-name*="ategor"]{}';
   function filtra(g){
     SEL = g; var ids = null; GR.forEach(function(x){ if (x[0] === g) ids = x[1]; });
@@ -1411,7 +1419,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var d = document.createElement('div'); d.id = 'cw-ps-ch';
     var tot = 0; GR.forEach(function(x){ tot += x[1].length; });
     [['', tot, 'Todas']].concat(GR.map(function(x){ return [x[0], x[1].length, x[0]]; })).forEach(function(x){
-      var a = document.createElement('a'); a.setAttribute('data-g', x[0]); a.textContent = x[2]; var sm = document.createElement('small'); sm.textContent = x[1]; a.appendChild(sm);
+      var a = document.createElement('a'); a.setAttribute('data-g', x[0]); a.setAttribute('data-n', x[1]);
+      var ci = document.createElement('span'); ci.className = 'ci';
+      if (x[0] && FOTO[x[0]]) { var im = document.createElement('img'); im.src = FOTO[x[0]]; im.alt = x[2]; im.loading = 'lazy'; ci.appendChild(im); }
+      else { var td = document.createElement('span'); td.className = 'todas'; td.textContent = x[1]; ci.appendChild(td); }
+      var tt = document.createElement('span'); tt.className = 'tt'; tt.textContent = x[2];
+      a.appendChild(ci); a.appendChild(tt);
       a.addEventListener('click', function(e){ e.preventDefault(); filtra(x[0]); var l = document.querySelector('.list-product'); if (l && x[0]) l.scrollIntoView({behavior:'smooth', block:'start'}); });
       d.appendChild(a);
     });
@@ -1419,7 +1432,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var fb = document.querySelector('.filter-block-categories');
     if (fb && !document.querySelector('.cw-ps-side')) {
       var sd = document.createElement('section'); sd.className = 'filter-block cw-ps-side'; var h = document.createElement('h4'); h.className = 'filter-title'; h.textContent = 'Categorias'; sd.appendChild(h);
-      [].forEach.call(d.querySelectorAll('a'), function(a0){ var a = document.createElement('a'); a.setAttribute('data-g', a0.getAttribute('data-g')); a.innerHTML = a0.innerHTML; a.addEventListener('click', function(e){ e.preventDefault(); a0.click(); }); sd.appendChild(a); });
+      [].forEach.call(d.querySelectorAll('a'), function(a0){ var a = document.createElement('a'); a.setAttribute('data-g', a0.getAttribute('data-g')); a.textContent = a0.querySelector('.tt').textContent; var sm = document.createElement('small'); sm.textContent = a0.getAttribute('data-n'); a.appendChild(sm); a.addEventListener('click', function(e){ e.preventDefault(); a0.click(); }); sd.appendChild(a); });
       fb.parentNode.insertBefore(sd, fb);
     }
     filtra('');
