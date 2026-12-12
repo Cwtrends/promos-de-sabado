@@ -1483,6 +1483,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       if (b && b.textContent !== V[i][0]) b.textContent = V[i][0];
       if (s && s.textContent !== V[i][1]) s.textContent = V[i][1];
     }
+    /* 12/12 10h45: a faixa de vantagens do tema (a que aparece no celular) ainda dizia "Frete grátis acima de R$ 189,90" */
+    [].forEach.call(document.querySelectorAll('.benefits-item'), function(bi, k){
+      var t = bi.querySelector('.benefits-title p'), u = bi.querySelector('.benefits-subtitle p'), j = k % 5; if (j > 3) return;
+      if (t && t.textContent !== V[j][0]) t.textContent = V[j][0];
+      if (u && u.textContent !== V[j][1]) u.textContent = V[j][1];
+    });
     nomes(); cards(); produto(); banner(); chips(); links(); maisPaginas(); hashGrupo(); if (SEL) filtra(SEL);
   }
 
