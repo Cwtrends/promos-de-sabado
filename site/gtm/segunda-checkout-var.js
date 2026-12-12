@@ -40,7 +40,8 @@ try { (function(){
   /* 12/12 12h10: com produto da promo no carrinho some o cupom e o valor no Pix ou crédito à vista aparece no produto e no total */
   function cupom(){
     [].forEach.call(document.querySelectorAll('#coupon, .ch-coupon-principal-container, .modal-coupon-shipping'), function(e){ e.style.display = tem ? 'none' : ''; });
-    [].forEach.call(document.querySelectorAll('.order-summary-table tr'), function(r){ if (/Cupom de desconto/i.test(r.textContent)) r.style.display = tem ? 'none' : ''; });
+    [].forEach.call(document.querySelectorAll('.order-summary-table tr, .ch-cart-summary tr'), function(r){ if (/Cupom de desconto|Adicionar cupom/i.test(r.textContent)) r.style.display = tem ? 'none' : ''; });
+    [].forEach.call(document.querySelectorAll('.ch-cart-summary-link-coupon, [class*="coupon-container"], [class*="cart-coupon"]'), function(e){ e.style.display = tem ? 'none' : ''; });
   }
   function pix(){
     /* 12/12 12h30: o "CW pix checkout" já escreve o Pix em destaque. Aqui só completa o texto quando o carrinho é todo da promo de sábado. */
