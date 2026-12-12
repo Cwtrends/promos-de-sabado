@@ -44,14 +44,34 @@ try { (function(){
     [].forEach.call(document.querySelectorAll('.ch-cart-summary-link-coupon, [class*="coupon-container"], [class*="cart-coupon"]'), function(e){ e.style.display = tem ? 'none' : ''; });
   }
   function pix(){
-    /* 12/12 12h30: o "CW pix checkout" já escreve o Pix em destaque. Aqui só completa o texto quando o carrinho é todo da promo de sábado. */
+    /* 12/12 12h40: a troca de texto brigava com o "CW pix checkout" e piscava. Agora não mexe no preço. */
     [].forEach.call(document.querySelectorAll('.cw-sab-px, .cw-sab-tot'), function(e){ e.remove(); });
-    if (!tem || !document.body || !CART.length || !CART.every(eP)) return;
-    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, l = [];
-    while ((n = w.nextNode())) if (/\bno Pix\s*\)?\s*$/.test(n.nodeValue) && !/cr.dito/.test(n.nodeValue) && n.parentElement && !n.parentElement.closest('script,style')) l.push(n);
-    l.forEach(function(t){ t.nodeValue = t.nodeValue.replace(/\bno Pix(\s*\)?\s*)$/, 'no Pix ou crédito à vista$1'); });
   }
-  setInterval(function(){ confere(); esconde(); try { cupom(); pix(); } catch(e){} }, 800);
+  /* 12/12 12h40: "Combina com seu pedido" mostra produtos da promo de sábado quando o carrinho tem promo */
+  var PROMO = null;
+  function promos(){
+    if (PROMO) return PROMO;
+    PROMO = fetch('/web_api/products?category_id=488&available=1&limit=50', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      return (d.Products || []).map(function(x){ return x.Product; }).filter(function(p){ return String(p.available) === '1' && (p.stock == null || +p.stock > 0); });
+    }).catch(function(){ PROMO = null; return []; });
+    return PROMO;
+  }
+  function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function combina(){
+    var box = document.querySelector('.cwl6r'); if (!box || !tem || box.getAttribute('data-cwps') === '1') return;
+    box.setAttribute('data-cwps', '1');
+    var noCart = {}; CART.forEach(function(x){ noCart[String(x.Cart.product_id)] = 1; });
+    promos().then(function(l){
+      var g = box.querySelector('.cwl6r-g'); if (!g) return;
+      var esc4 = l.filter(function(p){ return !noCart[String(p.id)]; }).map(function(p){ return [Math.random(), p]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; }).slice(0, 4); if (!esc4.length) return;
+      g.innerHTML = esc4.map(function(p){
+        var cart = +p.promotional_price > 0 && +p.promotional_price < +p.price ? +p.promotional_price : +p.price, pv = Math.round(cart * 0.94 * 100) / 100;
+        var img = ((p.ProductImage || [])[0] || {}).https || '', url = (p.url || {}).https || '#', nome = String(p.name || '').replace(/\s*\|\s*Promo de S.{1,2}bado\s*$/i, '');
+        return '<a class="cwl6r-c" href="' + esc(url) + '"><img src="' + esc(img) + '" alt="' + esc(nome) + '" loading="lazy"><div class="cwl6r-n">' + esc(nome) + '</div><div class="cwl6r-p">' + brl(pv) + '<small>no Pix ou crédito à vista</small></div><div class="cwl6r-b">Ver produto</div></a>';
+      }).join('');
+    });
+  }
+  setInterval(function(){ confere(); esconde(); try { cupom(); pix(); combina(); } catch(e){} }, 800);
   esconde(); confere();
 })(); } catch (e) {}
 return "ok";
