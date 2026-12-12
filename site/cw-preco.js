@@ -1,5 +1,5 @@
 /* 12/12 guarda: o arquivo pode ser chamado pelo tema e pelo GTM; roda uma vez só */
-if (!window.cwPrecoOn) { window.cwPrecoOn = 1;
+if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
 /* CwTrends · bloco de preço (Pix em destaque, cartão numa linha) · aprovado 29/11/2026 */
 (function(){
   if (window.cwPrecoOn) return; window.cwPrecoOn = 1;
