@@ -1,3 +1,5 @@
+/* 12/12 guarda: o arquivo pode ser chamado pelo tema e pelo GTM; roda uma vez só */
+if (!window.cwPrecoOn) { window.cwPrecoOn = 1;
 /* CwTrends · bloco de preço (Pix em destaque, cartão numa linha) · aprovado 29/11/2026 */
 (function(){
   if (window.cwPrecoOn) return; window.cwPrecoOn = 1;
@@ -1528,3 +1530,4 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete-modal')) { carrinho(); textoCarrinho(); } try { segunda(); } catch(e){} }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
+}
