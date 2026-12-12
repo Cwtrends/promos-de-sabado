@@ -1353,7 +1353,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     + '.cw-ps-g{display:block;background:#F2F2F2;border:1px solid #D9D9D9;color:#222;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;margin:0 0 8px;text-align:center}.cw-ps-g b{color:#111;font-weight:800}.cw-ps-g span{display:block;color:#555;font-weight:600;font-size:11px;margin-top:1px}.cw-ps-av{font-size:12px;color:#444;font-weight:600;margin:0 0 2px}'
     + '.product-form .cw-ps-g{position:static;display:inline-block;margin:6px 0;max-width:none;font-size:13px}'
     + 'html.cw-psab .rebuilded-price .price-avista-text:after{content:"\\25C6  Pix ou cr\\E9 dito \\E0  vista"!important}html.cw-psab div.product .rebuilded-price .price-avista-text:after{display:block;width:max-content;margin:4px auto 0}html.cw-psab .cw-ps-av{display:none!important}'
-    + '#cw-ps-ban{margin:0 0 18px}#cw-ps-ban img{display:block;width:100%;height:auto;border-radius:10px}';
+    + '#cw-ps-ban{margin:0 0 18px}#cw-ps-ban img{display:block;width:100%;height:auto;border-radius:10px}'
+    /* 12/12 00h50: no celular o preço era cortado pela pílula ao lado; agora preço inteiro numa linha e a pílula embaixo */
+    + 'html.cw-psab div.product .new-price-avista{flex-wrap:wrap!important;justify-content:center!important;row-gap:2px}html.cw-psab div.product .new-price-avista .price-avista{white-space:nowrap}html.cw-psab div.product .new-price-avista .price-avista-text{flex:0 0 100%;text-align:center}html.cw-psab div.product .rebuilded-price .price-avista-text:after{margin:2px auto 0!important;white-space:nowrap}';
   (document.head || document.documentElement).appendChild(st);
   function nomes(){
     [].forEach.call(document.querySelectorAll('div.product .product-name, h1, .product-name'), function(e){
