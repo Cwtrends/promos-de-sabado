@@ -1330,6 +1330,25 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    preço de antes e economia calculados do site, selo de brinde, banner da degustação, sem cashback e sem barra de frete grátis no carrinho. */
 (function(){
   if (window.cwPsab) return; window.cwPsab = 2;
+  /* 12/12 21h45: depois das 19h a página guardada pela Tray ainda mostrava os produtos. Passou do fim, esconde tudo e avisa. */
+  var FIM = Date.parse('2026-12-12T22:00:00Z');
+  if (Date.now() > FIM && /^\/promos-de-sabado-do-grupo/.test(location.pathname)) {
+    var se = document.createElement('style');
+    se.textContent = '.list-product,.products-list,.catalog-content,.showcase,#cw-ps-ch,.cw-ps-side,#cw-ps-ban,.pagination,.filter-block,.page-content .row,.product-form,#form_comprar,.product-container,.product-wrapper,.cw-ps-volta{display:none!important}'
+      + '#cw-ps-fim{max-width:640px;margin:40px auto;padding:28px 22px;text-align:center;font-family:inherit;background:#F4F4F4;border-radius:14px}#cw-ps-fim b{display:block;font-size:22px;margin-bottom:8px;color:#111}#cw-ps-fim p{margin:0 0 16px;color:#444;font-size:15px}#cw-ps-fim a{display:inline-block;background:#111;color:#fff;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:700}';
+    (document.head || document.documentElement).appendChild(se);
+    var poe = function(){
+      if (!document.body || document.getElementById('cw-ps-fim')) return;
+      var d = document.createElement('div'); d.id = 'cw-ps-fim';
+      d.innerHTML = '<b>As promos de sábado encerraram às 19h</b><p>Fica de olho no grupo, sábado que vem tem mais.</p><a href="/">Ver o site</a>';
+      var alvo = document.querySelector('main') || document.querySelector('.page-content') || document.querySelector('.container') || document.body;
+      var h = document.querySelector('header'); if (h && h.parentNode) h.parentNode.insertBefore(d, h.nextSibling); else alvo.insertBefore(d, alvo.firstChild);
+      var a = document.querySelector('.top-header a'); if (a) a.textContent = 'Promos de sábado encerradas';
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); else poe();
+    setTimeout(poe, 1500);
+    return;
+  }
   var TOPO = 'Promo de sábado, vale até 19h ou até acabar o estoque';
   var V = [
     ['Retire na loja', 'Pronto em até 2h, avisamos por e-mail'],
