@@ -1568,4 +1568,111 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete, .cw-frete-modal, .plugoo-cart-preview-sidebar')) { carrinho(); textoCarrinho(); } try { segunda(); } catch(e){} }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
+
+/* 13/12/2026 · Aba "Compre & Ganhe" da faixa da home com TODOS os produtos (o código do GTM corta em 9 sorteados por dia)
+   e o "Ver todos com brinde" indo pra /ofertas/ganhe-brindes (o link antigo /compre-e-ganhe-black-friday caía na home).
+   Os que faltam são montados no mesmo modelo de card do GTM (classes cwod-), com Adicionar e escolha de sabor no card. */
+(function(){
+  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+  if (window.cwCgTodosOn) return; window.cwCgTodosOn = 1;
+  var URL_CG = '/ofertas/ganhe-brindes', LOJA = '0d2ginee';
+  function esc(t){ var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g, '&quot;'); }
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function hoje(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function caminho(u){ try { return new URL(u, location.href).pathname.replace(/\/$/, '').toLowerCase(); } catch(e){ return ''; } }
+  function secao(){
+    var t = document.querySelectorAll('.title-section');
+    for (var i = 0; i < t.length; i++) if (/compre\s*&\s*ganhe/i.test(t[i].textContent)) { var a = t[i]; while (a && a.querySelectorAll('div.product[data-ga4-id]').length < 2) a = a.parentElement; return a; }
+    return null;
+  }
+  function daSecao(s){
+    var l = [], vis = {};
+    [].forEach.call(s.querySelectorAll('div.product[data-ga4-id]'), function(d){
+      var id = d.getAttribute('data-ga4-id'); if (vis[id]) return; vis[id] = 1;
+      var a = d.querySelector('a[href]'), tj = d.querySelector('.cw-tarja'), m = tj && tj.textContent.match(/manda (.+?) junto/i), im = tj && tj.querySelector('img');
+      l.push({id: id, path: a ? caminho(a.href) : '', brinde: tj ? {nome: m ? m[1] : 'brinde', img: im ? im.src : ''} : null});
+    });
+    return l;
+  }
+  function arrumaLinks(){ [].forEach.call(document.querySelectorAll('a[href*="compre-e-ganhe-black-friday"]'), function(a){ a.href = URL_CG; }); }
+  function abaCg(){ return [].slice.call(document.querySelectorAll('.cwod-tabs .cwod-tab')).filter(function(b){ return b.getAttribute('data-k') === 'cg' || /compre\s*&\s*ganhe/i.test(b.textContent); })[0]; }
+  function grade(){ return [].slice.call(document.querySelectorAll('.cwod-in .cwod-g')).filter(function(g){ return g.offsetParent; })[0] || null; }
+  function produto(id){
+    return fetch('/web_api/products/' + id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      var c = d && d.Product; if (!c || String(c.available) !== '1') return null;
+      var cheio = +c.price || 0, pr = +c.promotional_price || 0, fim = String(c.end_promotion || ''), ini = String(c.start_promotion || '');
+      var vale = pr > 0 && pr < cheio && (!fim || fim === '0000-00-00' || fim >= hoje()) && (!ini || ini === '0000-00-00' || ini <= hoje());
+      var base = vale ? pr : cheio;
+      return {id: c.id, nome: c.name, url: (c.url && (c.url.https || c.url.http)) || '#', img: ((c.ProductImage || [])[0] || {}).https || '', pix: Math.round(base * 0.94 * 100) / 100, cheio: cheio, vars: (c.Variant || []).map(function(v){ return v.id; })};
+    }).catch(function(){ return null; });
+  }
+  function sabores(x){
+    if (!x.vars.length) return Promise.resolve([]);
+    return Promise.all(x.vars.map(function(v){
+      return fetch('/web_api/products/variants/' + v, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+        var c = d && d.Variant; if (!c || String(c.available) === '0' || (c.stock != null && +c.stock <= 0)) return null;
+        return {id: c.id, nome: (c.Sku || []).map(function(k){ return k.value; }).join(' / ') || 'Opção ' + v};
+      }).catch(function(){ return null; });
+    })).then(function(l){ return l.filter(Boolean); });
+  }
+  function envia(x, vid){
+    try { (window.dataLayer = window.dataLayer || []).push({event:'cw_vitrine_add', cw_prod:x.id, cw_dia:0, cw_tipo:'cg', cw_qtd:1}); } catch(e){}
+    var f = document.createElement('form'); f.method = 'post'; f.action = '/loja/cartService.php?loja=' + LOJA + '&acao=incluir&IdProd=' + encodeURIComponent(x.id);
+    function campo(n, v){ var i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i); }
+    if (vid) campo('variacao', vid); campo('quant', '1'); document.body.appendChild(f); f.submit();
+  }
+  function escolhe(card, x, ops){
+    var v = card.querySelector('.cwod-p'); if (v) v.remove();
+    var g = document.createElement('div'); g.className = 'cwod-p';
+    g.innerHTML = '<div class="cwod-ph"><span>Qual sabor?</span><button type="button" class="cwod-pf" aria-label="Fechar">&times;</button></div><div class="cwod-ps">' + esc(x.nome) + '</div><div class="cwod-pl"></div>';
+    var l = g.querySelector('.cwod-pl');
+    ops.forEach(function(o){ var b = document.createElement('button'); b.type = 'button'; b.className = 'cwod-o'; b.textContent = o.nome; b.addEventListener('click', function(){ envia(x, o.id); }); l.appendChild(b); });
+    g.querySelector('.cwod-pf').addEventListener('click', function(){ g.remove(); });
+    card.appendChild(g);
+  }
+  function card(x, br){
+    var c = document.createElement('div'); c.className = 'cwod-c cwcg-extra'; c.setAttribute('data-cwid', x.id);
+    c.innerHTML = '<span class="cwod-tag">COM BRINDE</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy">'
+      + (br && br.img ? '<span class="cwod-br"><img alt="" src="' + esc(br.img) + '"></span>' : '') + '</a>'
+      + '<a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a>'
+      + '<div class="cwod-l br">+ ' + esc(br ? br.nome : 'brinde') + '</div>'
+      + '<div class="cwod-px">' + brl(x.pix) + ' <small>no Pix</small></div><button type="button" class="cwod-b">Adicionar</button>';
+    var b = c.querySelector('.cwod-b');
+    b.addEventListener('click', function(){
+      var t = b.textContent; b.disabled = true; b.textContent = 'Um segundo';
+      sabores(x).then(function(l){ b.disabled = false; b.textContent = t;
+        if (x.vars.length && !l.length) { location.href = x.url; return; }
+        if (l.length <= 1) envia(x, l[0] && l[0].id); else escolhe(c, x, l);
+      });
+    });
+    return c;
+  }
+  var ocupado = 0;
+  function completa(){
+    arrumaLinks();
+    var t = abaCg(); if (!t || !t.classList.contains('on') || ocupado) return;
+    var g = grade(); if (!g || g.getAttribute('data-cwcg') === '1') return;
+    var cs = [].slice.call(g.querySelectorAll('.cwod-c:not(.cwod-v)'));
+    if (!cs.length || g.querySelector('.cwod-sk')) return;
+    var s = secao(); if (!s) return;
+    var lista = daSecao(s), tem = {};
+    cs.forEach(function(c){ var a = c.querySelector('a.cwod-n, a.cwod-im'); if (a) tem[caminho(a.href)] = 1; if (c.getAttribute('data-cwid')) tem['id:' + c.getAttribute('data-cwid')] = 1; });
+    var falta = lista.filter(function(i){ return !tem[i.path] && !tem['id:' + i.id]; });
+    g.setAttribute('data-cwcg', '1'); if (!falta.length) return;
+    ocupado = 1;
+    Promise.all(falta.map(function(i){ return produto(i.id).then(function(x){ return x ? card(x, i.brinde) : null; }); })).then(function(l){
+      ocupado = 0;
+      var ver = g.querySelector('.cwod-v');
+      l.forEach(function(c){ if (c) g.insertBefore(c, ver || null); });
+      arrumaLinks();
+    }).catch(function(){ ocupado = 0; });
+  }
+  var n = 0;
+  function liga(){
+    var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 80) setTimeout(liga, 250); return; }
+    completa();
+    var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(completa, 80); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+  }
+  arrumaLinks(); liga();
+})();
 }
