@@ -1675,4 +1675,48 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   arrumaLinks(); liga();
 })();
+
+/* 13/12/2026 Pagina do kit: uma conta so, Pix com Pix (achados A07/A08 do cw-site).
+   Some o "de R$" nativo da Tray (preco cheio no cartao), o riscado vira "Separados R$ X" no Pix,
+   a % da foto passa a ser a economia real no Pix, e os campos de sabor ganham nome. */
+(function(){
+  if (!document.querySelector('#form_comprar.is-kit') && !/\/kits?-/.test(location.pathname)) {
+    var t0 = 0, w0 = setInterval(function(){ if (document.querySelector('#form_comprar.is-kit')) { clearInterval(w0); vai(); } else if (++t0 > 40) clearInterval(w0); }, 250);
+  } else vai();
+  function num(t){ t = String(t||'').replace(/[^\d,]/g,'').replace(',', '.'); return +t || 0; }
+  function vai(){
+    var f = document.querySelector('#form_comprar.is-kit'); if (!f) return;
+    var st = document.createElement('style');
+    st.textContent = '#form_comprar.is-kit > .new-old-price{display:none!important}'
+      + '#form_comprar.is-kit .old-price-wrap .new-old-price,#form_comprar.is-kit .old-price-wrap .new-old-price span{text-decoration:none!important;color:#555!important;font-size:13px!important}'
+      + '#form_comprar.is-kit .old-price-wrap .new-old-price s{color:#999;text-decoration:line-through!important}';
+    document.head.appendChild(st);
+    nomes();
+    var n = 0, iv = setInterval(function(){ if (conta() || ++n > 40) clearInterval(iv); }, 250);
+  }
+  function conta(){
+    var f = document.querySelector('#form_comprar.is-kit'), w = f && f.querySelector('.old-price-wrap'), sp = w && w.querySelector('.new-old-price span');
+    if (!sp || !w.querySelector('.cw-eco')) return false;
+    var sep = num(/Separados/.test(sp.textContent) ? sp.getAttribute('data-cwsep') : sp.textContent), pix = num((f.querySelector('.price-avista') || document.querySelector('.price-avista') || {}).textContent);
+    if (!sep || !pix) return false;
+    if (!/Separados/.test(sp.textContent)) { var vv = sp.textContent.trim(); sp.setAttribute('data-cwsep', vv); sp.innerHTML = 'Separados <s>' + vv + '</s>'; }
+    if (!w.getAttribute('data-cwobs')) { w.setAttribute('data-cwobs', 1); new MutationObserver(function(){ var s2 = w.querySelector('.new-old-price span'); if (s2 && !/Separados/.test(s2.textContent)) conta(); }).observe(w, {childList:true, subtree:true, characterData:true}); }
+    var tg = document.querySelector('.product-gallery .tag-discount'), pc = Math.floor((sep - pix) / sep * 100);
+    if (tg) { if (pc >= 1) tg.textContent = '-' + pc + '%'; else tg.style.display = 'none'; }
+    return true;
+  }
+  function nomes(){
+    var li = [].slice.call(document.querySelectorAll('li.tray-kit-item')); if (!li.length) return;
+    var nm = li.map(function(l){ return ((l.querySelector('.tray-kit-name') || {}).textContent || '').trim().replace(/\s+-\s+[^-]+$/, ''); });
+    var iguais = nm.every(function(x){ return x === nm[0]; });
+    var ord = ['1\u00ba', '2\u00ba', '3\u00ba', '4\u00ba', '5\u00ba', '6\u00ba'];
+    li.forEach(function(l, i){
+      var tt = l.querySelectorAll('.varTit'); if (!tt.length) return;
+      [].forEach.call(tt, function(t){
+        if (!/^\s*sabor\s*:?\s*$/i.test(t.textContent)) return;
+        var pal = /^whey\b/i.test(nm[i]) ? 'whey' : 'item'; t.textContent = iguais ? 'Sabor do ' + (ord[i] || (i + 1) + '\u00ba') + ' ' + pal + ':' : 'Sabor do ' + nm[i] + ':';
+      });
+    });
+  }
+})();
 }
