@@ -1719,4 +1719,19 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
 })();
+
+/* 13/12/2026 Janela "Meu Carrinho" (achado A03 do cw-site): botao principal "Ir para o pagamento",
+   "Continuar comprando" vira link discreto. */
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.modal.cart-preview .botao-continuar-comprando,.modal.cart-preview .botao-continuar-comprando .botao-commerce-img{background:none!important;border:0!important;box-shadow:none!important;color:#555!important;text-decoration:underline!important;font-weight:500!important;text-transform:none!important;padding-left:0!important;padding-right:0!important}'
+    + '.modal.cart-preview .botao-prosseguir-compra .botao-commerce-img{text-transform:none!important;font-size:15px!important;font-weight:700!important;padding-left:22px!important;padding-right:22px!important}';
+  document.head.appendChild(st);
+  function txt(){
+    [].forEach.call(document.querySelectorAll('.modal.cart-preview .botao-prosseguir-compra .botao-commerce-img'), function(e){ if (e.textContent.trim() !== 'Ir para o pagamento') e.textContent = 'Ir para o pagamento'; });
+    [].forEach.call(document.querySelectorAll('.modal.cart-preview .botao-continuar-comprando .botao-commerce-img'), function(e){ if (e.textContent.trim() !== 'Continuar comprando') e.textContent = 'Continuar comprando'; });
+  }
+  txt();
+  var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(txt, 60); }).observe(document.body || document.documentElement, {childList:true, subtree:true});
+})();
 }
