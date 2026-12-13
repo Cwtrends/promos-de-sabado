@@ -1734,4 +1734,34 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   txt();
   var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(txt, 60); }).observe(document.body || document.documentElement, {childList:true, subtree:true});
 })();
+
+/* 13/12/2026 Busca que entende o cliente (achado A06 do cw-site): busca generica por tipo de produto
+   vai direto pra categoria certa. Marca e nome de produto continuam na busca normal. */
+(function(){
+  if (!/\/loja\/busca\.php/.test(location.pathname)) return;
+  var q = (new URLSearchParams(location.search).get('palavra_busca') || '');
+  var n = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[-_.,;:!?]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!n) return;
+  var M = [
+    [/^(creatina )?(gummy|gummies|goma|gomas|em goma|de goma)( de creatina)?$|^creatina (gummy|gummies|goma|gomas|em goma|de goma)$|^gomas? de creatina$/, '/aminoacidos/creatina/creatina-gummy'],
+    [/^(creatina )?creapure$/, '/creapure'],
+    [/^(whey )?(isolado|isolada|iso)( whey)?$|^whey protein isolado$|^proteina isolada$/, '/whey-protein/proteina-isolada'],
+    [/^whey (concentrado|concentrada)$|^whey protein concentrado$/, '/whey-protein/proteina-concentrada'],
+    [/^(whey )?(zero lactose|sem lactose)$/, '/whey-protein/proteina-zero-lactose'],
+    [/^(proteina vegetal|whey vegano|whey vegetal|proteina vegana|vegano|vegana)$/, '/proteina-vegetal'],
+    [/^(pre treino|pretreino|pre workout|preworkout)$/, '/pre-treino'],
+    [/^(pre treino |pretreino )?sem cafeina$/, '/pre-treino/pre-treino-sem-cafeina'],
+    [/^(barra de proteina|barras de proteina|barra proteica|barrinha|barrinhas|barrinha de proteina|barra)$/, '/gourmet/barra-de-proteina'],
+    [/^(termogenico|termogenicos|queimador|queimador de gordura)$/, '/emagrecimento-e-definicao/termogenicos'],
+    [/^(colageno|colagenos)$/, '/saude-e-bem-estar/colageno'],
+    [/^(omega 3|omega3|omega)$/, '/vitaminas-e-minerais/omega-3'],
+    [/^(multivitaminico|multivitaminicos|multi vitaminico|polivitaminico)$/, '/vitaminas-e-minerais/multivitaminico'],
+    [/^(hipercalorico|hipercaloricos|mass gainer|massa muscular)$/, '/ganho-de-massa/hipercalorico']
+  ];
+  for (var i = 0; i < M.length; i++) if (M[i][0].test(n)) {
+    try { (window.dataLayer = window.dataLayer || []).push({event: 'cw_busca_atalho', cw_busca_termo: n, cw_busca_destino: M[i][1]}); } catch (e) {}
+    location.replace(M[i][1]);
+    return;
+  }
+})();
 }
