@@ -1242,7 +1242,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
         if (!b.classList.contains('on') || !document.querySelector('.cwam2 .am')) abre(b);
       }, 500);
       abre(b);
-      function rola(){ var y = t.getBoundingClientRect().top + window.pageYOffset - 90; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }
+      function rola(){ var hd = document.querySelector('header'), off = (hd ? hd.getBoundingClientRect().height : 90) + 50; var y = t.getBoundingClientRect().top + window.pageYOffset - off; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }
       setTimeout(rola, 1200);
       /* 11/12: o navegador do Facebook/Instagram carrega a página escondida antes do toque; quando ela aparece, abre e rola de novo */
       function volta(){ if (mexeu || document.hidden) return; if (!b.classList.contains('on')) abre(b); setTimeout(rola, 300); }
@@ -1809,5 +1809,16 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   troca();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', troca);
+  /* 13/12: na própria home o clique não recarrega; abre a aba Amigo secreto e rola até ela */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a'); if (!a || !a.querySelector('img[src*="assets-cdn.moda.app"]')) return;
+    var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+    var tab = document.querySelector('.cwam-tab'); if (!tab) return;
+    e.preventDefault(); e.stopPropagation();
+    tab.click();
+    var hd = document.querySelector('header'), off = (hd ? hd.getBoundingClientRect().height : 90) + 50;
+    var alvo = tab.parentNode, y = alvo.getBoundingClientRect().top + window.pageYOffset - off;
+    window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
+  }, true);
   var n = 0, iv = setInterval(function(){ troca(); if (++n > 20) clearInterval(iv); }, 300);
 })();
