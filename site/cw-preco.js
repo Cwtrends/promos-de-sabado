@@ -1242,7 +1242,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
         if (!b.classList.contains('on') || !document.querySelector('.cwam2 .am')) abre(b);
       }, 500);
       abre(b);
-      function rola(){ var hd = document.querySelector('header'), off = (hd ? hd.getBoundingClientRect().height : 90) + 50; var y = t.getBoundingClientRect().top + window.pageYOffset - off; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }
+      function rola(){ var hd = document.querySelector('header.header'), off = Math.max(hd ? hd.getBoundingClientRect().bottom : 0, 130) + 15; var y = t.getBoundingClientRect().top + window.pageYOffset - off; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }
       setTimeout(rola, 1200);
       /* 11/12: o navegador do Facebook/Instagram carrega a página escondida antes do toque; quando ela aparece, abre e rola de novo */
       function volta(){ if (mexeu || document.hidden) return; if (!b.classList.contains('on')) abre(b); setTimeout(rola, 300); }
@@ -1816,7 +1816,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var tab = document.querySelector('.cwam-tab'); if (!tab) return;
     e.preventDefault(); e.stopPropagation();
     tab.click();
-    var hd = document.querySelector('header'), off = (hd ? hd.getBoundingClientRect().height : 90) + 50;
+    var hd = document.querySelector('header.header'), off = Math.max(hd ? hd.getBoundingClientRect().bottom : 0, 130) + 15;
     var alvo = tab.parentNode, y = alvo.getBoundingClientRect().top + window.pageYOffset - off;
     window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
   }, true);
