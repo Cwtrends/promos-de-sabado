@@ -1,0 +1,96 @@
+
+/* ===== 14/12: E-MAIL DE NATAL 15/12 "presente pra quem treina" (bloco N2). Só envia com N2_OK = sim (ok do Juliano). =====
+   Público: quem abriu ou clicou algum e-mail nosso nos últimos 90 dias (aba SG_EVENTOS). Sem base fria (spam de 08/12).
+   Preço e estoque lidos da Tray na hora do envio; produto sem estoque sai sozinho. */
+const N2 = {
+  CAT: 'natal_1512', QUANDO: '2026-12-15T09:00:00-03:00',
+  ASSUNTO: 'Ainda dá tempo do presente de quem treina?',
+  PREVIA: 'Whey com preço novo e kits de amigo secreto. Pedido até meio-dia sai no mesmo dia em Curitiba.',
+  BANNER: 'https://assets-cdn.moda.app/mcp-exports/93dd833e-ff3a-48ee-9715-bbfb9f1af86b/vcrdt-817c4b3a5f852756c6a19bb36fe52ac5/jpeg-r1-f0-w0-all.jpeg?Expires=1829088000&KeyName=mpwa&Signature=51543o3SJzuYnaLIHtkfkvVm_b4',
+  AMIGO: 'https://www.cwtrends.com.br/?aba=amigo-secreto',
+  PRODS: [{ id: 1, nome: 'Whey Concentrado 900g Dux' }, { id: 17, nome: 'Best Whey 900g Atlhetica' }, { id: 837, nome: 'Tasty Whey 900g Adaptogen' }, { id: 5034, nome: 'Creatina 300g Dark Lab' }],
+  KITS: [6588, 6590, 6596, 6598, 6600, 6602, 6606, 6610, 6612, 6614],
+  TESTE: ['julianno_86@hotmail.com', 'suplementoscwtrends@gmail.com'],
+  UTM: 'utm_source=email&utm_medium=email&utm_campaign=natal_1512'
+};
+function n2Prod_(id) {
+  const p = (JSON.parse(UrlFetchApp.fetch('https://www.cwtrends.com.br/web_api/products/' + id, { muteHttpExceptions: true }).getContentText()) || {}).Product || {};
+  const pr = Number(p.price) || 0, pm = Number(p.promotional_price) || 0, cart = pm > 0 && pm < pr ? pm : pr, f = (p.ProductImage || [])[0] || {};
+  const est = p.stock === undefined || p.stock === null ? 1 : Number(p.stock);
+  return { id: id, pixN: Math.round(cart * 94) / 100, cart: cart, url: (p.url && p.url.https) || '', img: f.https || '', ok: String(p.available) === '1' && est > 0 };
+}
+function n2Dados_() {
+  const prods = N2.PRODS.map(x => Object.assign(n2Prod_(x.id), { nome: x.nome })).filter(p => p.ok && p.img && p.pixN > 0);
+  const kits = N2.KITS.map(n2Prod_).filter(k => k.ok && k.pixN > 0);
+  const menor = kits.length ? Math.min.apply(null, kits.map(k => k.pixN)) : 0;
+  return { prods: prods, menorKit: menor, nKits: kits.length };
+}
+function n2Link_(u) { return u + (u.indexOf('?') < 0 ? '?' : '&') + N2.UTM; }
+function n2Html_(d) {
+  const F = "font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif", brl = n => n.toFixed(2).replace('.', ',');
+  const card = p => '<td width="50%" valign="top" style="padding:8px"><a href="' + n2Link_(p.url) + '" style="text-decoration:none;color:#1b1b1b">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e6e6e6;border-radius:12px"><tr><td align="center" style="padding:14px 10px 6px"><img src="' + p.img + '" width="150" height="150" alt="" style="display:block;width:150px;height:150px;border:0"></td></tr>' +
+    '<tr><td style="padding:4px 14px 16px;' + F + '"><div style="font-size:15px;font-weight:bold;line-height:1.3;min-height:40px">' + p.nome + '</div>' +
+    '<div style="font-size:21px;font-weight:bold;padding-top:6px">R$ ' + brl(p.pixN) + ' <span style="font-size:13px;font-weight:normal;color:#2e6b3a">no Pix</span></div>' +
+    '<div style="font-size:13px;color:#777;padding-top:2px">ou 6x de R$ ' + brl(Math.round(p.cart / 6 * 100) / 100) + '</div></td></tr></table></a></td>';
+  let linhas = ''; for (let i = 0; i < d.prods.length; i += 2) linhas += '<tr>' + card(d.prods[i]) + (d.prods[i + 1] ? card(d.prods[i + 1]) : '<td width="50%"></td>') + '</tr>';
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="color-scheme" content="light only">' +
+    '<style>@media (max-width:480px){.cw-px{padding-left:16px!important;padding-right:16px!important}.cw-h1{font-size:26px!important}}</style></head>' +
+    '<body style="margin:0;padding:0;background:#f2f2f0"><div style="display:none;max-height:0;overflow:hidden">' + N2.PREVIA + '</div>' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2f0"><tr><td align="center" style="padding:24px 10px">' +
+    '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border:1px solid #e3e3e0;' + F + ';color:#1b1b1b">' +
+    '<tr><td><a href="' + n2Link_(N2.AMIGO) + '"><img src="' + N2.BANNER + '" width="600" alt="Presente de Natal que chega hoje" style="display:block;width:100%;height:auto;border:0"></a></td></tr>' +
+    '<tr><td class="cw-px" style="padding:30px 36px 0"><h1 class="cw-h1" style="margin:0 0 12px;font-size:30px;line-height:1.15;letter-spacing:-0.6px;font-weight:bold">Ainda dá tempo</h1>' +
+    '<p style="margin:0;font-size:17px;line-height:1.6;color:#555">Oi-nome-. Separamos os wheys que mais saem e kits de amigo secreto' + (d.menorKit ? ' a partir de R$ ' + brl(d.menorKit) + ' no Pix' : '') + '. Pedido até meio-dia, de segunda a sexta, sai no mesmo dia em Curitiba.</p></td></tr>' +
+    '<tr><td class="cw-px" style="padding:22px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' + linhas + '</table></td></tr>' +
+    '<tr><td class="cw-px" style="padding:20px 36px 30px"><a href="' + n2Link_(N2.AMIGO) + '" style="display:block;background:#1c2420;color:#ffffff;text-decoration:none;text-align:center;font-size:18px;font-weight:bold;padding:17px 20px;border-radius:8px">Ver os kits de amigo secreto</a>' +
+    '<div style="font-size:14px;color:#777;text-align:center;padding-top:12px">No Pix ou em até 6x no cartão.</div></td></tr>' +
+    '<tr><td align="center" style="background:#f6f6f4;border-top:1px solid #e6e6e3;padding:24px 30px;' + F + '">' +
+    '<div style="font-size:15px;font-weight:bold;color:#2b3a2f">Pedido até meio-dia de 23/12 sai no mesmo dia</div>' +
+    '<div style="font-size:14px;color:#666;padding-top:4px">Curitiba e região, pedido pago até 12h em dia útil.</div>' +
+    '<div style="font-size:13px;color:#777;padding-top:14px"><span style="color:#2e7d3e;font-size:16px;letter-spacing:2px">★★★★★</span>&nbsp; Mais de 3 mil avaliações 5 estrelas no Google</div></td></tr>' +
+    '<tr><td align="center" style="padding:16px 30px 20px;font-size:11.5px;line-height:1.6;color:#9a9a9a;' + F + '">CwTrends Suplementos · Av. Anita Garibaldi, 1874, Curitiba PR</td></tr>' +
+    '</table></td></tr></table></body></html>';
+}
+function n2Txt_(d) {
+  const brl = n => n.toFixed(2).replace('.', ',');
+  return 'Oi-nome-.\n\nSeparamos os wheys que mais saem e kits de amigo secreto. Pedido até meio-dia, de segunda a sexta, sai no mesmo dia em Curitiba.\n\n' +
+    d.prods.map(p => p.nome + ': R$ ' + brl(p.pixN) + ' no Pix\n' + n2Link_(p.url)).join('\n\n') +
+    '\n\nKits de amigo secreto: ' + n2Link_(N2.AMIGO) + '\n\nPedido até meio-dia de 23/12 sai no mesmo dia.\n\nLoja física: Av. Anita Garibaldi, 1874, Curitiba';
+}
+function n2Lista_() {
+  const ss = crPlanilha_().getParent(), lim = Date.now() - 90 * 86400000, nomes = {}, out = [], vistos = new Set();
+  const b = ss.getSheetByName('BASE'); if (b && b.getLastRow() > 1) b.getRange(2, 1, b.getLastRow() - 1, 3).getValues().forEach(r => { const e = String(r[2] || '').trim().toLowerCase(); if (e) nomes[e] = crPrimeiroNome_(r[1]); });
+  const ruim = new Set(); const ev = ss.getSheetByName('SG_EVENTOS'), v = ev && ev.getLastRow() > 1 ? ev.getRange(2, 1, ev.getLastRow() - 1, 3).getValues() : [];
+  v.forEach(r => { if (/spam|unsub|bounce|dropped/i.test(String(r[1]))) ruim.add(String(r[2] || '').trim().toLowerCase()); });
+  v.reverse().forEach(r => { const e = String(r[2] || '').trim().toLowerCase();
+    if (r[0] instanceof Date && r[0].getTime() >= lim && /^(open|click)$/i.test(String(r[1])) && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && !/cwtrends/.test(e) && !ruim.has(e) && !vistos.has(e)) { vistos.add(e); out.push({ email: e, nome: nomes[e] || '' }); } });
+  return out;
+}
+function n2Enviar_(pessoas, d, assunto, cats) {
+  const key = PropertiesService.getScriptProperties().getProperty('SG_KEY'), html = n2Html_(d), txt = n2Txt_(d); let ok = 0;
+  for (let i = 0; i < pessoas.length; i += 500) {
+    const parte = pessoas.slice(i, i + 500);
+    const body = { personalizations: parte.map(p => ({ to: [{ email: p.email }], substitutions: { '-nome-': p.nome ? ', ' + p.nome : '' } })),
+      from: { email: CRN.FROM, name: CRN.NOME }, reply_to: { email: CRN.FROM, name: CRN.NOME }, subject: assunto,
+      content: [{ type: 'text/plain', value: txt }, { type: 'text/html', value: html }], categories: cats };
+    const r = UrlFetchApp.fetch('https://api.sendgrid.com/v3/mail/send', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + key }, payload: JSON.stringify(cwSair_(body)), muteHttpExceptions: true });
+    if (r.getResponseCode() >= 300) throw new Error('SendGrid ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+    ok += parte.length;
+  }
+  return ok;
+}
+function n2Simular() { const d = n2Dados_(); console.log(d.prods.map(p => p.id + ' ' + p.nome + ' Pix ' + p.pixN).join(' | ') + ' · kits: ' + d.nKits + ' a partir de ' + d.menorKit); console.log('público: ' + n2Lista_().length); }
+function n2Teste() { const d = n2Dados_(); n2Enviar_(N2.TESTE.map(e => ({ email: e, nome: 'Juliano' })), d, N2.ASSUNTO, [N2.CAT + '_teste']); console.log('teste enviado pra ' + N2.TESTE.join(' e ')); }
+function n2Enviar() {
+  const P = PropertiesService.getScriptProperties(); if (P.getProperty('N2_OK') !== 'sim') { console.log('sem ok do Juliano: não enviado'); return; }
+  P.setProperty('N2_OK', 'feito'); ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'n2Enviar').forEach(t => ScriptApp.deleteTrigger(t));
+  const d = n2Dados_(); if (d.prods.length < 2) { ntAvisa_('e-mail 15/12 NÃO enviado: só ' + d.prods.length + ' produtos com estoque'); return; }
+  const n = n2Enviar_(n2Lista_(), d, N2.ASSUNTO, [N2.CAT]); ntAvisa_('e-mail de Natal 15/12 enviado pra ' + n + ' pessoas');
+}
+function n2Agendar() {
+  const P = PropertiesService.getScriptProperties(); P.setProperty('N2_OK', 'sim');
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'n2Enviar').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('n2Enviar').timeBased().at(new Date(N2.QUANDO)).create(); console.log('e-mail de Natal agendado pra ' + N2.QUANDO);
+}
+function n2Cancelar() { PropertiesService.getScriptProperties().setProperty('N2_OK', 'nao'); ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'n2Enviar').forEach(t => ScriptApp.deleteTrigger(t)); console.log('cancelado'); }
