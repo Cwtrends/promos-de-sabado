@@ -1835,3 +1835,34 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var sel = FORA.map(function(id){ return 'li.item:has(div.product[data-ga4-id="' + id + '"])'; }).join(',');
   var st = document.createElement('style'); st.textContent = sel + '{display:none!important}'; document.head.appendChild(st);
 })();
+
+/* 14/12 (Juliano): acerto do menu "Todas as categorias" (o menu nasce no tema, js/personalizacao.js).
+   Hipercalórico sai de Pré Treino e vai pra coluna nova Ganho de Massa. Endurance sai de Emagrecimento e vai pra Pré Treino.
+   Veganos sai de Emagrecimento e vai pra Proteínas. Cafeína fica em Emagrecimento e aparece também em Pré Treino.
+   Quando alguém acertar a lista COLS no tema, este bloco não faz nada (só mexe se achar os links no lugar antigo). */
+(function(){
+  if (window.cwMenuFix1412) return; window.cwMenuFix1412 = 1;
+  function fix(){
+    var cols = document.querySelector('#cwMg .cw-cols'); if (!cols) return false;
+    if (cols.getAttribute('data-fix1412')) return true; cols.setAttribute('data-fix1412', '1');
+    function col(h){ var d = cols.children; for (var i = 0; i < d.length; i++){ var a = d[i].querySelector('a.cw-h'); if (a && a.getAttribute('href') === h) return d[i]; } return null; }
+    function lk(c, h){ if (!c) return null; var as = c.querySelectorAll('a'); for (var i = 0; i < as.length; i++) if (as[i].getAttribute('href') === h && !/cw-h/.test(as[i].className)) return as[i]; return null; }
+    function novo(t, h, c){ var a = document.createElement('a'); a.textContent = t; a.href = h; if (c) a.className = c; return a; }
+    var pro = col('/whey-protein'), pre = col('/pre-treino'), ema = col('/emagrecimento-e-definicao');
+    var hip = lk(pre, '/ganho-de-massa/hipercalorico'), end = lk(ema, '/endurance'), veg = lk(ema, '/suplementos-veganos');
+    if (pre){
+      if (!lk(pre, '/emagrecimento-e-definicao/cafeina')) pre.appendChild(novo('Cafeína', '/emagrecimento-e-definicao/cafeina'));
+      if (end) pre.appendChild(end);
+    }
+    if (pro && veg) pro.appendChild(veg);
+    if (!col('/ganho-de-massa')){
+      var g = document.createElement('div');
+      g.appendChild(novo('Ganho de Massa', '/ganho-de-massa', 'cw-h'));
+      g.appendChild(hip || novo('Hipercalórico', '/ganho-de-massa/hipercalorico'));
+      g.appendChild(novo('Pré Hormonal', '/ganho-de-massa/testo-booster'));
+      cols.insertBefore(g, ema || null);
+    }
+    return true;
+  }
+  var n = 0, iv = setInterval(function(){ if (fix() || ++n > 60) clearInterval(iv); }, 250);
+})();
