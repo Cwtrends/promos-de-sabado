@@ -1825,3 +1825,13 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }, true);
   var n = 0, iv = setInterval(function(){ troca(); if (++n > 20) clearInterval(iv); }, 300);
 })();
+
+/* 14/12 (Juliano): kits de Natal de goma, colágeno, ômega, pasta e barras ficam só na aba Amigo secreto da home.
+   Na página de Kits (/ofertas/kits-e-combos) eles somem. Os kits continuam ativos e com link. */
+(function(){
+  if (window.cwKitsSoAmigo) return; window.cwKitsSoAmigo = 1;
+  if (!/^\/ofertas\/kits-e-combos\/?$/.test(location.pathname)) return;
+  var FORA = ['6586','6588','6590','6596','6598','6600','6602','6606','6610'];
+  var sel = FORA.map(function(id){ return 'li.item:has(div.product[data-ga4-id="' + id + '"])'; }).join(',');
+  var st = document.createElement('style'); st.textContent = sel + '{display:none!important}'; document.head.appendChild(st);
+})();
