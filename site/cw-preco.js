@@ -1866,3 +1866,17 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var n = 0, iv = setInterval(function(){ if (fix() || ++n > 60) clearInterval(iv); }, 250);
 })();
+
+/* 14/12 (Juliano): 2 Protein Crush (6514) não tem economia contra o avulso (os dois saem a R$ 119,90 cada, igual ao avulso).
+   O que ele ganha é a camiseta. Troca qualquer "Economiza/Economize" desse kit pela frase certa e esconde o riscado do kit. */
+(function cwCrush1412(){
+  var TX = 'R$ 119,90 cada + camiseta de presente';
+  function ehCrush(el){ var c = el.closest('[data-ga4-id="6514"], li.item, .product'); if (!c) return false; if (c.getAttribute('data-ga4-id') === '6514' || c.querySelector('[data-ga4-id="6514"]')) return true; var a = c.querySelector('a[href*="2-protein-crush-900g"]'); return !!a; }
+  function roda(){
+    if (/2-protein-crush-900g-under-labz/.test(location.pathname)) { [].forEach.call(document.querySelectorAll('.cw-eco, .cwBn-eco, .cwB-eco'), function(e){ if (e.textContent !== TX) e.textContent = TX; }); }
+    [].forEach.call(document.querySelectorAll('.cw-eco, .cwBn-eco, .cwB-eco, .cwod-eco'), function(e){ if (ehCrush(e) && e.textContent !== TX) e.textContent = TX; });
+    [].forEach.call(document.querySelectorAll('[data-ga4-id="6514"] .new-old-price, [data-ga4-id="6514"] .cwod-l s'), function(s){ s.style.display = 'none'; });
+  }
+  roda(); var n = 0, iv = setInterval(function(){ roda(); if (++n > 40) clearInterval(iv); }, 500);
+  try { new MutationObserver(function(){ roda(); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
+})();
