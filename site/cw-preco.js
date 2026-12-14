@@ -1765,3 +1765,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
 })();
 }
+
+/* 13/12: a tag do GTM "brinde kit off" ainda liga o Insane Clown (1905) ao kit antigo 6552 (2 Saltz, desligado)
+   e por isso esconde a tarja de brinde dele. O brinde certo é o kit 6678 (2 Liquidz). Aqui tira o 1905 dessa regra. */
+(function(){
+  if (window.cwFixBrKit) return; window.cwFixBrKit = 1;
+  var CERTO = {'1905': 6678};
+  function limpa(){
+    var s = document.getElementById('cw-br-kit-off'); if (!s || s.getAttribute('data-cw-fix')) return;
+    s.setAttribute('data-cw-fix','1');
+    var regras = s.textContent.split('{'); if (regras.length < 2) return;
+    var sel = regras[0].split(','), resto = '{' + regras.slice(1).join('{');
+    var fica = sel.filter(function(x){ for (var id in CERTO) if (x.indexOf('data-ga4-id="' + id + '"') >= 0) return false; return true; });
+    s.textContent = fica.length ? fica.join(',') + resto : '';
+  }
+  var n = 0, iv = setInterval(function(){ limpa(); if (++n > 40) clearInterval(iv); }, 250);
+  try { new MutationObserver(limpa).observe(document.head, {childList: true}); } catch(e) {}
+})();
