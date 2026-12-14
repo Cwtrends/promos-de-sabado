@@ -1816,6 +1816,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var tab = document.querySelector('.cwam-tab'); if (!tab) return;
     e.preventDefault(); e.stopPropagation();
     tab.click();
+    /* a faixa troca de aba sozinha; insiste por 10s até a pessoa tocar nas abas */
+    var mexeu = false, row = tab.parentNode; row.addEventListener('pointerdown', function(){ mexeu = true; }, true);
+    var k = 0, iv3 = setInterval(function(){ if (mexeu || ++k > 20) { clearInterval(iv3); return; } if (!tab.classList.contains('on')) tab.click(); }, 500);
     var hd = document.querySelector('header.header'), off = Math.max(hd ? hd.getBoundingClientRect().bottom : 0, 130) + 15;
     var alvo = tab.parentNode, y = alvo.getBoundingClientRect().top + window.pageYOffset - off;
     window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
