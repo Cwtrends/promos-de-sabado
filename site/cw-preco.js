@@ -1789,3 +1789,25 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   (document.head || document.documentElement).appendChild(st);
 })();
 })();
+
+/* 13/12 23h: banner 1 da home trocado pelo "Presente de Natal que chega hoje" (arte do Moda).
+   O tema não pôde ser editado (usuário sem acesso ao Visual da loja), então a troca é feita aqui.
+   Quando subir no tema (slot 1), apagar este bloco. */
+(function(){
+  if (window.cwBanNatal1312) return; window.cwBanNatal1312 = 1;
+  var D = 'https://assets-cdn.moda.app/mcp-exports/a8f6a1f2-bab4-469c-88b9-d159efa7e5e1/vcrdt-bac20a0c38b6b0ca90470fda70647677/jpeg-r1-f0-w0-all.jpeg?Expires=1829088000&KeyName=mpwa&Signature=Hi4dk6vjtC81_SSQI5FOwyIqOVQ';
+  var M = 'https://assets-cdn.moda.app/mcp-exports/93dd833e-ff3a-48ee-9715-bbfb9f1af86b/vcrdt-817c4b3a5f852756c6a19bb36fe52ac5/jpeg-r1-f0-w0-all.jpeg?Expires=1829088000&KeyName=mpwa&Signature=51543o3SJzuYnaLIHtkfkvVm_b4';
+  var LINK = 'https://www.cwtrends.com.br/?aba=amigo-secreto';
+  function troca(){
+    [].forEach.call(document.querySelectorAll('img[src*="natal7_provocacao_"]'), function(im){
+      var mob = /_mob_/.test(im.getAttribute('src'));
+      im.setAttribute('src', mob ? M : D);
+      im.removeAttribute('srcset');
+      im.alt = 'Presente de Natal que chega hoje';
+      var a = im.closest('a'); if (a) a.setAttribute('href', LINK);
+    });
+  }
+  troca();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', troca);
+  var n = 0, iv = setInterval(function(){ troca(); if (++n > 20) clearInterval(iv); }, 300);
+})();
