@@ -1880,3 +1880,57 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   roda(); var n = 0, iv = setInterval(function(){ roda(); if (++n > 40) clearInterval(iv); }, 500);
   try { new MutationObserver(function(){ roda(); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
 })();
+
+/* 14/12 (Juliano): card de produto que tem desconto só em alguns sabores (Validade Curta: Whey Fort Paçoca, SuperCoffee e outros).
+   O card mostrava o preço do sabor em oferta como se valesse pra todos, com a foto de outro sabor (cliente achou propaganda enganosa).
+   Agora o preço vira "Paçoca R$ 169,90 no Pix", entra a linha "Outros sabores R$ 199,90 no Pix" e a foto passa a ser a do sabor em oferta, quando tiver.
+   Só mexe quando o preço do card é mesmo o do sabor em oferta. */
+(function cwSaborOferta1412(){
+  if (window.cwSabOf) return; window.cwSabOf = 1;
+  var st = document.createElement('style');
+  st.textContent = '.cw-sabn{font-size:.78em;font-weight:800;margin-right:5px;color:#1B5E20}'
+    + '.cw-sabo{font-size:11.5px;color:#666;margin-top:2px;line-height:1.3;text-align:inherit}';
+  document.head.appendChild(st);
+  var C = {}, R = {};
+  function hoje(){ return new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); }
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function pix(v){ return Math.round(v * 0.94 * 100) / 100; }
+  function num(s){ s = String(s || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return s ? +(s[1] + '.' + s[2]) : 0; }
+  function vale(v, h){ var p = +v.promotional_price || 0, c = +v.price || 0, i = String(v.start_promotion || ''), f = String(v.end_promotion || '');
+    return p > 0 && p < c && (!i || i === '0000-00-00' || i <= h) && (!f || f === '0000-00-00' || f >= h); }
+  function sab(v){ return (v.Sku || []).map(function(k){ return k.value; }).join(' / '); }
+  function info(id){
+    if (!C[id]) C[id] = fetch('/web_api/products/variants?product_id=' + id + '&limit=50', {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){
+      var h = hoje(), l = (d.Variants || []).map(function(x){ return x.Variant; }).filter(function(v){ return v && String(v.available) !== '0' && (v.stock == null || +v.stock > 0); });
+      var of = l.filter(function(v){ return vale(v, h); }), ch = l.filter(function(v){ return !vale(v, h); });
+      if (!of.length || !ch.length) return (R[id] = null);
+      var min = Math.min.apply(null, of.map(function(v){ return +v.promotional_price; }));
+      var top = of.filter(function(v){ return Math.abs(+v.promotional_price - min) < 0.005; });
+      var outros = Math.min.apply(null, ch.map(function(v){ return +v.price; }));
+      var im = ((top[0].VariantImage || [])[0] || {}).https || '';
+      return (R[id] = {nome: top.map(sab).filter(Boolean).join(' ou '), pix: pix(min), outros: pix(outros), img: im, mais: of.length - top.length, vid: top[0].id});
+    }).catch(function(){ delete C[id]; return null; });
+    return C[id];
+  }
+  function aplica(c, x){
+    if (!x || !x.nome) return;
+    var av = c.querySelector('.new-price-avista'), pr = av && av.querySelector('.price-avista'); if (!pr) return;
+    if (Math.abs(num(pr.textContent) - x.pix) > 0.02) return;   /* card não está no preço do sabor em oferta: não mexe */
+    if (!av.querySelector('.cw-sabn')) { var s = document.createElement('span'); s.className = 'cw-sabn'; s.textContent = x.nome; av.insertBefore(s, pr); }
+    var tx = av.querySelector('.price-avista-text'); if (tx && tx.textContent !== ' no Pix') tx.textContent = ' no Pix';
+    var rb = c.querySelector('.rebuilded-price') || av.parentNode;
+    if (!c.querySelector('.cw-sabo')) { var o = document.createElement('div'); o.className = 'cw-sabo'; o.textContent = (x.mais > 0 ? 'Mais ' + x.mais + (x.mais === 1 ? ' sabor' : ' sabores') + ' com desconto. ' : '') + 'Outros sabores ' + brl(x.outros) + ' no Pix'; rb.appendChild(o); }
+    if (x.vid) [].forEach.call(c.querySelectorAll('a[href]'), function(a){ var h = a.getAttribute('href') || ''; if (/variant_id=/.test(h) || /^javascript|#/.test(h) || /\/loja\//.test(h)) return; a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'variant_id=' + x.vid); });   /* abre o produto já no sabor em oferta */
+    if (x.img) { var img = c.querySelector('.image img'); if (img && img.getAttribute('data-cwsabimg') !== x.img) { img.setAttribute('data-cwsabimg', x.img); img.removeAttribute('srcset'); img.removeAttribute('data-srcset'); img.setAttribute('data-src', x.img); img.src = x.img; } }
+  }
+  function roda(){
+    [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]'), function(c){
+      var id = c.getAttribute('data-ga4-id'); if (!id) return;
+      if (!c.getAttribute('data-cw-of') && !c.querySelector('.new-old-price, .cw-eco')) return;   /* só card com desconto */
+      if (R.hasOwnProperty(id)) { aplica(c, R[id]); return; }
+      info(id).then(function(x){ aplica(c, x); });
+    });
+  }
+  roda(); var t, n = 0, iv = setInterval(function(){ roda(); if (++n > 20) clearInterval(iv); }, 700);
+  try { new MutationObserver(function(){ clearTimeout(t); t = setTimeout(roda, 150); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
+})();
