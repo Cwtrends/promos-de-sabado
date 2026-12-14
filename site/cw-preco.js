@@ -1781,4 +1781,11 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var n = 0, iv = setInterval(function(){ limpa(); if (++n > 40) clearInterval(iv); }, 250);
   try { new MutationObserver(limpa).observe(document.head, {childList: true}); } catch(e) {}
+
+/* 13/12/2026 Selo "Tem presente escondido nesse ..." sem cortar o nome do brinde (achado A10 do cw-site) */
+(function(){
+  var st = document.createElement('style');
+  st.textContent = '.cw-of-selo,.cw-of-selo *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}';
+  (document.head || document.documentElement).appendChild(st);
+})();
 })();
