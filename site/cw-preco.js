@@ -1881,3 +1881,51 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   try { new MutationObserver(function(){ roda(); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
 })();
 
+
+/* 14/12/2026 · Página de produto: aviso de prazo colado no botão Comprar (dossiê dos concorrentes, item 4).
+   Regra (Juliano, 25/11): pago até 12h de dia útil chega no mesmo dia, à tarde, em Curitiba e região
+   (São José dos Pinhais, Pinhais, Colombo, Almirante Tamandaré). Depois das 12h, próximo dia útil.
+   Sem sábado, domingo, feriado e recesso (mesma lista FER do módulo da página do pedido). Hora sempre de Brasília.
+   Não aparece em produto sem estoque (sem botão Comprar) nem em "Promo de Sábado" (sai na segunda). */
+(function(){
+  if (window.cwHojeOn) return; window.cwHojeOn = 1;
+  var FER = ['2026-12-24', '2026-12-25', '2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-04', '2027-03-26', '2027-04-21', '2027-05-01', '2027-05-27', '2027-09-07', '2027-09-08', '2027-10-12', '2027-11-02', '2027-11-15', '2027-11-20', '2027-12-25'];
+  var SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  function iso(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function util(d){ var w = d.getDay(); return w > 0 && w < 6 && FER.indexOf(iso(d)) < 0; }
+  function agoraBR(){
+    var o = {}, f = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Sao_Paulo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'});
+    f.formatToParts(new Date()).forEach(function(x){ o[x.type] = +x.value; });
+    return {d: new Date(o.year, o.month - 1, o.day), h: o.hour, m: o.minute};
+  }
+  function texto(n){
+    n = n || agoraBR();
+    if (util(n.d) && n.h < 12) {
+      var falta = (12 * 60) - (n.h * 60 + n.m), fh = Math.floor(falta / 60), fm = falta % 60;
+      var resto = fh ? fh + 'h' + (fm ? p2(fm) : '') : fm + ' min';
+      return 'Pague até 12h e <b>receba hoje à tarde</b> em Curitiba e região. Faltam ' + resto + '.';
+    }
+    var x = new Date(n.d.getFullYear(), n.d.getMonth(), n.d.getDate() + 1);
+    while (!util(x)) x.setDate(x.getDate() + 1);
+    var am = new Date(n.d.getFullYear(), n.d.getMonth(), n.d.getDate() + 1);
+    var q = iso(x) === iso(am) ? 'amanhã à tarde, ' + p2(x.getDate()) + '/' + p2(x.getMonth() + 1) : SEM[x.getDay()] + ' à tarde, ' + p2(x.getDate()) + '/' + p2(x.getMonth() + 1);
+    return 'Pague hoje e <b>receba ' + q + '</b>, em Curitiba e região.';
+  }
+  window.cwHojeTeste = function(ano, mes, dia, h, m){ return texto({d: new Date(ano, mes - 1, dia), h: h, m: m || 0}).replace(/<\/?b>/g, ''); };
+  var st = document.createElement('style');
+  st.textContent = '.cw-hoje{display:flex;gap:8px;align-items:flex-start;margin:10px 0 4px;padding:9px 12px;border:1px solid #cfe9cc;border-left:4px solid #1f9d16;border-radius:8px;background:#f3fbf2;color:#1d2a1c;font-size:13px;line-height:1.4}.cw-hoje svg{flex:0 0 18px;margin-top:1px}.cw-hoje b{color:#137a0d}';
+  (document.head || document.documentElement).appendChild(st);
+  var ICO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1f9d16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="14" height="11" rx="1"/><path d="M15 9h4l3 3v5h-7z"/><circle cx="6" cy="18.5" r="1.8"/><circle cx="18" cy="18.5" r="1.8"/></svg>';
+  function poe(){
+    var b = document.getElementById('button-buy'); if (!b || !b.offsetParent) return;
+    var h1 = document.querySelector('h1'); if (h1 && /promo de s[áa]bado/i.test(h1.textContent)) return;
+    var box = b.closest('.tray-buy-button'); if (!box) return;
+    var el = document.querySelector('.cw-hoje');
+    if (!el) { el = document.createElement('div'); el.className = 'cw-hoje'; box.parentNode.insertBefore(el, box.nextSibling); }
+    var t = ICO + '<span>' + texto() + '</span>';
+    if (el.innerHTML !== t) el.innerHTML = t;
+  }
+  var n = 0, iv = setInterval(function(){ poe(); if (++n > 20) { clearInterval(iv); setInterval(poe, 60000); } }, 500);
+  document.addEventListener('DOMContentLoaded', poe);
+})();
