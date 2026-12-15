@@ -1929,3 +1929,27 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var n = 0, iv = setInterval(function(){ poe(); if (++n > 20) { clearInterval(iv); setInterval(poe, 60000); } }, 500);
   document.addEventListener('DOMContentLoaded', poe);
 })();
+
+// Texto curto no topo das categorias por necessidade (14/12). O tema nao mostra o campo "description" da categoria.
+(function(){
+  if (window.cwCatTopoOn) return; window.cwCatTopoOn = 1;
+  var T = {
+    '/whey-protein/proteina-zero-lactose': 'Pra quem passa mal com leite e não quer ficar sem proteína. Aqui tem whey zero lactose e proteína da carne, que não leva leite. Se a restrição for alergia, confira o rótulo de cada um.',
+    '/whey-protein/proteina-3w': 'Whey 3W junta concentrado, isolado e hidrolisado na mesma dose. Costuma ter mais sabor que o isolado e sai mais barato por dose.',
+    '/whey-protein/proteina-isolada': 'Whey isolado tem mais proteína por dose e menos lactose, gordura e carboidrato que o concentrado. É o escolhido por quem sente desconforto com o whey comum ou está secando.',
+    '/whey-protein/pronto-para-beber': 'Bebida proteica que já vem pronta, é só abrir e tomar. Vai na bolsa, na mochila ou na lancheira e garante a proteína do lanche.',
+    '/creapure': 'Creapure é a creatina com o selo da fabricante alemã AlzChem, conhecida pelo controle de qualidade. A dose é a mesma de qualquer creatina, 3g por dia, todo dia.',
+    '/pre-treino/pre-treino-com-cafeina': 'Pré treino com cafeína é pra quem quer disposição e foco do começo ao fim do treino. Toma uns 30 minutos antes e não junta com outro estimulante no mesmo dia.'
+  };
+  var t = T[location.pathname.replace(/\/+$/, '')]; if (!t) return;
+  var st = document.createElement('style');
+  st.textContent = '.cw-cat-topo{margin:6px 0 14px;font-size:14px;line-height:1.5;color:#333;max-width:900px}';
+  (document.head || document.documentElement).appendChild(st);
+  function poe(){
+    if (document.querySelector('.cw-cat-topo')) return true;
+    var info = document.querySelector('.catalog-header .catalog-info'); if (!info) return false;
+    var p = document.createElement('p'); p.className = 'cw-cat-topo'; p.textContent = t;
+    info.parentNode.insertBefore(p, info.nextSibling); return true;
+  }
+  if (!poe()) { var n = 0, iv = setInterval(function(){ if (poe() || ++n > 40) clearInterval(iv); }, 250); document.addEventListener('DOMContentLoaded', poe); }
+})();
