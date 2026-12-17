@@ -2009,3 +2009,19 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     for (var i = 0; i < FORA.length; i++) if (h.indexOf(FORA[i]) >= 0) { var it = a.closest('.item') || a; it.style.display = 'none'; } }); }
   roda(); var n = 0, iv = setInterval(function(){ roda(); if (++n > 20) clearInterval(iv); }, 300);
 })();
+
+/* 17/12/2026 · Tela de compra do Painel dentro do site (?pedidoscw=compra): sem a faixa do Google e sem pedir o PIN de novo.
+   O GTM interno abre um iframe do Painel; aqui ele passa a abrir a tela ?compra. */
+(function(){
+  if (window.cwCompraOn || !/[?&]pedidoscw=compra(&|$)/.test(location.search)) return; window.cwCompraOn = 1;
+  var U = 'https://script.google.com/a/macros/cwtrends.com.br/s/AKfycbz4cquj4eWCITVkb6rUt0XpiiefHRCBV1kn8SRwUwH3Jc_xCYg0yqytHesfrhsTeKb_/exec?compra';
+  var t0 = Date.now(), feito = 0;
+  var ti = setInterval(function(){
+    var f = [].slice.call(document.querySelectorAll('iframe')).filter(function(x){ return /AKfycbz4cquj/.test(x.src || ''); })[0];
+    if (f) { if (f.src !== U) f.src = U; feito = 1; clearInterval(ti); return; }
+    if (Date.now() - t0 > 4000 && !feito) { clearInterval(ti);
+      var n = document.createElement('iframe'); n.src = U; n.allow = 'clipboard-write';
+      n.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647;background:#fff';
+      document.body.appendChild(n); document.title = 'Comprar · Painel CW'; }
+  }, 150);
+})();
