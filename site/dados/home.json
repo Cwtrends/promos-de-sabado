@@ -108,14 +108,6 @@
   "sub": "O que rolou na loja essa semana, direto do nosso Instagram",
   "posts": [
    {
-    "code": "Dg20NFxRK_O",
-    "link": "https://www.instagram.com/p/Dg20NFxRK_O/",
-    "titulo": "Sábado na loja",
-    "sub": "Dia de promo, casa cheia",
-    "src": "https://scontent-hou1-1.cdninstagram.com/v/t51.82787-15/948650107_1504482601580631_398449919196691903_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MDY1NDUxMjgzMzQwODk3NDE1MDQ0ODI1OTgyNDcyOTg%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX3VzZXJfdXBsb2FkZWRfdGh1bWJuYWlsLkMzLl9BIn0%3D&_nc_ohc=BXtIhbtVqr4Q7kNvwHw0H8Z&_nc_oc=AdoSEimI0ambcNzjWMNlwrl_wj7DEIzRQyxnKjAErxeHn-H8wH-K86LSdV6NbjeSSY0&_nc_zt=23&_nc_ht=scontent-hou1-1.cdninstagram.com&_nc_gid=5K9Zpz9ruKfsZLsaKs5ojA&_nc_ss=70789&_nc_ct=FQQlBhUKLDwVCBUMJQQAAAA&oh=00_AQWVv7WvCkSwuzubN4YM3mjO9UMXgbynO7krmK0nGJgB3A&oe=6B29DC47",
-    "img": "img/ig/Dg20NFxRK_O.jpg"
-   },
-   {
     "code": "DgsWBJSRmGI",
     "link": "https://www.instagram.com/p/DgsWBJSRmGI/",
     "titulo": "Explicando o produto",
@@ -139,6 +131,14 @@
     "src": "https://scontent-atl3-2.cdninstagram.com/v/t51.82787-15/956505883_1908771763636147_8118728768956760420_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=104&_nc_map=urlgen_bucketless&ig_cache_key=NDA1MDA1NTgxMzMyNDU4NjIzMDE5MDg3NzE3NjAzMDI4MTQ%3D.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjEwODAuc2RyLnZpZGVvX3VzZXJfdXBsb2FkZWRfdGh1bWJuYWlsLkMzLl9BIn0%3D&_nc_ohc=MGMPAoFgVSkQ7kNvwHMc8Xp&_nc_oc=Adp-oHxJe3lKIt11YZCvR1jde3rOjzd-7keTai3nVSClb4fu3co0MyloNPP_rU9o9dQB6cblXXJrdc7382U7jMP1&_nc_zt=23&_nc_ht=scontent-atl3-2.cdninstagram.com&_nc_gid=JR_fsxZy_8NSE9_kJobIVg&_nc_ss=70789&_nc_ct=FQQlBhUKLDwVCBUMJQQAAAA&oh=00_AQUVWHdXmHSxcpim6xoAVG9gBG-W_oCkxhSLst6P5IcA_Q&oe=6B29C42B",
     "img": "img/ig/Dg0sE3Zt7z2.jpg"
    }
-  ]
+  ],
+  "fixo": {
+   "code": "DUG_BVaDY0s",
+   "link": "https://www.instagram.com/reel/DUG_BVaDY0s/",
+   "titulo": "A loja",
+   "sub": "Av. Anita Garibaldi, 1874",
+   "src": "https://scontent-atl3-1.cdninstagram.com/v/t51.82787-15/624689798_18555119527020514_3394972447817181709_n.jpg?stp=dst-jpg_e15_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ig_cache_key=MzgyMTAxODUwMjUwNTc5NDg2MDE4NTU1MTE5NTI0MDIwNTE0.3-ccb7-5&ccb=7-5&_nc_sid=58cdad&efg=eyJ2ZW5jb2RlX3RhZyI6IkNMSVBTLnhwaWRyLjg5NC5zZHIudmlkZW9fZGVmYXVsdF9jb3Zlcl9mcmFtZS5DMy5fSyJ9&_nc_ohc=wLwckcZrZKgQ7kNvwFS2AWV&_nc_oc=Adq1EVi7Asy9viHjxcgGQ5fSlK_d_q-yAgVCBJ0Ot3q23R4a6T6GgtJAN5WjPw9zBNIJeth0SwXnekKt6Hlrzg6j&_nc_zt=23&_nc_ht=scontent-atl3-1.cdninstagram.com&_nc_gid=5uEHr4w23W_C0zqA0NO9iQ&_nc_ss=70789&_nc_ct=FQQlBhUKLDwVCBUEJQQAAAA&oh=00_AQWd8ZTJAe3t_vxklzjdR93RRag4g4n1DijaPMLORvifig&oe=6B29F033",
+   "img": ""
+  }
  }
 }

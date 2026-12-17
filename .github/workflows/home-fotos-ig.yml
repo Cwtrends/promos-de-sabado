@@ -18,7 +18,7 @@ jobs:
           j = json.load(open(p))
           os.makedirs('site/img/ig', exist_ok=True)
           mudou = False
-          for x in j['instagram']['posts']:
+          for x in ([j['instagram']['fixo']] if j['instagram'].get('fixo') else []) + j['instagram']['posts']:
               dest = 'site/img/ig/%s.jpg' % x['code']
               if (not os.path.exists(dest) or os.path.getsize(dest) < 5000) and x.get('src'):
                   req = urllib.request.Request(x['src'], headers={'User-Agent': 'Mozilla/5.0'})

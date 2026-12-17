@@ -42,7 +42,7 @@ for(var i=0;i<P.length;i++){try{var s=document.createElement("script");s.text=P[
   function aplicaInsta(ig){
     var velho = document.querySelector('.instafeed-slide');
     if (!velho || document.getElementById('cwig2')) return !!document.getElementById('cwig2');
-    var posts = (ig.posts || []).filter(function(p){ return p.img; });
+    var posts = (ig.fixo ? [ig.fixo] : []).concat(ig.posts || []).filter(function(p){ return p && p.img; });
     if (posts.length < 3) return true;   // sem capas ainda: deixa a secao antiga
     var css = document.createElement('style');
     css.textContent = '.instafeed-slide{display:none!important}#cwig2{max-width:1200px;margin:34px auto;padding:0 16px;text-align:center;font-family:inherit}' +
