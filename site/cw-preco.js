@@ -1966,3 +1966,19 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   if (!poe()) { var n = 0, iv = setInterval(function(){ if (poe() || ++n > 40) clearInterval(iv); }, 250); document.addEventListener('DOMContentLoaded', poe); }
 })();
+
+/* 17/12 (Juliano): a Black acabou, mas a busca do site ainda mostrava "Black Friday" em "Ofertas da semana" (tag do GTM).
+   Este bloco troca, em qualquer lugar da página, link e texto da Black pelos de hoje. Ofertas, Kits e Compre & Ganhe. */
+(function(){
+  if (window.cwSemBlack1712) return; window.cwSemBlack1712 = 1;
+  var URL = [[/\/kits-black-friday\/?$/, '/ofertas/kits-e-combos'], [/\/compre-e-ganhe-black-friday\/?$/, '/ofertas/ganhe-brindes'], [/\/black-friday(\/black-week)?\/?$/, '/ofertas']];
+  var TXT = { 'black friday': 'Ofertas', 'black week': 'Ofertas', 'ver a black week': 'Ver as ofertas', 'ver tudo da black week': 'Ver todas as ofertas' };
+  function roda(){
+    var as = document.querySelectorAll('a[href*="black-friday"]');
+    for (var i = 0; i < as.length; i++){ var a = as[i], h = a.getAttribute('href') || '';
+      for (var j = 0; j < URL.length; j++) if (URL[j][0].test(h)) { a.setAttribute('href', h.replace(URL[j][0], URL[j][1])); break; }
+      var t = (a.textContent || '').trim().toLowerCase(); if (TXT[t] && a.children.length === 0) a.textContent = TXT[t]; }
+  }
+  roda();
+  try { var ag = 0; new MutationObserver(function(){ if (ag) return; ag = 1; setTimeout(function(){ ag = 0; roda(); }, 30); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
+})();
