@@ -20,12 +20,15 @@ jobs:
           mudou = False
           for x in j['instagram']['posts']:
               dest = 'site/img/ig/%s.jpg' % x['code']
-              if not os.path.exists(dest) and x.get('src'):
+              if (not os.path.exists(dest) or os.path.getsize(dest) < 5000) and x.get('src'):
                   req = urllib.request.Request(x['src'], headers={'User-Agent': 'Mozilla/5.0'})
                   try:
-                      open(dest, 'wb').write(urllib.request.urlopen(req, timeout=30).read())
+                      b = urllib.request.urlopen(req, timeout=30).read()
                   except Exception as e:
                       print('falhou', x['code'], e); continue
+                  if len(b) < 5000:
+                      print('imagem vazia', x['code']); continue
+                  open(dest, 'wb').write(b)
               if os.path.exists(dest) and x.get('img') != dest.replace('site/', ''):
                   x['img'] = dest.replace('site/', ''); mudou = True
           if mudou:
