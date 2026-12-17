@@ -1982,3 +1982,21 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   roda();
   try { var ag = 0; new MutationObserver(function(){ if (ag) return; ag = 1; setTimeout(function(){ ag = 0; roda(); }, 30); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
 })();
+
+/* 17/12 (Juliano): "não dá mais pra procurar por marcas". O menu antigo tinha Marcas; o menu novo (Todas as categorias) não.
+   Linha "Compre por marca" embaixo das colunas, com Dux e Adaptogen primeiro. As páginas de marca da Tray são /slug. */
+(function(){
+  if (window.cwMarcas1712) return; window.cwMarcas1712 = 1;
+  var M = [['Dux Human Health','dux-nutrition'],['Adaptogen','adaptogen'],['3VS Nutrition','3vs-nutrition'],['Atlhetica Nutrition','atlhetica-nutrition'],['Bel Chocolates','bel-chocolates'],['Bio Sport','bio-sport'],['Black Skull','black-skull'],['Body Action','body-action'],['Bold Snacks','bold-snacks'],['Caffeine Army','caffeine-army'],['Canibal Inc.','canibal'],['Dark Lab','dark-lab'],['Darkness','darkness'],['Demons Lab','demons-lab'],['Dr. Peanut','dr-peanut'],['Elemento Puro','elemento-puro'],['Forday','forday'],['FTW','ftw'],['Goalmy Gummies','goalmy-gummies'],['Integralmedica','integralmedica'],['La Ganexa','la-ganexa'],['Liquidz','liquidz'],['Max Titanium','max-titanium'],['Mrs. Taste','mrs-taste'],['New Millen','new-millen'],['Nutrata','nutrata'],['Nyer Nutrition','nyer-nutrition'],['Optimum Nutrition','optimum-nutrition-'],['Power Supplements','power-supplements'],['Probiótica','probiotica'],['Puravida','puravida'],['Shark Pro','shark-pro'],['Trustfuel','trustfuel'],['Under Labz','under-labz'],['Universal Nutrition','universal-nutrition'],['Vitafor','vitafor'],['XPRO Nutrition','xpro-nutrition'],['Z2 Foods','z2-foods']];
+  function poe(){
+    var c = document.querySelector('#cwMg .container'); if (!c) return false; if (document.getElementById('cwMk')) return true;
+    var d = document.createElement('div'); d.id = 'cwMk';
+    var t = document.createElement('a'); t.className = 'cw-h'; t.textContent = 'Compre por marca'; t.href = 'javascript:void(0)'; d.appendChild(t);
+    var w = document.createElement('div'); w.className = 'cwmk-l';
+    M.forEach(function(m){ var a = document.createElement('a'); a.href = '/' + m[1]; a.textContent = m[0]; w.appendChild(a); });
+    d.appendChild(w); c.appendChild(d);
+    var st = document.createElement('style'); st.textContent = '#cwMk{margin-top:20px;padding-top:16px;border-top:1px solid #eee}#cwMk .cw-h{cursor:default}#cwMk .cwmk-l{display:flex;flex-wrap:wrap;gap:6px 18px}#cwMk .cwmk-l a{font:500 13px Montserrat,Arial,sans-serif;color:#444;text-decoration:none;padding:3px 0}#cwMk .cwmk-l a:hover{color:#000;text-decoration:underline}';
+    document.head.appendChild(st); return true;
+  }
+  var n = 0, iv = setInterval(function(){ if (poe() || ++n > 60) clearInterval(iv); }, 250);
+})();
