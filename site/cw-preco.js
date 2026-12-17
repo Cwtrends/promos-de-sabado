@@ -2000,3 +2000,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var n = 0, iv = setInterval(function(){ if (poe() || ++n > 60) clearInterval(iv); }, 250);
 })();
+
+/* 17/12 (Juliano): Compre & Ganhe do Hit + Bacio di Latte desligado (a barra acabou). Esconde o banner da home que levava pra ele.
+   Pra esconder outro banner de kit que acabou, é só pôr um pedaço do endereço dele na lista. */
+(function(){
+  var FORA = ['hit-protein-adaptogen-900g-bacio-di-latte-pistache'];
+  function roda(){ [].forEach.call(document.querySelectorAll('.banners-grid a, .banner a'), function(a){ var h = a.getAttribute('href') || '';
+    for (var i = 0; i < FORA.length; i++) if (h.indexOf(FORA[i]) >= 0) { var it = a.closest('.item') || a; it.style.display = 'none'; } }); }
+  roda(); var n = 0, iv = setInterval(function(){ roda(); if (++n > 20) clearInterval(iv); }, 300);
+})();
