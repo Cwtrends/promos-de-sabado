@@ -1872,11 +1872,11 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var n = 0, iv = setInterval(function(){ if (fix() || ++n > 60) clearInterval(iv); }, 250);
   // 17/12 (Juliano): em meia tela o menu cortava (linha de cima e os botões de objetivo). Agora encolhe e quebra linha.
   try { var st = document.createElement('style'); st.textContent =
-    '#cwMg .cw-ob{flex-wrap:wrap;row-gap:8px}' +
-    '#cwMg .cw-cols{flex-wrap:wrap;row-gap:18px}#cwMg .cw-cols>div{min-width:130px;flex:1 1 130px}' +
-    '@media (max-width:1279px){html.cwtd #cwNvUl{gap:10px;overflow:visible}html.cwtd #cwNvUl>li>a{font-size:11.5px;letter-spacing:0}html.cwtd #cwNvUl>li.cw-o>a{padding:0 10px}}' +
-    '@media (max-width:1099px){html.cwtd #cwNvUl>li:has(>a[href$="/mais-vendidos"]),html.cwtd #cwNvUl>li:has(>a[href$="/gourmet"]),html.cwtd #cwNvUl>li:has(>a[href$="/vitaminas-e-minerais"]){display:none}}' +
-    '@media (max-width:899px){html.cwtd #cwNvUl>li:has(>a[href$="/pre-treino"]),html.cwtd #cwNvUl>li:has(>a[href$="/aminoacidos/creatina"]){display:none}}';
+    '#cwMg .cw-ob{flex-wrap:wrap!important;row-gap:8px}' +
+    '@media (max-width:1279px){#cwMg .cw-cols{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 16px!important}}' +
+    '@media (max-width:1279px){html.cwtd #cwNvUl{gap:10px!important;overflow:visible!important}html.cwtd #cwNvUl>li>a{font-size:11.5px!important;letter-spacing:0!important}html.cwtd #cwNvUl>li.cw-o>a{padding:0 10px}}' +
+    '@media (max-width:1099px){html.cwtd #cwNvUl>li:has(>a[href$="/mais-vendidos"]),html.cwtd #cwNvUl>li:has(>a[href$="/gourmet"]),html.cwtd #cwNvUl>li:has(>a[href$="/vitaminas-e-minerais"]){display:none!important}}' +
+    '@media (max-width:899px){html.cwtd #cwNvUl>li:has(>a[href$="/pre-treino"]),html.cwtd #cwNvUl>li:has(>a[href$="/aminoacidos/creatina"]){display:none!important}}';
     document.head.appendChild(st); } catch (e) {}
 })();
 
