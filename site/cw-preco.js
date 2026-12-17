@@ -1858,6 +1858,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       if (end) pre.appendChild(end);
     }
     if (pro && veg) pro.appendChild(veg);
+    // 17/12 (Juliano): Sachês de whey tinham sumido do menu. Entram em Proteínas, logo depois do Whey Hidrolisado.
+    if (pro && !lk(pro, '/whey-protein/monodose')) { var hid = lk(pro, '/whey-protein/proteina-hidrolisada'), sa = novo('Sachês e Doses Avulsas', '/whey-protein/monodose'); if (hid && hid.nextSibling) pro.insertBefore(sa, hid.nextSibling); else pro.appendChild(sa); }
     if (!col('/ganho-de-massa')){
       var g = document.createElement('div');
       g.appendChild(novo('Ganho de Massa', '/ganho-de-massa', 'cw-h'));
@@ -1868,6 +1870,14 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     return true;
   }
   var n = 0, iv = setInterval(function(){ if (fix() || ++n > 60) clearInterval(iv); }, 250);
+  // 17/12 (Juliano): em meia tela o menu cortava (linha de cima e os botões de objetivo). Agora encolhe e quebra linha.
+  try { var st = document.createElement('style'); st.textContent =
+    '#cwMg .cw-ob{flex-wrap:wrap;row-gap:8px}' +
+    '#cwMg .cw-cols{flex-wrap:wrap;row-gap:18px}#cwMg .cw-cols>div{min-width:130px;flex:1 1 130px}' +
+    '@media (max-width:1279px){html.cwtd #cwNvUl{gap:10px;overflow:visible}html.cwtd #cwNvUl>li>a{font-size:11.5px;letter-spacing:0}html.cwtd #cwNvUl>li.cw-o>a{padding:0 10px}}' +
+    '@media (max-width:1099px){html.cwtd #cwNvUl>li:has(>a[href$="/mais-vendidos"]),html.cwtd #cwNvUl>li:has(>a[href$="/gourmet"]),html.cwtd #cwNvUl>li:has(>a[href$="/vitaminas-e-minerais"]){display:none}}' +
+    '@media (max-width:899px){html.cwtd #cwNvUl>li:has(>a[href$="/pre-treino"]),html.cwtd #cwNvUl>li:has(>a[href$="/aminoacidos/creatina"]){display:none}}';
+    document.head.appendChild(st); } catch (e) {}
 })();
 
 /* 14/12 (Juliano): 2 Protein Crush (6514) não tem economia contra o avulso (os dois saem a R$ 119,90 cada, igual ao avulso).
