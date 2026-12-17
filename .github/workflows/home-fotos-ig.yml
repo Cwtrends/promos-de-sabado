@@ -1,0 +1,39 @@
+name: Fotos do Instagram da home
+on:
+  push:
+    paths: ['site/dados/home.json']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixa as capas dos posts e grava no site
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, os
+          p = 'site/dados/home.json'
+          j = json.load(open(p))
+          os.makedirs('site/img/ig', exist_ok=True)
+          mudou = False
+          for x in j['instagram']['posts']:
+              dest = 'site/img/ig/%s.jpg' % x['code']
+              if not os.path.exists(dest) and x.get('src'):
+                  req = urllib.request.Request(x['src'], headers={'User-Agent': 'Mozilla/5.0'})
+                  try:
+                      open(dest, 'wb').write(urllib.request.urlopen(req, timeout=30).read())
+                  except Exception as e:
+                      print('falhou', x['code'], e); continue
+              if os.path.exists(dest) and x.get('img') != dest.replace('site/', ''):
+                  x['img'] = dest.replace('site/', ''); mudou = True
+          if mudou:
+              json.dump(j, open(p, 'w'), ensure_ascii=False, indent=1)
+          PY
+      - name: Salva
+        run: |
+          git config user.name "cw-home"
+          git config user.email "cw-home@users.noreply.github.com"
+          git add site/dados/home.json site/img/ig
+          git diff --cached --quiet || (git commit -m "Capas do Instagram da home" && git push)

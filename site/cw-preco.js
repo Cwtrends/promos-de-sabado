@@ -517,7 +517,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
 (function(){
   if (window.cwTxt0512) return; window.cwTxt0512 = 1;
   var TOPO = '3% do valor volta pra você em crédito pra próxima compra no site'; /* 06/12: ação da pasta encerrada */
-  var AV = '3.227';
+  var AV = '3.248';
   var st6 = document.createElement('style'); st6.textContent = 'html body .cw-eco,html body .cwod-eco{background:#E8F5E9!important;color:#1B5E20!important;font-weight:700!important;border-radius:6px!important}'; (document.head || document.documentElement).appendChild(st6); /* 05/12 selo opção B por cima do verde da cwl6css */
   function topo(){ var a = document.querySelector('.top-header a'); if (a && /212,66|199,90|pasta de amendoim/i.test(a.textContent)) a.textContent = TOPO; }
   function nota(){
