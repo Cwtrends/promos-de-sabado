@@ -3,6 +3,8 @@ function () {
    Roda pelo GTM porque o checkout não carrega o cw-preco.js. Sem resposta do carrinho, a opção fica escondida. */
 try { (function(){
   if (window.cwSegOn) return; window.cwSegOn = 1;
+  /* 18/12: a entrega na segunda (forma 38) nasce escondida por CSS e só aparece com a classe cw-seg-sim, que entra quando o carrinho tem promo */
+  try { var cs = document.createElement('style'); cs.textContent = 'html:not(.cw-seg-sim) [data-checkout-shipping-id="38"]{display:none!important}'; (document.head || document.documentElement).appendChild(cs); } catch(e){}
   var IDS = ',6620,6622,6624,6626,6628,6630,6632,6634,6636,6638,6640,6642,6644,6646,6648,6650,6652,6654,6656,6658,6660,6662,6664,6666,6668,6670,6672,6674,6676,';
   var tem = false, ult = 0, CART = [];
   function eP(x){ return IDS.indexOf(',' + x.Cart.product_id + ',') >= 0 || /\|\s*Promo de S.{1,2}bado/i.test(x.Cart.product_name || ''); }
@@ -19,8 +21,9 @@ try { (function(){
       var L = (Array.isArray(l) ? l : []).filter(function(x){ return x && x.Cart; });
       tem = L.some(function(x){ return IDS.indexOf(',' + x.Cart.product_id + ',') >= 0 || /\|\s*Promo de S.{1,2}bado/i.test(x.Cart.product_name || ''); });
       CART = L;
+      document.documentElement.classList.toggle('cw-seg-sim', tem);
       esconde();
-    }).catch(function(){ tem = false; esconde(); });
+    }).catch(function(){ tem = false; document.documentElement.classList.remove('cw-seg-sim'); esconde(); });
   }
   function caixa(e){
     var c = e;
