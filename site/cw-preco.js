@@ -1582,7 +1582,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (!e) { e = document.createElement('div'); e.id = 'cw-l2-tot'; sub.appendChild(e); }
     if (e.textContent !== t) e.textContent = t;
   }
-  try { var mpT = 0; new MutationObserver(function(){ if (mpT) return; mpT = setTimeout(function(){ mpT = 0; try { var ft = document.querySelector('.cart-preview-footer'); if (ft && ft.offsetParent && Date.now() - L2T > 1500) chkL2(); modalPix(); } catch(e){} }, 150); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
+  try { var mpT = 0; new MutationObserver(function(){ if (mpT) return; mpT = setTimeout(function(){ mpT = 0; try { var ft = document.querySelector('.cart-preview-footer'); if (ft && ft.getClientRects().length && Date.now() - L2T > 1500) chkL2(); modalPix(); } catch(e){} }, 150); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
   var l2ult = 0;
   function chkL2(){
     if (Date.now() - l2ult < 1500) return; l2ult = Date.now();
