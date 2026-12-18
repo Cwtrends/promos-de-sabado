@@ -1380,7 +1380,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var TOPO = 'Promo de sábado, vale até 19h ou até acabar o estoque';
   var V = [
     ['Retire na loja', 'Pronto em até 2h, avisamos por e-mail'],
-    ['Receba em casa', 'Pela nossa transportadora, frete calculado no carrinho'],
+    ['Entrega na segunda à tarde', 'Curitiba e região. Outras cidades, opções no carrinho'],
     ['No Pix ou crédito à vista', 'Ou em até 6x no cartão'],
     ['Vale até 19h', 'Ou até acabar o estoque']
   ];
