@@ -1564,6 +1564,35 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (TODOS) { var ft = sb.querySelector('.cart-preview-footer') || sb; troca(ft, /no Pix\s*$/, 'no Pix ou crédito à vista'); }
   }
 
+  /* 18/12 19h50: janela "Meu Carrinho" depois do Comprar. Produto da promo: "no Pix ou crédito à vista" (CSS, o texto é de outro script).
+     Com levando 2 (desconto progressivo 32, 34, 36) mostra o total já com o desconto, na conta da Tray: (cartão − desconto) − 6%. */
+  var L2P = {"6694": [95.64, 11.13], "6696": [308.40, 3.45], "6700": [202.02, 5.27]}, L2D = 0, L2T = 0;
+  st.textContent += 'tr.cw-ps-it .cw-pix-txt:after,html.cw-psab-todos .cart-preview-footer .cw-pix-total:after{content:" ou cr\\E9 dito \\E0  vista"}#cw-l2-tot{margin:6px 0 0;font-size:13px;font-weight:700;color:#1a7f1a;text-align:right}';
+  function l2conta(L){
+    var D = 0; L.forEach(function(x){ var p = L2P[String(x.Cart.product_id)], q = +x.Cart.quantity || 0; if (p && q >= 2) D += Math.round(p[0] * q * p[1]) / 100; });
+    L2D = Math.round(D * 100) / 100; L2T = Date.now(); modalPix();
+  }
+  function modalPix(){
+    [].forEach.call(document.querySelectorAll('tr.cart-preview-item'), function(tr){ if (/Promo de S.{1,2}bado/i.test(tr.textContent) && !tr.classList.contains('cw-ps-it')) tr.classList.add('cw-ps-it'); });
+    var sub = document.querySelector('.cart-preview-footer .cart-preview-subtotal'), e = document.getElementById('cw-l2-tot');
+    if (!sub || !L2D) { if (e) e.remove(); return; }
+    var c = sub.querySelector('.cw-pix-cartao'), m = c && c.textContent.match(/R\$\s*([\d.]+,\d{2})/); if (!m) return;
+    var C = +m[1].replace(/\./g, '').replace(',', '.'), b = Math.round((C - L2D) * 100) / 100, px = Math.round((b - Math.round(b * 6) / 100) * 100) / 100;
+    var t = 'Com o levando 2: R$ ' + px.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' no Pix ou crédito à vista';
+    if (!e) { e = document.createElement('div'); e.id = 'cw-l2-tot'; sub.appendChild(e); }
+    if (e.textContent !== t) e.textContent = t;
+  }
+  try { var mpT = 0; new MutationObserver(function(){ if (mpT) return; mpT = setTimeout(function(){ mpT = 0; try { var ft = document.querySelector('.cart-preview-footer'); if (ft && ft.offsetParent && Date.now() - L2T > 1500) chkL2(); modalPix(); } catch(e){} }, 150); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
+  var l2ult = 0;
+  function chkL2(){
+    if (Date.now() - l2ult < 1500) return; l2ult = Date.now();
+    var el = document.querySelector('[data-session]'), s = el ? el.getAttribute('data-session') : ''; if (!s) return;
+    fetch('/web_api/carts/' + encodeURIComponent(s) + '?n=' + Date.now(), {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(l){
+      var L = (Array.isArray(l) ? l : []).filter(function(x){ return x && x.Cart; }), ok = function(x){ return /Promo de S.{1,2}bado/i.test(x.Cart.product_name || ''); };
+      document.documentElement.classList.toggle('cw-psab-todos', L.length > 0 && L.every(ok)); l2conta(L);
+    }).catch(function(){});
+  }
+
   var CHK = null, chkT = 0;
   function chkCarrinho(){
     if (Date.now() - chkT < 3000) return; chkT = Date.now();
