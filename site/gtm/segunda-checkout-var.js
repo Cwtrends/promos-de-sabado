@@ -74,7 +74,36 @@ try { (function(){
       }).join('');
     });
   }
-  setInterval(function(){ confere(); esconde(); try { cupom(); pix(); combina(); } catch(e){} }, 800);
+  /* 18/12 19h20: com promo no carrinho, "no Pix" vira "no Pix ou crédito à vista" (os 31 produtos têm 6% no cartão em 1x).
+     Produto: só CSS, sem mexer no texto (o "CW pix checkout" recria esses spans). Resumo: troca texto do .cw-res, que só é reescrito quando o valor muda. */
+  try { var cc = document.createElement('style'); cc.textContent = 'html.cw-seg-sim .cw-ov .cw-px:after{content:"ou cr\\E9 dito \\E0  vista";display:block;font-size:11px;font-weight:700;color:#1a7f1a;margin-top:-1px}html.cw-seg-sim .ch-product-price-unit .cw-ov{display:none!important}'; (document.head || document.documentElement).appendChild(cc); } catch(e){}
+  function num(t){ var m = String(t || '').match(/R\$\s*([\d.]+,\d{2})/); return m ? +m[1].replace(/\./g, '').replace(',', '.') : 0; }
+  function poe(e, t){ if (e && e.textContent !== t) e.textContent = t; }
+  function credito(){
+    if (!tem) return;
+    [].forEach.call(document.querySelectorAll('.cw-res'), function(r){
+      [].forEach.call(r.querySelectorAll('.l > span:first-child'), function(s){ if (/^Desconto no Pix \(6%\)$/.test(s.textContent.trim())) poe(s, 'Desconto no Pix ou crédito à vista (6%)'); });
+      var t = r.querySelector('.t > span'), b = r.querySelector('.t > b'), sub = r.querySelector('.s'); if (!t || !b) return;
+      var U = 0, sec = r.closest('.order-summary-section') || document;
+      [].forEach.call(sec.querySelectorAll('table.order-summary-table tr'), function(tr){ if (/Desconto da forma/i.test(tr.textContent)) U = num(tr.textContent); });
+      /* a Tray tira os 6% depois do desconto do "levando 2"; antes de escolher o pagamento a conta do resumo tirava antes e mostrava menos */
+      var P = 0, D = 0, F = 0, lp = null;
+      [].forEach.call(r.querySelectorAll('.l'), function(l){ var a = l.firstElementChild, z = l.lastElementChild; if (!a || !z) return; var la = a.textContent.trim(), v = num(z.textContent);
+        if (/^Produtos/.test(la)) P = v; else if (/^Desconto no Pix/.test(la)) lp = z; else if (/^Frete/.test(la)) F = v; else if (/^-/.test(z.textContent.trim())) D += v; });
+      var px = 0, pd = 0; if (P) { pd = Math.round((P - D) * 6) / 100; px = Math.round((P - D - pd + F) * 100) / 100; }
+      if (/^Total no Pix/.test(t.textContent)) {
+        poe(t, 'Total no Pix ou crédito à vista');
+        if (!U && px) { if (lp) poe(lp, '- ' + brl(pd)); poe(b, brl(px)); }
+        return;
+      }
+      if (!/^Total no (cart|cr)/.test(t.textContent)) return;
+      var K = num(b.textContent); if (!K) return;
+      if (U > 0) { poe(t, 'Total no crédito à vista'); if (sub) poe(sub, 'ou ' + brl(Math.round((K + U) * 100) / 100) + ' em até 6x sem juros'); }
+      else { poe(t, 'Total no cartão'); if (sub) poe(sub, 'em até 6x sem juros, ou ' + brl(px || Math.round(K * 0.94 * 100) / 100) + ' no crédito à vista'); }
+    });
+  }
+  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { credito(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
+  setInterval(function(){ confere(); esconde(); try { cupom(); pix(); combina(); credito(); } catch(e){} }, 800);
   esconde(); confere();
 })(); } catch (e) {}
 return "ok";
