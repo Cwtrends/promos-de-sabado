@@ -1386,7 +1386,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   ];
   var M = {"6690": {"de": 169.9}, "6692": {"de": 209.8}, "6694": {"de": 99.9}, "6696": {"de": 319.9}, "6698": {"de": 159.9}, "6700": {"de": 209.9}, "6702": {"de": 99.8}, "6704": {"de": 79.9}, "6706": {"de": 69.9}, "6708": {"de": 89.9}, "6710": {"de": 79.9}, "6712": {"de": 119.9}, "6714": {"de": 39.9}, "6716": {"de": 129.9}, "6718": {"de": 49.9}, "6720": {"de": 79.9}, "6722": {"de": 49.9}, "6724": {"de": 39.9}, "6726": {"de": 59.9}, "6728": {"de": 39.9}, "6730": {"de": 79.9}, "6732": {"de": 79.9}, "6734": {"de": 119.9}, "6736": {"de": 109.9}, "6738": {"de": 34.9}, "6740": {"de": 89.9}, "6742": {"de": 139.9}, "6744": {"g": "Pasta de Amendoim (600g)", "gv": 49.9}, "6746": {"de": 49.9}, "6748": {"de": 79.9}, "6750": {"g": "Regata Longline No More Treino Fofo ON OFF", "gv": 79.9}};
   var NC = {"6692": "Kit Gold Whey + Creatina Platinum", "6702": "Kit Creatina Flavor + Goma Cabelo, Pele e Unha", "6744": "100% Whey Nyer (1kg)", "6750": "Vasculor Sem Cafeína (300g)", "6742": "Energy Gel com Cafeína (cx 10)", "6704": "Dila Pump Sem Cafeína (318g)", "6730": "Joint Osteo Colágeno Tipo 2", "6732": "Multivitamínico Daily Formula", "6734": "Moranguete Pro Bar (cx 12)", "6736": "Bold Tube Mista (cx 12)", "6740": "Repositor Liquidz (cx 14)", "6748": "Vinagre de Maçã com B12 em Goma"};
-  var BAN = 'https://assets-cdn.moda.app/mcp-exports/46d7812c-3dff-456b-97f2-79535f3d1df8/vcrdt-8c6cfaa39abf63230c1715371b33b937/jpeg-r1-f0-w0-p1.jpeg?Expires=1829088000&KeyName=mpwa&Signature=QfHEChTJ0shnRR-lMMP_gjK6IvU';
+  var BAN = 'https://assets-cdn.moda.app/mcp-exports/1f52308f-1754-44ab-85f9-eaf2f65effe6/vcrdt-d5385b10080838efa2bfc218746a2245/jpeg-r1-f0-w0-p2.jpeg?Expires=1831716000&KeyName=mpwa&Signature=khVzIgSgl9SBe_CSC_67JTRuNQY';
   var RX = /\s*\|\s*Promo de S.{1,2}bado\s*$/i;
   function R(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function cat(){ return /^\/promos-de-sabado-do-grupo\/?$/.test(location.pathname); }
@@ -1440,7 +1440,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function banner(){
     if (!cat() || document.getElementById('cw-ps-ban')) return;
     var l = document.querySelector('.list-product'); if (!l) return;
-    var d = document.createElement('div'); d.id = 'cw-ps-ban'; var pc = document.createElement('picture'); var so = document.createElement('source'); so.media = '(max-width: 767px)'; so.srcset = 'https://assets-cdn.moda.app/mcp-exports/5ac6c995-1fe2-44d2-a99e-76f0e9812250/vcrdt-520d5e0bad1d4c5aa2671bf7eef234d2/jpeg-r1-f0-w0-p1.jpeg?Expires=1829088000&KeyName=mpwa&Signature=YvFuwfn7yy8gQqA4IDBoxAImlHU'; pc.appendChild(so); var i = document.createElement('img'); i.src = BAN; i.alt = 'Degustação Adaptogen hoje na loja, das 10h às 14h'; pc.appendChild(i); d.appendChild(pc);
+    var d = document.createElement('div'); d.id = 'cw-ps-ban'; var pc = document.createElement('picture'); var so = document.createElement('source'); so.media = '(max-width: 767px)'; so.srcset = 'https://assets-cdn.moda.app/mcp-exports/fc1afd65-d085-45a3-83ba-fa964360c106/vcrdt-3e8e446dc0fca4040455b287bba707a9/jpeg-r1-f0-w0-p1.jpeg?Expires=1831716000&KeyName=mpwa&Signature=HKq-JrmEuQ2aSxRzCZxJ37hEHzI'; pc.appendChild(so); var i = document.createElement('img'); i.src = BAN; i.alt = 'Degustação Adaptogen hoje na loja, das 10h às 14h'; pc.appendChild(i); d.appendChild(pc);
     l.parentNode.insertBefore(d, l);
   }
 
