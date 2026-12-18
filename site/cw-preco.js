@@ -1569,7 +1569,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var L2P = {"6694": [95.64, 11.13], "6696": [308.40, 3.45], "6700": [202.02, 5.27]}, L2D = 0, L2T = 0;
   st.textContent += 'tr.cw-ps-it .cw-pix-txt:after,html.cw-psab-todos .cart-preview-footer .cw-pix-total:after{content:" ou cr\\E9 dito \\E0  vista"}#cw-l2-tot{margin:6px 0 0;font-size:13px;font-weight:700;color:#1a7f1a;text-align:right}';
   function l2conta(L){
-    var D = 0; L.forEach(function(x){ var p = L2P[String(x.Cart.product_id)], q = +x.Cart.quantity || 0; if (p && q >= 2) D += Math.round(p[0] * q * p[1]) / 100; });
+    var D = 0, Q = {}; L.forEach(function(x){ var k = String(x.Cart.product_id); if (L2P[k]) Q[k] = (Q[k] || 0) + (+x.Cart.quantity || 0); }); /* a Tray soma os sabores do mesmo produto */ Object.keys(Q).forEach(function(k){ var p = L2P[k]; if (Q[k] >= 2) D += Math.round(p[0] * Q[k] * p[1]) / 100; });
     L2D = Math.round(D * 100) / 100; L2T = Date.now(); modalPix();
   }
   function modalPix(){
