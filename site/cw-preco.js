@@ -1436,7 +1436,16 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var m = M[idProd()]; if (!m) return; var box = f.querySelector('.rebuilded-price'); if (!box) return;
     f.setAttribute('data-cwps', '1'); linhaDe(m, box, precoPix(f)); avista(box);
     if (m.g) box.parentNode.insertBefore(selo(m), box);
+    /* 18/12 19h40: aviso do "levando 2 ou mais" (desconto progressivo 32, 34 e 36 da Tray), aprovado pelo Juliano */
+    var l2 = L2[idProd()];
+    if (l2 && !document.getElementById('cw-l2')) {
+      var d = document.createElement('div'); d.id = 'cw-l2';
+      d.innerHTML = '<b>Levando 2 ou mais, ' + l2 + ' cada</b><span>No Pix ou crédito à vista. O valor aparece na hora do pagamento.</span>';
+      box.parentNode.insertBefore(d, box.nextSibling);
+    }
   }
+  var L2 = {"6694": "R$ 79,90", "6696": "R$ 279,90", "6700": "R$ 179,90"};
+  st.textContent += '#cw-l2{margin:10px 0 12px;padding:10px 12px;border:2px solid #1db954;border-radius:10px;background:#F1FBF4;color:#111;font-size:14px;line-height:1.35;max-width:420px;text-align:left}#cw-l2 b{display:block;font-size:15px;font-weight:800}#cw-l2 span{display:block;color:#444;font-size:12.5px;margin-top:2px}';
   function banner(){
     if (!cat() || document.getElementById('cw-ps-ban')) return;
     var l = document.querySelector('.list-product'); if (!l) return;
