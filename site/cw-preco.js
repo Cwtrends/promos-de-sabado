@@ -1284,9 +1284,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function roda(){
     var tl = document.querySelector('.app__timeline'); if (!tl) return;
-    var st = tl.querySelector('[data-test="timeline-step-delivery"]'); if (!st || /cancel/i.test(st.className)) return;
+    var st = tl.querySelector('[data-test="timeline-step-delivery"]') || [].filter.call(tl.querySelectorAll('.app__timeline__step'), function(s){ var l = s.querySelector('.app__timeline__step__label'); return l && /Previs|Entrega prevista/i.test(l.textContent); })[0];
+    if (!st || /cancel/i.test(st.className)) return;
     var alvo = [].filter.call(st.querySelectorAll('*'), function(e){ return !e.children.length && /Entrega prevista para\s+\d/i.test(e.textContent); })[0];
-    if (!alvo) return;
+    if (!alvo) return roda2(tl, st);
     var main = tl.closest('main') || document.body;
     if (!/mesmo dia para pedidos/i.test(main.textContent)) return;
     var passos = [].slice.call(tl.querySelectorAll('.app__timeline__step')), dt = '';
@@ -1296,6 +1297,30 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var p = le(dt); if (!p) return;
     alvo.textContent = texto(p);
   }
+  /* 18/12: layout novo da Tray (etapa "Previsão de entrega" com a data embaixo, sem hora nas etapas). Pedido 61356 pago sexta 8h02 mostrava 21/12.
+     A hora vem dos dados do pedido que a própria página já carregou (Vue). Sem hora, mostra "até DD/MM" com a data da Tray. */
+  function hora_(){
+    var ach = [], vis = 0;
+    function anda(o, k, n){ if (!o || n > 6 || ++vis > 4000) return; if (typeof o === 'string') { var m = /(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})|(\d{2})\/(\d{2})\/(\d{4})\D{1,6}(\d{1,2})[:h](\d{2})/.exec(o); if (m) ach.push({k: k, d: m[1] ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(+m[8], +m[7] - 1, +m[6]), h: m[1] ? +m[4] + (+m[5]) / 60 : +m[9] + (+m[10]) / 60}); return; } if (typeof o !== 'object') return; for (var x in o) { if (/^_|^\$/.test(x)) continue; try { anda(o[x], k + '.' + x, n + 1); } catch (e) {} } }
+    try { var r = document.querySelector('#app'); var v = r && r.__vue__; var st = v && v.$store && v.$store.state; anda(st && st.order ? st.order : st, '', 0); } catch (e) {}
+    if (!ach.length) return null;
+    var pag = ach.filter(function(a){ return /pay|pag|confirm/i.test(a.k); })[0];
+    if (pag) return pag;
+    ach.sort(function(a, b){ return (a.d - b.d) || (a.h - b.h); });
+    return ach[0];
+  }
+  function roda2(tl, st){
+    var lb = st.querySelector('.app__timeline__step__label'), dd = st.querySelector('.app__timeline__step__date');
+    if (!lb || !dd || !/Previs/i.test(lb.textContent) || dd.getAttribute('data-cw') === dd.textContent) return;
+    var main = tl.closest('main') || document.body;
+    if (!/mesmo dia para pedidos/i.test(main.textContent)) return;
+    var tr = le(dd.textContent); if (!tr) return;
+    var p = hora_(), novo;
+    if (p && p.h != null) { var dia = (util(p.d) && p.h < 12) ? p.d : prox(p.d); novo = p2(dia.getDate()) + '/' + p2(dia.getMonth() + 1) + '/' + dia.getFullYear(); if (lb.textContent.indexOf('à tarde') < 0) lb.textContent = 'Previsão de entrega (à tarde)'; }
+    else novo = 'até ' + p2(tr.d.getDate()) + '/' + p2(tr.d.getMonth() + 1);
+    dd.textContent = novo; dd.setAttribute('data-cw', novo);
+  }
+  window.cwPrevHora = hora_;
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(roda, 120); }).observe(document.documentElement, {childList: true, subtree: true, characterData: true});
   roda();
   window.cwPrevTeste = function(s){ var p = le(s); return p ? texto(p) : 'nao li a data'; };
