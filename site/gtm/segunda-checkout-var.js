@@ -102,7 +102,34 @@ try { (function(){
       else { poe(t, 'Total no cartão'); if (sub) poe(sub, 'em até 6x sem juros, ou ' + brl(px || Math.round(K * 0.94 * 100) / 100) + ' no crédito à vista'); }
     });
   }
-  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { credito(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
+  /* 19/12 10h30: linha do produto da promo no checkout. Sempre "no Pix ou crédito à vista" (não depende de ler o carrinho)
+     e, com o "levando 2", mostra direto o valor final (o mesmo do total), num elemento próprio ao lado; o "CW pix checkout" não mexe nele. */
+  var L2 = [[/Hit Protein/i, 11.13], [/Tasty Iso \(/i, 3.45], [/Tasty Whey/i, 5.27]];
+  try { var c2 = document.createElement('style'); c2.textContent = 'td.cw-psl .cw-px:after{content:"ou cr\\E9 dito \\E0  vista";display:block;font-size:11px;font-weight:700;color:#1a7f1a;margin-top:-1px}td.cw-psl .ch-product-price-unit .cw-ov{display:none!important}td.cw-l2on .ch-product-price .cw-ov,td.cw-l2on .ch-product-price-unit{display:none!important}.cw-l2v{display:block;text-align:right;color:#1a7f1a;font-weight:700;font-size:15px;line-height:1.2}.cw-l2v small{display:block;font-size:11px;font-weight:700}.cw-l2v em{display:block;font-style:normal;font-size:11px;font-weight:400;color:#555}'; (document.head || document.documentElement).appendChild(c2); } catch(e){}
+  function linhas(){
+    var tds = document.querySelectorAll('td.product-section-product-price'); if (!tds.length) return;
+    var info = [], soma = {};
+    [].forEach.call(tds, function(td){
+      var tr = td.closest('tr'); if (!tr || !/Promo de S.{1,2}bado/i.test(tr.textContent)) { td.classList.remove('cw-psl', 'cw-l2on'); return; }
+      td.classList.add('cw-psl');
+      var nome = tr.textContent.replace(/\s+/g, ' '), pct = 0, base = '';
+      var tb = tr.closest('table'), ti = [].indexOf.call(tds, td) >= 0 ? (tb ? (tb.__cwk || (tb.__cwk = 't' + Math.random())) : 'x') : 'x';
+      L2.forEach(function(x){ if (!pct && x[0].test(nome)) { pct = x[1]; base = ti + String(x[0]); } });
+      var u = td.querySelector('.ch-product-price-unit'), mq = u && u.textContent.match(/\((\d+)\s*x/i), q = mq ? +mq[1] : 1;
+      var mk = td.textContent.match(/R\$\s*([\d.]+,\d{2})\s*no cart/i), k = mk ? +mk[1].replace(/\./g, '').replace(',', '.') : 0;
+      info.push({td: td, pct: pct, base: base, q: q, k: k}); if (pct) soma[base] = (soma[base] || 0) + q;
+    });
+    info.forEach(function(o){
+      var v = o.td.querySelector('.cw-l2v');
+      if (!o.pct || !o.k || (soma[o.base] || 0) < 2) { o.td.classList.remove('cw-l2on'); if (v) v.remove(); return; }
+      var f = Math.round(o.k * (1 - o.pct / 100) * 0.94 * 100) / 100, cada = Math.round(f / o.q * 100) / 100;
+      var h = brl(f) + ' no Pix<small>ou crédito à vista</small><em>' + (o.q > 1 ? o.q + 'x ' + brl(cada) + ', ' : '') + 'com o levando 2</em>';
+      if (!v) { v = document.createElement('span'); v.className = 'cw-l2v'; o.td.appendChild(v); }
+      if (v.innerHTML !== h) v.innerHTML = h;
+      o.td.classList.add('cw-l2on');
+    });
+  }
+  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { linhas(); } catch(e){} try { credito(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
   setInterval(function(){ confere(); esconde(); try { cupom(); pix(); combina(); credito(); } catch(e){} }, 800);
   esconde(); confere();
 })(); } catch (e) {}
