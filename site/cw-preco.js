@@ -1575,7 +1575,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
      Com levando 2 (desconto progressivo 32, 34, 36) mostra o total já com o desconto, na conta da Tray: (cartão − desconto) − 6%. */
   var L2P = {"6694": [95.64, 11.13], "6696": [308.40, 3.45], "6700": [202.02, 5.27]}, L2D = 0, L2T = 0, L2Q = {}, L2N = [[/Hit Protein/i, "6694"], [/Tasty Iso \(/i, "6696"], [/Tasty Whey/i, "6700"]];
   /* 19/12 10h30: com o levando 2 o carrinho mostra direto o valor final (linha e total), sem o valor sem desconto antes */
-  st.textContent += 'td.cw-l2r .cw-pix-valor,td.cw-l2r .cw-pix-txt{display:none!important}.cw-l2rv{display:block;color:#1a7f1a;font-weight:700;font-size:14px;line-height:1.25}.cw-l2rv small{display:block;font-size:11px;font-weight:400;color:#555}.cw-l2f .cw-pix-total,.cw-l2f .cw-pix-cartao{display:none!important}.cw-l2f #cw-l2-tot{font-size:18px;margin:0}.cw-l2f #cw-l2-tot small{display:block;font-size:12px;font-weight:400;color:#555}';
+  st.textContent += 'td.cw-l2r .cw-pix-valor,td.cw-l2r .cw-pix-txt{display:none!important}.cw-l2rv{display:block;color:#1a7f1a;font-weight:700;font-size:14px;line-height:1.25}.cw-l2rv small{display:block;font-size:11px;font-weight:400;color:#555}.cw-l2f .cw-pix-total,.cw-l2f .cw-pix-cartao{display:none!important}.cw-l2f #cw-l2-tot,.cw-l2f #cw-l2-tot2{font-size:18px;margin:0;font-weight:700;color:#1a7f1a;text-align:right}.cw-l2f #cw-l2-tot2 small{display:block;font-size:12px;font-weight:400;color:#555}.cw-l2r .cw-pix-cartao{display:none!important}.cw-l2f #cw-l2-tot small{display:block;font-size:12px;font-weight:400;color:#555}';
   st.textContent += 'tr.cw-ps-it .cw-pix-txt:after,html.cw-psab-todos .cart-preview-footer .cw-pix-total:after{content:" ou cr\\E9 dito \\E0  vista"}#cw-l2-tot{margin:6px 0 0;font-size:13px;font-weight:700;color:#1a7f1a;text-align:right}';
   function l2conta(L){
     var D = 0, Q = {}; L.forEach(function(x){ var k = String(x.Cart.product_id); if (L2P[k]) Q[k] = (Q[k] || 0) + (+x.Cart.quantity || 0); }); /* a Tray soma os sabores do mesmo produto */ Object.keys(Q).forEach(function(k){ var p = L2P[k]; if (Q[k] >= 2) D += Math.round(p[0] * Q[k] * p[1]) / 100; });
@@ -1596,6 +1596,30 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       if (!v) { v = document.createElement('span'); v.className = 'cw-l2rv'; var b = td.querySelector('b.block') || td; b.insertBefore(v, b.firstChild); }
       if (v.innerHTML !== h) v.innerHTML = h; td.classList.add('cw-l2r');
     });
+    var sb = document.querySelector('.plugoo-cart-preview-sidebar');
+    if (sb) {
+      [].forEach.call(sb.querySelectorAll('.cart-preview-item'), function(it){
+        var pr = it.querySelector('.price'); if (!pr) return; var v = pr.querySelector('.cw-l2rv'), id = '', nmE = it.querySelector('.name'), nm = nmE ? nmE.textContent : '';
+        if (it.querySelector('a[href*="/promos-de-sabado-do-grupo/"]')) L2N.forEach(function(x){ if (!id && x[0].test(nm)) id = x[1]; });
+        var ca = pr.querySelector('.cw-pix-cartao'), mk = ca && ca.textContent.match(/R\$\s*([\d.]+,\d{2})/), k = mk ? +mk[1].replace(/\./g, '').replace(',', '.') : 0;
+        var qe = it.querySelector('.cart-preview-qtd'), q = qe ? (+qe.textContent.trim() || 1) : 1;
+        if (!id || !L2Q[id] || !k || !L2D) { pr.classList.remove('cw-l2r'); if (v) v.remove(); return; }
+        var f = Math.round(k * q * (1 - L2P[id][1] / 100) * 0.94 * 100) / 100, h = brl2(f) + ' no Pix ou crédito à vista<small>' + (q > 1 ? q + 'x ' + brl2(Math.round(f / q * 100) / 100) + ', ' : '') + 'com o levando 2</small>';
+        if (!v) { v = document.createElement('span'); v.className = 'cw-l2rv'; pr.insertBefore(v, pr.firstChild); }
+        if (v.innerHTML !== h) v.innerHTML = h; pr.classList.add('cw-l2r');
+      });
+      var vl = sb.querySelector('.total .value'), e2 = sb.querySelector('#cw-l2-tot2');
+      if (vl) {
+        var c2 = vl.querySelector('.cw-pix-cartao'), m2 = c2 && c2.textContent.match(/R\$\s*([\d.]+,\d{2})/);
+        if (!L2D || !m2) { vl.classList.remove('cw-l2f'); if (e2) e2.remove(); }
+        else {
+          var C2 = +m2[1].replace(/\./g, '').replace(',', '.'), b2 = Math.round((C2 - L2D) * 100) / 100, p2 = Math.round((b2 - Math.round(b2 * 6) / 100) * 100) / 100;
+          var t2 = brl2(p2) + ' no Pix ou crédito à vista<small>ou ' + brl2(b2) + ' no cartão em até 6x sem juros, já com o levando 2</small>';
+          if (!e2) { e2 = document.createElement('div'); e2.id = 'cw-l2-tot2'; vl.appendChild(e2); }
+          if (e2.innerHTML !== t2) e2.innerHTML = t2; vl.classList.add('cw-l2f');
+        }
+      }
+    }
     if (!sub || !L2D) { if (e) e.remove(); if (sub) sub.classList.remove('cw-l2f'); return; }
     var c = sub.querySelector('.cw-pix-cartao'), m = c && c.textContent.match(/R\$\s*([\d.]+,\d{2})/); if (!m) return;
     var C = +m[1].replace(/\./g, '').replace(',', '.'), b = Math.round((C - L2D) * 100) / 100, px = Math.round((b - Math.round(b * 6) / 100) * 100) / 100;
@@ -1603,7 +1627,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (!e) { e = document.createElement('div'); e.id = 'cw-l2-tot'; sub.appendChild(e); }
     if (e.innerHTML !== t) e.innerHTML = t; sub.classList.add('cw-l2f');
   }
-  try { var mpT = 0; new MutationObserver(function(){ if (mpT) return; mpT = setTimeout(function(){ mpT = 0; try { var ft = document.querySelector('.cart-preview-footer'); if (ft && ft.getClientRects().length && Date.now() - L2T > 1500) chkL2(); modalPix(); } catch(e){} }, 150); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
+  try { var mpT = 0; new MutationObserver(function(){ if (mpT) return; mpT = setTimeout(function(){ mpT = 0; try { var ft = document.querySelector('.cart-preview-footer'), gv = document.querySelector('.plugoo-cart-preview-sidebar .total'); if (((ft && ft.getClientRects().length) || (gv && gv.getClientRects().length)) && Date.now() - L2T > 1500) chkL2(); modalPix(); } catch(e){} }, 150); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
   var l2ult = 0;
   function chkL2(){
     if (Date.now() - l2ult < 1500) return; l2ult = Date.now();
