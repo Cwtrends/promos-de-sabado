@@ -1573,21 +1573,35 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 
   /* 18/12 19h50: janela "Meu Carrinho" depois do Comprar. Produto da promo: "no Pix ou crédito à vista" (CSS, o texto é de outro script).
      Com levando 2 (desconto progressivo 32, 34, 36) mostra o total já com o desconto, na conta da Tray: (cartão − desconto) − 6%. */
-  var L2P = {"6694": [95.64, 11.13], "6696": [308.40, 3.45], "6700": [202.02, 5.27]}, L2D = 0, L2T = 0;
+  var L2P = {"6694": [95.64, 11.13], "6696": [308.40, 3.45], "6700": [202.02, 5.27]}, L2D = 0, L2T = 0, L2Q = {}, L2N = [[/Hit Protein/i, "6694"], [/Tasty Iso \(/i, "6696"], [/Tasty Whey/i, "6700"]];
+  /* 19/12 10h30: com o levando 2 o carrinho mostra direto o valor final (linha e total), sem o valor sem desconto antes */
+  st.textContent += 'td.cw-l2r .cw-pix-valor,td.cw-l2r .cw-pix-txt{display:none!important}.cw-l2rv{display:block;color:#1a7f1a;font-weight:700;font-size:14px;line-height:1.25}.cw-l2rv small{display:block;font-size:11px;font-weight:400;color:#555}.cw-l2f .cw-pix-total,.cw-l2f .cw-pix-cartao{display:none!important}.cw-l2f #cw-l2-tot{font-size:18px;margin:0}.cw-l2f #cw-l2-tot small{display:block;font-size:12px;font-weight:400;color:#555}';
   st.textContent += 'tr.cw-ps-it .cw-pix-txt:after,html.cw-psab-todos .cart-preview-footer .cw-pix-total:after{content:" ou cr\\E9 dito \\E0  vista"}#cw-l2-tot{margin:6px 0 0;font-size:13px;font-weight:700;color:#1a7f1a;text-align:right}';
   function l2conta(L){
     var D = 0, Q = {}; L.forEach(function(x){ var k = String(x.Cart.product_id); if (L2P[k]) Q[k] = (Q[k] || 0) + (+x.Cart.quantity || 0); }); /* a Tray soma os sabores do mesmo produto */ Object.keys(Q).forEach(function(k){ var p = L2P[k]; if (Q[k] >= 2) D += Math.round(p[0] * Q[k] * p[1]) / 100; });
+    L2Q = {}; Object.keys(Q).forEach(function(k){ if (Q[k] >= 2) L2Q[k] = 1; });
     L2D = Math.round(D * 100) / 100; L2T = Date.now(); modalPix();
   }
   function modalPix(){
     [].forEach.call(document.querySelectorAll('tr.cart-preview-item'), function(tr){ if (/Promo de S.{1,2}bado/i.test(tr.textContent) && !tr.classList.contains('cw-ps-it')) tr.classList.add('cw-ps-it'); });
     var sub = document.querySelector('.cart-preview-footer .cart-preview-subtotal'), e = document.getElementById('cw-l2-tot');
-    if (!sub || !L2D) { if (e) e.remove(); return; }
+    function brl2(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+    [].forEach.call(document.querySelectorAll('tr.cart-preview-item'), function(tr){
+      var td = tr.querySelector('.cart-preview-item-price-box'); if (!td) return; var v = td.querySelector('.cw-l2rv'), id = '';
+      if (/Promo de S.{1,2}bado/i.test(tr.textContent)) L2N.forEach(function(x){ if (!id && x[0].test(tr.querySelector('.cart-preview-item-name') ? tr.querySelector('.cart-preview-item-name').textContent : '')) id = x[1]; });
+      var ca = td.querySelector('.cw-pix-cartao'), mk = ca && ca.textContent.match(/R\$\s*([\d.]+,\d{2})/), k = mk ? +mk[1].replace(/\./g, '').replace(',', '.') : 0;
+      var qt = tr.querySelector('.cart-preview-quantity-tag'), q = qt ? (+qt.textContent.trim() || 1) : 1;
+      if (!id || !L2Q[id] || !k || !L2D) { td.classList.remove('cw-l2r'); if (v) v.remove(); return; }
+      var f = Math.round(k * (1 - L2P[id][1] / 100) * 0.94 * 100) / 100, h = brl2(f) + ' no Pix ou crédito à vista<small>' + (q > 1 ? q + 'x ' + brl2(Math.round(f / q * 100) / 100) + ', ' : '') + 'com o levando 2</small>';
+      if (!v) { v = document.createElement('span'); v.className = 'cw-l2rv'; var b = td.querySelector('b.block') || td; b.insertBefore(v, b.firstChild); }
+      if (v.innerHTML !== h) v.innerHTML = h; td.classList.add('cw-l2r');
+    });
+    if (!sub || !L2D) { if (e) e.remove(); if (sub) sub.classList.remove('cw-l2f'); return; }
     var c = sub.querySelector('.cw-pix-cartao'), m = c && c.textContent.match(/R\$\s*([\d.]+,\d{2})/); if (!m) return;
     var C = +m[1].replace(/\./g, '').replace(',', '.'), b = Math.round((C - L2D) * 100) / 100, px = Math.round((b - Math.round(b * 6) / 100) * 100) / 100;
-    var t = 'Com o levando 2: R$ ' + px.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ' no Pix ou crédito à vista';
+    var t = brl2(px) + ' no Pix ou crédito à vista<small>ou ' + brl2(b) + ' no cartão em até 6x sem juros, já com o levando 2</small>';
     if (!e) { e = document.createElement('div'); e.id = 'cw-l2-tot'; sub.appendChild(e); }
-    if (e.textContent !== t) e.textContent = t;
+    if (e.innerHTML !== t) e.innerHTML = t; sub.classList.add('cw-l2f');
   }
   try { var mpT = 0; new MutationObserver(function(){ if (mpT) return; mpT = setTimeout(function(){ mpT = 0; try { var ft = document.querySelector('.cart-preview-footer'); if (ft && ft.getClientRects().length && Date.now() - L2T > 1500) chkL2(); modalPix(); } catch(e){} }, 150); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
   var l2ult = 0;
