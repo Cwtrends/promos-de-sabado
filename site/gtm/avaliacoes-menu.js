@@ -70,3 +70,47 @@ for(var i=0;i<P.length;i++){try{var s=document.createElement("script");s.text=P[
     }, 500);
   })['catch'](function(){});
 })();
+
+/* CW avaliacoes do produto so pelo Lily (18/12/2026): esconde as estrelas e a aba "Avaliacoes" antigas da Tray
+   e coloca as estrelas do Lily embaixo do nome do produto. As 79 notas antigas da Tray foram passadas pro Lily. */
+(function(){
+  if (window.cwLily1812 || /\/checkout|\/admin|\/carrinho/.test(location.pathname)) return; window.cwLily1812 = 1;
+  function css(){
+    if (document.getElementById('cwlily-css')) return;
+    var s = document.createElement('style'); s.id = 'cwlily-css';
+    s.textContent = '.product-tabs a.comments-link-tab,.product-tabs #coments{display:none!important}'
+      + '#idestrelastop.cwlily{display:inline-flex!important;align-items:center;gap:6px;margin:6px 0 4px;font-size:13px;color:#333;cursor:pointer;text-decoration:none}';
+    document.head.appendChild(s);
+  }
+  function arruma(){
+    if (!document.getElementById('form_comprar')) return;
+    css();
+    var aba = document.querySelector('.product-tabs a.comments-link-tab');
+    if (aba && aba.parentNode && aba.parentNode.tagName === 'LI') aba.parentNode.style.display = 'none';
+    var h1 = document.querySelector('h1.product-name') || document.querySelector('h1');
+    if (!h1) return;
+    var tray = null, n = h1;
+    while ((n = n.nextElementSibling)) { if (n.classList && n.classList.contains('product-rating')) { tray = n; break; } }
+    if (tray) tray.style.display = 'none';
+    var lily = document.getElementById('idestrelastop');
+    if (!lily) return;
+    if (/^\s*0 Avalia/.test(lily.textContent || '')) { lily.style.display = 'none'; return; }
+    if (lily.getAttribute('data-cw')) return;
+    lily.setAttribute('data-cw', '1'); lily.className = (lily.className + ' cwlily').trim();
+    var w = document.createTreeWalker(lily, NodeFilter.SHOW_TEXT, null), tn;
+    while ((tn = w.nextNode())) {
+      var m = tn.nodeValue.match(/(\d+)\s*Avalia/);
+      if (m) tn.nodeValue = m[1] === '1' ? '1 avaliação' : m[1] + ' avaliações';
+      else if (/Pergunta|\|/.test(tn.nodeValue)) tn.nodeValue = '';
+    }
+    var ref = tray || h1.nextElementSibling;
+    if (ref && ref.parentNode) ref.parentNode.insertBefore(lily, ref); else h1.parentNode.insertBefore(lily, h1.nextSibling);
+    lily.addEventListener('click', function(e){
+      e.preventDefault();
+      var alvo = document.getElementById('depoimento-review-app');
+      if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  var k = 0, t = setInterval(function(){ arruma(); if (++k > 40) clearInterval(t); }, 500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arruma); else arruma();
+})();
