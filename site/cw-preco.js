@@ -1026,7 +1026,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 (function () {
   if (window.cwKitsProdOn) return; window.cwKitsProdOn = 1; var NK = {};
   if (/\/checkout|\/carrinho|\/loja\/carrinho/.test(location.pathname)) return;
-  var PIX = 0.94, H = 36e5, CATS_FORA = { 452: 1, 464: 1 }, STOP = { de: 1, da: 1, 'do': 1, e: 1, com: 1, em: 1, kit: 1, human: 1, health: 1, nutrition: 1, labs: 1, lab: 1 }, GEN = {}; 'whey protein proteina 100% 900g 1kg 300g 600g refil pote pre treino creatina 3w sache bar barra caixa zero'.split(' ').forEach(function (w) { GEN[w] = 1; });
+  var PIX = 0.94, H = 36e5, CATS_FORA = { 452: 1, 464: 1, 488: 1 }, STOP = { de: 1, da: 1, 'do': 1, e: 1, com: 1, em: 1, kit: 1, human: 1, health: 1, nutrition: 1, labs: 1, lab: 1 }, GEN = {}; 'whey protein proteina 100% 900g 1kg 300g 600g refil pote pre treino creatina 3w sache bar barra caixa zero'.split(' ').forEach(function (w) { GEN[w] = 1; });
   function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function norm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function toks(s) { return norm(s).replace(/[^a-z0-9,% ]+/g, ' ').split(/\s+/).filter(function (t) { return t && !STOP[t]; }); }
@@ -1040,12 +1040,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function pid() { var f = document.getElementById('form_comprar'); var m = f && String(f.getAttribute('action') || '').match(/IdProd=(\d+)/); return m ? m[1] : ''; }
 
   function kits() {
-    return cache('cwKp3_lista', H, function () {
+    return cache('cwKp4_lista', H, function () {
       var pg = [1, 2, 3];
       return Promise.all(pg.map(function (p) { return get('/web_api/products?is_kit=1&available=1&limit=50&page=' + p).catch(function () { return {}; }); })).then(function (rs) {
         var v = [];
         rs.forEach(function (j) { (j.Products || []).forEach(function (x) { var p = x.Product;
-          if (!p || String(p.available) !== '1' || CATS_FORA[p.category_id] || /gr[aá]tis\s*$/i.test(p.name)) return;
+          if (!p || String(p.available) !== '1' || CATS_FORA[p.category_id] || /gr[aá]tis\s*$/i.test(p.name) || /promo de s[aá]bado/i.test(p.name) || /promos-de-sabado/.test(JSON.stringify(p.url || ''))) return;
           var u = (p.url && (p.url.https || p.url.http)) || ''; u = String(u).replace(/^https?:\/\/[^/]+/, '');
           v.push({ id: p.id, br: /brinde\s*$/i.test(p.name), nome: p.name, url: u, pix: pixOf(p), img: (p.ProductImage && p.ProductImage[0] && (p.ProductImage[0].https || p.ProductImage[0].http)) || '' });
         }); });
@@ -1054,7 +1054,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   function comp(k) {
-    return cache('cwKp3_c_' + k.id, 12 * H, function () {
+    return cache('cwKp4_c_' + k.id, 12 * H, function () {
       return get(k.url, 1).then(function (h) {
         var d = new DOMParser().parseFromString(h, 'text/html');
         return [].map.call(d.querySelectorAll('.tray-kit-item'), function (li) {
@@ -1066,10 +1066,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   function avulsoPix(ref, nome) {
-    function pega(j, ok) { var ps = (j.Products || []).map(function (x) { return x.Product; }).filter(function (x) { return x && String(x.is_kit) !== '1'; });
+    function pega(j, ok) { var ps = (j.Products || []).map(function (x) { return x.Product; }).filter(function (x) { return x && String(x.is_kit) !== '1' && String(x.category_id) !== '488' && !/promo de s[aá]bado/i.test(x.name || ''); });
       var p = ps.filter(ok)[0] || (ps.length === 1 ? ps[0] : null); return p ? pixOf(p) : 0; }
     function porNome() { return nome ? get('/web_api/products?name=' + encodeURIComponent(nome)).then(function (j) { return pega(j, function (x) { return norm(x.name).trim() === norm(nome).trim(); }); }) : Promise.resolve(0); }
-    return cache('cwKp3_r_' + (ref || norm(nome).replace(/\W+/g, '')), 3 * H, function () {
+    return cache('cwKp4_r_' + (ref || norm(nome).replace(/\W+/g, '')), 3 * H, function () {
       if (!ref) return porNome();
       return get('/web_api/products?reference=' + encodeURIComponent(ref)).then(function (j) { return pega(j, function (x) { return String(x.reference || '').trim() === ref; }); }).then(function (v) { return v || porNome(); });
     });
