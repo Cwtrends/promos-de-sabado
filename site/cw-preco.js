@@ -2146,3 +2146,21 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ D = d; poe(); }).catch(function(){});
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(poe, 250); }).observe(document.documentElement, {childList:true, subtree:true});
 })();
+
+/* 22/12/2026 · Página do produto: a Tray guarda a página e continua mostrando sabor que já zerou. Aqui o sabor da lista de validade (validades.json, chave v)
+   some se a API pública disser que ele está indisponível. E o "de R$ X" riscado some se for menor ou igual ao preço de hoje. */
+(function(){
+  if (window.cwSaborZeradoOn) return; window.cwSaborZeradoOn = 1;
+  var V = null, S = {};
+  var st = document.createElement('style'); st.textContent = '#form_comprar li.cw-zerado{display:none!important}'; document.head.appendChild(st);
+  function n(t){ var m = String(t || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return m ? +(m[1] + '.' + m[2]) : 0; }
+  function some(li){ if (li.classList.contains('cw-zerado')) return; li.classList.add('cw-zerado');
+    if (li.classList.contains('selecionada')) { var o = document.querySelector('#form_comprar li[data-id]:not(.cw-zerado)'), i = o && (o.querySelector('input') || o); if (i) i.click(); } }
+  function ve(){ var f = document.getElementById('form_comprar'); if (!f) return;
+    if (V) [].forEach.call(f.querySelectorAll('li[data-id]'), function(li){ var id = li.getAttribute('data-id'); if (!V[id]) return;
+      if (S[id] === 0) return some(li); if (S[id] !== undefined) return; S[id] = 1;
+      fetch('/web_api/products/variants/' + id).then(function(r){ return r.json(); }).then(function(d){ if (d && d.Variant && String(d.Variant.available) === '0') { S[id] = 0; ve(); } }).catch(function(){}); });
+    var a = f.querySelector('.new-old-price'), p = f.querySelector('.new-price-avista .price-avista, .price-avista'); if (a && p) { var x = n(a.textContent), y = n(p.textContent), q = x > 0 && y > 0 && x <= y / 0.94 + 0.02; if ((a.style.display === 'none') !== q) a.style.display = q ? 'none' : ''; } }
+  fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){ V = (d && d.v) || {}; ve(); }).catch(function(){});
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(ve, 200); }).observe(document.documentElement, {childList:true, subtree:true}); ve();
+})();
