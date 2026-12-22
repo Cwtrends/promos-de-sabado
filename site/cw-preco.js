@@ -2178,3 +2178,41 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var n = 0, t = setInterval(function () { vai(); if (++n > 12) clearInterval(t); }, 500); vai();
 })();
+
+// Ficha da loja física pro Google (dados estruturados Store), em todas as páginas (22/12)
+(function(){
+  if (window.cwLojaLdOn) return; window.cwLojaLdOn = 1;
+  try {
+    var ld = {
+      "@context": "https://schema.org",
+      "@type": "Store",
+      "@id": "https://www.cwtrends.com.br/#loja",
+      "name": "CwTrends Suplementos",
+      "url": "https://www.cwtrends.com.br/",
+      "image": "https://images.tcdn.com.br/img/img_prod/920697/gold_standard_2_27kg_optimum_nutrition_447_1_c4e8104954e021175a3cc520cc348a62.jpeg",
+      "telephone": "+55 41 99979-8599",
+      "priceRange": "$$",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Av. Anita Garibaldi, 1874, Boa Vista",
+        "addressLocality": "Curitiba",
+        "addressRegion": "PR",
+        "postalCode": "82200-540",
+        "addressCountry": "BR"
+      },
+      "areaServed": { "@type": "City", "name": "Curitiba" },
+      "openingHoursSpecification": [
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "19:00" },
+        { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "15:00" }
+      ],
+      "sameAs": [
+        "https://www.instagram.com/cwtrends_suplementos",
+        "https://www.facebook.com/cwtrends",
+        "https://www.youtube.com/channel/UCODq8wZYkcAEsgpHikdkOWg"
+      ]
+    };
+    var s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'cw-loja-ld';
+    s.text = JSON.stringify(ld);
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
+})();
