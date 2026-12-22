@@ -2155,7 +2155,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var st = document.createElement('style'); st.textContent = '#form_comprar li.cw-zerado{display:none!important}'; document.head.appendChild(st);
   function n(t){ var m = String(t || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return m ? +(m[1] + '.' + m[2]) : 0; }
   function some(li){ if (li.classList.contains('cw-zerado')) return; li.classList.add('cw-zerado');
-    if (li.classList.contains('selecionada')) { var o = document.querySelector('#form_comprar li[data-id]:not(.cw-zerado)'), i = o && (o.querySelector('input') || o); if (i) i.click(); } }
+    var r = li.querySelector('input');
+    if (li.classList.contains('selecionada') || (r && r.checked)) { /* nao escolhe outro sabor pelo cliente: volta pra "Escolha o sabor" */
+      if (r) r.checked = false; li.classList.remove('selecionada', 'cwsel'); var h = document.querySelector('#form_comprar #selectedVariant'), v = document.querySelector('#form_comprar .varTit');
+      if (h) h.value = ''; if (v) v.innerHTML = 'Escolha o <b>sabor</b>'; } }
   function ve(){ var f = document.getElementById('form_comprar'); if (!f) return;
     if (V) [].forEach.call(f.querySelectorAll('li[data-id]'), function(li){ var id = li.getAttribute('data-id'); if (!V[id]) return;
       if (S[id] === 0) return some(li); if (S[id] !== undefined) return; S[id] = 1;
