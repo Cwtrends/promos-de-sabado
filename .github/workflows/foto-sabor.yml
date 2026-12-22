@@ -1,0 +1,21 @@
+name: Mapa da foto por sabor
+on:
+  schedule:
+    - cron: '12,42 11-23,0-2 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mapa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q pillow
+      - run: python3 robos/foto_mapa.py
+      - name: Salva se mudou
+        run: |
+          git config user.name "cw-espelho"
+          git config user.email "cw-espelho@users.noreply.github.com"
+          git add site/sabor/foto.json
+          git diff --cached --quiet || (git commit -m "Mapa da foto por sabor atualizado" && git pull --rebase -q && git push)
