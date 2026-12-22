@@ -1083,7 +1083,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     css.textContent = '#cwkp{margin:10px 0;padding:12px 14px;border:1.5px solid #16a900;border-radius:12px;background:#fff;font-family:inherit;color:#222}' +
       '#cwkp .cwkp-t{font-weight:700;font-size:15px;margin-bottom:8px}#cwkp .cwkp-r{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #eee}' +
       '#cwkp .cwkp-r:first-of-type{border-top:0}#cwkp img{width:52px;height:52px;object-fit:contain;flex:0 0 52px}' +
-      '#cwkp .cwkp-n{font-size:13px;line-height:1.3;font-weight:600}#cwkp .cwkp-s{font-size:12px;color:#555;margin-top:1px}' +
+      '#cwkp .cwkp-n{font-size:13px;line-height:1.3;font-weight:600}#cwkp .cwkp-s{font-size:12px;color:#555;margin-top:1px}#cwkp .cwkp-s.cada{font-size:14px;font-weight:700;color:#111}' +
       '#cwkp .cwkp-p{font-size:13px;margin-top:2px}#cwkp .cwkp-p b{color:#16a900}' +
       '#cwkp a.cwkp-b{margin-left:auto;flex:0 0 auto;background:#111;color:#fff!important;border-radius:8px;padding:9px 14px;font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap}' +
       'a.cw-of-p[href*="/kits-e-combos/"],a.cw-of-p[href*="/kits-promocionais/"]' + lista.map(function (k) { return ',a.cw-of-p[href*="' + String(k.url).replace(/["\\]/g, '') + '"],a.cw-of-p[href$="IdProd=' + (+k.id) + '"]'; }).join('') + '{display:none!important}' +
@@ -1097,7 +1097,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       r.innerHTML = (k.img ? '<img alt="" loading="lazy">' : '') + '<div><div class="cwkp-n"></div>' + (k.obs ? '<div class="cwkp-s"></div>' : '') + '<div class="cwkp-p"></div></div><a class="cwkp-b">Ver kit</a>';
       if (k.img) r.querySelector('img').src = k.img;
       r.querySelector('.cwkp-n').textContent = k.nome;
-      if (k.obs) r.querySelector('.cwkp-s').textContent = k.obs;
+      if (k.obs) { r.querySelector('.cwkp-s').textContent = k.obs; if (k.cada) r.querySelector('.cwkp-s').className = 'cwkp-s cada'; }
       var p = r.querySelector('.cwkp-p'); var b1 = document.createElement('b'); b1.textContent = brl(k.pix) + ' no Pix'; p.appendChild(b1);
       if (k.eco >= 1) p.appendChild(document.createTextNode('. Economiza ' + brl(k.eco)));
       var a = r.querySelector('a'); a.href = k.url;
@@ -1128,15 +1128,18 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
             if (c.k.br && !Object.keys(gift).length) gift[c.it.length - 1] = 1;
             var ib = Object.keys(gift).length ? +Object.keys(gift)[0] : -1;
             var soma = vs.reduce(function (a, b, i) { return gift[i] ? a : a + b; }, 0), falta = vs.some(function (v, i) { return !gift[i] && !v; });
+            /* 22/12: kit de uma linha só (2 potes iguais) não traz a quantidade na página; vem do nome ("Kit 2 ...") */
+            var qn = c.it.length === 1 && (String(c.k.nome).match(/^(?:kit\s+)?([2-6])\s/i) || [])[1], cada = qn ? +qn : 0; if (cada) soma = soma * cada;
             var linhasMeu = c.it.filter(function (x) { return (ref && x.ref === ref) || (x.url && x.url.replace(/\/$/, '') === aqui); });
             var obs = '';
             if (linhasMeu.length === 2) { var a = linhasMeu[0].sab, b = linhasMeu[1].sab; var curta = a.length <= b.length ? a : b, longa = a.length <= b.length ? b : a;
               if (curta.length && curta.length <= 3 && longa.length > curta.length) obs = '1 ' + curta.join(' ou ') + ' + 1 do sabor que você quiser'; }
+            if (cada) obs = brl(Math.round(c.k.pix / cada * 100) / 100) + ' cada';
             if (ib >= 0) { var bn = c.it[ib].nome.replace(/\s*\([^)]*\)/g, '').replace(/\s+-\s+[^-]+$/, '').trim(); obs = (obs ? obs + '. ' : '') + 'Vai ' + bn + ' de brinde'; }
-            return { id: c.k.id, nome: c.k.nome, url: c.k.url, img: c.k.img, pix: c.k.pix, eco: falta ? 0 : eco(soma - c.k.pix), br: ib >= 0, obs: obs };
+            return { id: c.k.id, nome: c.k.nome, url: c.k.url, img: c.k.img, pix: c.k.pix, eco: falta ? 0 : eco(soma - c.k.pix), br: ib >= 0, obs: obs, cada: cada };
           });
         })).then(function (lista) {
-          lista = lista.filter(function (k) { return k.eco >= 1 || k.br; }).sort(function (a, b) { return b.eco - a.eco; }).slice(0, 4);
+          lista = lista.filter(function (k) { return k.eco >= 1 || k.br; }).sort(function (a, b) { return (b.cada ? 1 : 0) - (a.cada ? 1 : 0) || b.eco - a.eco; }).slice(0, 4);
           if (lista.length) desenha(lista, me.name);
         });
       });
