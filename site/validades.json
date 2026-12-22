@@ -1,5 +1,5 @@
 {
- "_obs": "Validade mais próxima dos sabores em Validade Curta (categoria 466). Fonte: Recebimento CW (contagens). v = variação, p = produto sem sabor.",
+ "_obs": "Validade mais próxima dos sabores em Validade Curta (categoria 466). Fonte: Recebimento CW (contagens). v = variação, p = produto sem sabor. c = só o selo no card da listagem (produto normal que está inteiro em validade curta).",
  "v": {
   "5564": "02/27",
   "5592": "01/27",
@@ -12,6 +12,10 @@
   "6686": "02/27",
   "6688": "02/27",
   "6682": "01/27",
-  "6760": "02/27"
+  "6760": "02/27",
+  "6680": "03/27"
+ },
+ "c": {
+  "2400": "02/27"
  }
 }

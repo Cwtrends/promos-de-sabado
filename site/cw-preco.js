@@ -2133,3 +2133,16 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       document.body.appendChild(n); document.title = 'Comprar · Painel CW'; }
   }, 150);
 })();
+
+/* 22/12/2026 · Selo "Validade MM/AAAA" na foto do card (categoria, busca, home), em cima da foto pra não empurrar o preço. Datas em site/validades.json (p e c). */
+(function(){
+  if (window.cwValCardOn) return; window.cwValCardOn = 1;
+  var D = null, st = document.createElement('style');
+  st.textContent = 'div.product .image{position:relative}.cw-vcard{position:absolute;left:8px;top:8px;z-index:3;font-size:11px;font-weight:700;line-height:1.2;color:#fff;background:#C2410C;border-radius:5px;padding:3px 7px;pointer-events:none}@media(max-width:768px){.cw-vcard{font-size:10px;left:5px;top:5px;padding:2px 5px}}';
+  document.head.appendChild(st);
+  function poe(){ if (!D) return; [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]:not([data-cwvcd])'), function(c){
+    var i = c.getAttribute('data-ga4-id'), dt = (D.p && D.p[i]) || (D.c && D.c[i]), im = c.querySelector('.image'); if (!im) return; c.setAttribute('data-cwvcd', '1'); if (!dt) return;
+    var s = document.createElement('span'); s.className = 'cw-vcard'; s.textContent = 'Validade ' + dt.replace('/', '/20'); im.appendChild(s); }); }
+  fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : null; }).then(function(d){ D = d; poe(); }).catch(function(){});
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(poe, 250); }).observe(document.documentElement, {childList:true, subtree:true});
+})();
