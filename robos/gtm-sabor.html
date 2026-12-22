@@ -48,7 +48,9 @@
     if (/[?&]variant_id=/.test(location.search)) return;
     var pidEl = form.querySelector('[data-product-id]'); var pid = pidEl && pidEl.getAttribute('data-product-id');
     function clica(vid) {
-      var li = (vid && lis.filter(function (x) { var i = x.querySelector('input'); return i && i.value === String(vid); })[0]) || lis[0];
+      var li = (vid && lis.filter(function (x) { var i = x.querySelector('input'); return i && i.value === String(vid); })[0]) || (lis.length === 1 ? lis[0] : null);
+      /* 22/12: sabor da foto zerou ou produto sem mapa: nao marca nada, o cliente escolhe */
+      if (!li) { tit.innerHTML = 'Escolha o <b>sabor</b>'; return; }
       esperaDe.then(function () { window.cwSabDe(); var lb = li.querySelector('label'); if (lb) lb.click(); marca(li); });
     }
     var feito = 0, timer = setTimeout(function () { if (!feito) { feito = 1; clica(null); } }, 2500);

@@ -2164,3 +2164,14 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){ V = (d && d.v) || {}; ve(); }).catch(function(){});
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(ve, 200); }).observe(document.documentElement, {childList:true, subtree:true}); ve();
 })();
+
+/* 22/12: ficha rapida da descricao com a foto principal de hoje (a da descricao ficava no sabor antigo, ate zerado) */
+(function () {
+  if (window.cwFichaFotoOn) return; window.cwFichaFotoOn = 1;
+  function vai() {
+    var og = document.querySelector('meta[property="og:image"]'), im = document.querySelector('.cwb-fx-i img');
+    if (!og || !og.content || !im || !document.querySelector('.product-form .product-variants .lista_radios li')) return;
+    if (im.src !== og.content && /img_prod/.test(og.content)) { im.removeAttribute('srcset'); im.src = og.content; }
+  }
+  var n = 0, t = setInterval(function () { vai(); if (++n > 12) clearInterval(t); }, 500); vai();
+})();
