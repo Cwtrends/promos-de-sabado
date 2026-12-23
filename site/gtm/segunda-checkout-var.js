@@ -129,8 +129,26 @@ try { (function(){
       o.td.classList.add('cw-l2on');
     });
   }
-  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { linhas(); } catch(e){} try { credito(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
-  setInterval(function(){ confere(); esconde(); try { cupom(); pix(); combina(); credito(); } catch(e){} }, 800);
+  /* 23/12 · recesso até 05/01: Correios e Olist contavam o prazo a partir de hoje (pedido 61646). Mostra que sai em 05/01. Apagar depois de 05/01. */
+  function recesso(){
+    if (Date.now() >= Date.UTC(2027, 0, 5, 3)) return;
+    [].forEach.call(document.querySelectorAll('.ch-shipping-card'), function(c){
+      if (!/Correios|SEDEX|PAC|Olist|Jadlog|Loggi/i.test(c.getAttribute('data-checkout-shipping-name') || '')) return;
+      [].forEach.call(c.querySelectorAll('*'), function(e){
+        if (e.children.length || e.className === 'cw-rec') return;
+        var t = e.textContent, m = t.match(/em at. (\d+) dias? .teis/i), p = t.match(/Previsto para (\d\d)\/(\d\d)\/(\d{4})/i), d = m ? +m[1] : 0;
+        if (p) { var a = new Date(), f = new Date(+p[3], p[2] - 1, +p[1]); a.setHours(0, 0, 0, 0); while (a < f && d < 60) { a.setDate(a.getDate() + 1); if (a.getDay() % 6 && !/^(25\/12|1\/1)$/.test(a.getDate() + '/' + (a.getMonth() + 1))) d++; } }
+        if (!d) return;
+        var n = e.nextElementSibling, x = 'Sai em 05/01, depois do recesso da loja. Chega em até ' + d + (d > 1 ? ' dias úteis' : ' dia útil') + ' a partir daí.';
+        if (!n || n.className !== 'cw-rec') { n = document.createElement(e.tagName); n.className = 'cw-rec'; e.parentNode.insertBefore(n, e.nextSibling); }
+        if (n.textContent !== x) n.textContent = x;
+        e.style.display = 'none';
+      });
+    });
+    [].forEach.call(document.querySelectorAll('#cw-prazo div'), function(e){ if (!e.children.length && /vale o prazo do frete que voc. escolheu\.$/.test(e.textContent)) e.textContent = 'Outras cidades: vale o prazo do frete que você escolheu, contado a partir de 05/01.'; });
+  }
+  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { recesso(); } catch(e){} try { linhas(); } catch(e){} try { credito(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
+  setInterval(function(){ confere(); esconde(); try { recesso(); cupom(); pix(); combina(); credito(); } catch(e){} }, 800);
   esconde(); confere();
 })(); } catch (e) {}
 return "ok";
