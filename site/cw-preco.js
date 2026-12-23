@@ -17,6 +17,20 @@
   vai(); document.addEventListener('DOMContentLoaded', vai); setInterval(vai, 30000);
 })();
 
+/* 23/12/2026 (ok do Juliano 12h13): Google. 1) busca interna, "sem resultados" e promo de sábado do grupo ficam fora do Google; 2) texto principal da home diz "Suplementos em Curitiba". */
+(function(){
+  if (window.cwGoogleOn) return; window.cwGoogleOn = 1;
+  try {
+    if (/^\/(loja\/busca\.php|sem-resultados-na-busca|promos-de-sabado-do-grupo)/.test(location.pathname)) {
+      var m = document.querySelectorAll('meta[name="robots"]'); [].forEach.call(m, function(x){ x.setAttribute('content', 'noindex,follow'); });
+      if (!m.length) { var n = document.createElement('meta'); n.name = 'robots'; n.content = 'noindex,follow'; document.head.appendChild(n); }
+    }
+    if (location.pathname === '/') {
+      var h = function(){ var e = document.querySelector('h1.title-store'); if (e) e.textContent = 'CwTrends Suplementos em Curitiba'; };
+      h(); document.addEventListener('DOMContentLoaded', h);
+    }
+  } catch (e) {}
+})();
 /* 12/12 guarda: o arquivo pode ser chamado pelo tema e pelo GTM; roda uma vez só */
 if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
 /* 19/12 09h40: produto da promo de sábado NÃO aparece fora da página do grupo (busca, vitrines, sugestões). Carrinho e checkout continuam normais. */
