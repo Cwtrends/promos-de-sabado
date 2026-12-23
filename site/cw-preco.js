@@ -2500,3 +2500,14 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (/^\/(checkout|admin)/.test(location.pathname) || /[?&]pedidoscw/.test(location.search)) return;
   var s = document.createElement('script'); s.src = 'https://cwtrends.github.io/promos-de-sabado/site/cw-melhorias.js?v=' + Math.floor(Date.now() / 6e4); document.head.appendChild(s);
 })();
+
+/* 23/12 (Juliano, bio do recesso): página /links, que abre pelo link da bio. No recesso não promete entrega no dia; o botão da Black Week (acabou) vira Ofertas. */
+(function(){
+  if (!/^\/links\/?$/.test(location.pathname)) return;
+  function ajusta(){
+    var s = document.querySelector('.cwl .sub'), r = window.cwRecesso && window.cwRecesso();
+    if (s && (r === 'B' || r === 'H') && !s.cwR) { s.cwR = 1; s.textContent = 'Loja em recesso até 04/01. O site está aberto e os pedidos saem a partir de 05/01.'; }
+    [].forEach.call(document.querySelectorAll('.cwl a.dest'), function(a){ if (!/black/i.test(a.textContent)) return; a.href = '/ofertas'; a.textContent = '🔥 Ofertas do site'; });
+  }
+  ajusta(); if (document.readyState === 'loading') { var o = new MutationObserver(ajusta); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ ajusta(); o.disconnect(); }); }
+})();
