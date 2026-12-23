@@ -31,6 +31,9 @@ try { (function(){
     d.addEventListener('click', vai); d.addEventListener('keydown', vai); c.appendChild(d);
   }
   function tela(t){ if (D.getElementById('cwvp-v')) return; var v = D.createElement('div'); v.id = 'cwvp-v'; v.textContent = t; D.body.appendChild(v); }
+  /* a Tray às vezes abre a parte no carrinho: passa direto pro pagamento */
+  var pulou = 0;
+  function pula(){ if (!/^\/checkout\/cart/.test(location.pathname) || !g() || !/Parte do pagamento no/i.test(D.body.innerText)) return false; if (Date.now() - pulou < 5000) return true; var b = [].filter.call(D.querySelectorAll('button,a'), function(x){ return /^\s*Continuar\s*$/.test(x.textContent) && !x.disabled; })[0]; if (b) { tela(g().f === 'C' ? 'Abrindo o cart\u00e3o...' : 'Abrindo o Pix...'); pulou = Date.now(); b.click(); setTimeout(function(){ var v = D.getElementById('cwvp-v'); if (v && !saiu) v.remove(); }, 7000); } return true; }
   var clicou = 0, saiu = 0;
   function partes(f){
     var o = g(), a = grupo('pix'), b = grupo('bank_billet') || grupo('bank-billet'), i = D.querySelector('input[name="payment_method_id"][id$="-card"]'), c = i ? i.closest('header') : null;
@@ -52,7 +55,7 @@ try { (function(){
     });
   }
   setInterval(function(){ try { oferta(); } catch(e){} }, 400);
-  setInterval(function(){ try { var f = parte(); if (f) partes(f); else if (ABERTO && !/^#finaliza/.test(location.hash)) opcao(); } catch(e){} }, 500);
+  setInterval(function(){ try { if (pula()) return; var f = parte(); if (f) partes(f); else if (ABERTO && !/^#finaliza/.test(location.hash)) opcao(); } catch(e){} }, 500);
 })(); } catch(e){}
 return '1';
 }
