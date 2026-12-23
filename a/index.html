@@ -1,0 +1,8 @@
+<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Favoritos</title>
+<style>body{font:17px/1.5 system-ui,Arial,sans-serif;margin:0;padding:36px 20px;background:#f7faf0;color:#1b1b1b;text-align:center}h1{font-size:24px;margin:0 0 6px}p{margin:0 auto 26px;max-width:520px;color:#444}.l{display:flex;gap:34px;justify-content:center;flex-wrap:wrap}.l div{width:130px}.l a{display:block;width:110px;height:110px;margin:0 auto 8px;background-size:100%;border-radius:18px;text-decoration:none;cursor:grab;overflow:hidden;color:transparent}b{font-weight:600}</style></head><body>
+<h1>Arrasta cada quadrado pra barra de favoritos</h1><p>Eles entram sem nome. Depois de soltar os três, clica uma vez em cada um pra aparecer o ícone.</p><div class="l" id="l"></div>
+<script>
+/* Ajuda pra pôr os atalhos na barra (23/12/2026). Os códigos das mesas vêm no # do endereço. O texto do link é um caractere invisível, pra o favorito entrar sem nome. */
+var c=location.hash.slice(1).split('.'),n=[['dia','Promo do dia'],['atacado','Atacado'],['sabado','Sábado']];
+if(c.length===3&&c.every(function(x){return /^[A-Za-z0-9]{18,26}$/.test(x)}))n.forEach(function(x,i){var d=document.createElement('div'),a=document.createElement('a');a.href=x[0]+'.html#'+c[i];a.textContent='\u2800';a.setAttribute('aria-label',x[1]);a.style.backgroundImage='url('+x[0]+'.png)';a.onclick=function(e){e.preventDefault()};var b=document.createElement('b');b.textContent=x[1];d.appendChild(a);d.appendChild(b);document.getElementById('l').appendChild(d)});else document.getElementById('l').textContent='Falta o código no endereço.';
+</script></body></html>
