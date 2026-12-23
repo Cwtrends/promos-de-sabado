@@ -37,16 +37,23 @@ try { (function(){
     /* na 1ª abertura a Tray cai no carrinho e perde o número do pedido; abrindo o mesmo link de novo, vai direto e com o número */
     if (o.u && !(o.re > 1)) { o.re = (o.re || 0) + 1; try { localStorage.setItem('cwVP', JSON.stringify(o)); } catch(e){} location.href = o.u; return true; }
     var b = [].filter.call(D.querySelectorAll('button,a'), function(x){ return /^\s*Continuar\s*$/.test(x.textContent) && !x.disabled; })[0]; if (b) b.click(); setTimeout(function(){ var v = D.getElementById('cwvp-v'); if (v && !saiu) v.remove(); }, 7000); return true; }
-  var clicou = 0, saiu = 0, ultc = 0;
+  var clicou = 0, saiu = 0, ultc = 0, fim = 0, ini = Date.now();
+  /* no Pix a tela fica coberta com "Gerando o seu Pix"; se a Tray pedir "N\u00e3o sou um rob\u00f4", descobre */
+  function robo(){ var o = g(), v = D.getElementById('cwvp-v'), c = [].some.call(D.querySelectorAll('iframe[src*="recaptcha"]'), function(i){ var b = i.getBoundingClientRect(); return !i.closest('.grecaptcha-badge') && b.width > 200 && b.height > 60 && b.top > -50 && getComputedStyle(i).visibility !== 'hidden'; }); if (saiu) return; if (o && o.f === 'P' && !c && Date.now() - ini < 20000 && !/^#finaliza/.test(location.hash)) tela('Gerando o seu Pix de ' + brl(o.p) + '...'); else if (v) v.remove(); }
   function partes(f){
     var o = g(), a = grupo('pix'), b = grupo('bank_billet') || grupo('bank-billet'), i = D.querySelector('input[name="payment_method_id"][id$="-card"]'), c = i ? i.closest('header') : null;
-    H.classList.add('cwvp'); some();
+    H.classList.add('cwvp'); some(); robo();
+    /* só o que importa: some dados pessoais, endereço, lista do item e linhas que confundem (já vão preenchidos) */
+    if (!/^#finaliza/.test(location.hash)) { [].forEach.call(D.querySelectorAll('.step'), function(x){ if (x.id !== 'payment' && !x.querySelector('#payment') && !x.contains(D.getElementById('finalize-order'))) x.setAttribute('data-cwvp-x', '1'); }); var tb = D.querySelector('table.ch-products'); if (tb) { tb.setAttribute('data-cwvp-x', '1'); var ti = tb.previousElementSibling; if (ti && /Produtos/.test(ti.textContent)) ti.setAttribute('data-cwvp-x', '1'); }
+      [].forEach.call(D.querySelectorAll('div,p,span,tr,small,li'), function(e){ if (e.children.length < 4 && e.textContent.length < 90 && (/^\s*Frete\s*a calcular/.test(e.textContent) || (f === 'C' ? /^\s*(em at\u00e9 \dx sem juros, )?ou R\$ [\d.,]+ no Pix/.test(e.textContent) : /^\s*ou R\$ [\d.,]+ no cart/.test(e.textContent)))) e.setAttribute('data-cwvp-x', '1'); }); }
     [].forEach.call(D.querySelectorAll('[data-test="payment-groups"] header.ch-payment-group'), function(h){ var bom = f === 'P' ? h === a : h !== a && h !== b && !!h.querySelector('[id$="-card"]'); if (bom) h.removeAttribute('data-cwvp-x'); else h.setAttribute('data-cwvp-x', '1'); });
     [].forEach.call(D.querySelectorAll('.step, .ch-payment-step'), function(x){ if (x.id !== 'payment' && /produto \u00e9 digital/i.test(x.textContent) && !x.querySelector('#payment')) x.setAttribute('data-cwvp-x', '1'); });
-    var pg = D.getElementById('payment'); if (pg && !D.getElementById('cwvp-b') && o) { var n = D.createElement('div'); n.id = 'cwvp-b'; n.innerHTML = f === 'C' ? '<b>Parte 1 de 2: ' + brl(o.c) + ' no cart\u00e3o</b>Depois vem o Pix de ' + brl(o.p) + '.' : '<b>Parte 2 de 2: ' + brl(o.p) + ' no Pix</b>Clica em Finalizar pedido e o c\u00f3digo aparece.'; pg.parentNode.insertBefore(n, pg); }
+    var pg = D.getElementById('payment'); if (pg && !D.getElementById('cwvp-b') && o) { var n = D.createElement('div'); n.id = 'cwvp-b'; n.innerHTML = f === 'C' ? '<b>Parte 1 de 2: ' + brl(o.c) + ' no cart\u00e3o</b>Depois vem o Pix de ' + brl(o.p) + '.' : '<b>Parte 2 de 2: ' + brl(o.p) + ' no Pix</b>O c\u00f3digo aparece em seguida.'; pg.parentNode.insertBefore(n, pg); }
     var alvo = f === 'P' ? a : c; if (alvo && clicou < 4 && !/selected|active/.test(alvo.className) && Date.now() - ultc > 3000) { clicou++; ultc = Date.now(); (alvo.querySelector('h3') || alvo).click(); }
+    /* Pix: finaliza sozinho, o cliente só vê o código */
+    var fz = D.getElementById('finalize-order'); if (f === 'P' && o && a && /selected|active/.test(a.className) && fz && !fz.disabled && !fim && !/^#finaliza/.test(location.hash)) { fim = 1; setTimeout(function(){ fz.click(); }, 500); }
     /* terminou: volta pra nossa página, que mostra o próximo passo */
-    if (/^#finaliza/.test(location.hash) && o && !saiu) { var t = D.body.innerText; if (/n\u00e3o aprovado|tente novamente|Tentar novamente/i.test(t)) return; if (/N\u00famero do pedido|Pagamento confirmado|Recebemos o seu pedido/i.test(t)) { saiu = 1; tela(f === 'C' ? 'Cart\u00e3o recebido. Abrindo o Pix...' : 'Abrindo o seu Pix...'); setTimeout(function(){ location.href = PAG + '?n=' + o.n + '&k=' + encodeURIComponent(o.k); }, 1800); } }
+    if (/^#finaliza/.test(location.hash) && o && !saiu) { var t = D.body.innerText; if (/n\u00e3o aprovado|tente novamente|Tentar novamente/i.test(t)) return; if (/N\u00famero do pedido|Pagamento confirmado|Recebemos o seu pedido/i.test(t)) { saiu = 1; try { o.fim = f; o.tf = Date.now(); localStorage.setItem('cwVP', JSON.stringify(o)); } catch(e){} tela(f === 'C' ? 'Confirmando o cart\u00e3o...' : 'Abrindo o seu Pix...'); setTimeout(function(){ location.href = PAG + '?n=' + o.n + '&k=' + encodeURIComponent(o.k); }, 900); } }
   }
   /* oferta "Aproveite para incluir no seu pedido": "Escolha o sabor" e nada de sabor indispon\u00edvel (Juliano 22/12) */
   function oferta(){
