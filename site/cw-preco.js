@@ -43,6 +43,33 @@
     }).catch(function(){});
   } catch (e) {}
 })();
+/* 23/12/2026: título "suplementos em Curitiba" visível na home. PRÉVIA: só aparece com ?cwh1=1, 2 ou 3. Sem o parâmetro, nada muda. */
+(function(){
+  try {
+    if (location.pathname !== '/' || window.cwH1On) return;
+    var q = /[?&]cwh1=([123])/.exec(location.search), modo = q ? q[1] : ''; if (!modo) return; window.cwH1On = modo;
+    var css = '.cwh1{font-family:Montserrat,sans-serif;box-sizing:border-box;margin:0 auto;padding:22px 16px 20px;max-width:1240px;text-align:center;background:#fff}' +
+      '.cwh1 h1{margin:0;font-size:24px;line-height:1.2;font-weight:800;color:#111;letter-spacing:-.3px}' +
+      '.cwh1 p{margin:6px 0 0;font-size:14px;line-height:1.45;font-weight:500;color:#555}' +
+      '.cwod .cwh1{background:none;text-align:left;padding:4px 0 16px;max-width:none}.cwod .cwh1 h1{color:#fff}.cwod .cwh1 p{color:#bdbdbd}' +
+      '#cwav-home .cwav-h h1{display:inline;margin:0;font:inherit;font-weight:800;color:inherit}' +
+      '@media(max-width:767px){.cwh1{padding:18px 16px 16px}.cwh1 h1{font-size:20px}.cwh1 p{font-size:13px}}';
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var velho = function(){ var v = document.querySelector('h1.title-store'); if (v) { var n = document.createElement('span'); n.className = v.className; n.textContent = v.textContent; n.style.display = 'none'; v.parentNode.replaceChild(n, v); } };
+    var bloco = function(t, d){ var e = document.createElement('section'); e.className = 'cwh1'; e.innerHTML = '<h1>' + t + '</h1><p>' + d + '</p>'; return e; };
+    var fez = 0, tenta = function(){
+      if (fez) return;
+      var od = document.querySelector('main .cwod');
+      if (modo === '1' && od) { od.parentNode.insertBefore(bloco('Suplementos em Curitiba', 'Whey, creatina, pré treino e vitaminas. No site e na Av. Anita Garibaldi, 1874.'), od); fez = 1; }
+      if (modo === '2' && od && od.firstElementChild) { var alvo = od.firstElementChild; alvo = alvo.children.length > 1 ? alvo : od; alvo.insertBefore(bloco('Suplementos em Curitiba', 'Whey, creatina, pré treino e vitaminas. No site e na Av. Anita Garibaldi, 1874.'), alvo.firstChild); fez = 1; }
+      if (modo === '3') { var a = document.querySelector('#cwav-home .cwav-h > b'); if (a) { var h = document.createElement('h1'); h.textContent = 'Loja de suplementos em Curitiba'; a.parentNode.replaceChild(h, a); fez = 1; } }
+      if (fez) { velho(); if (ob) ob.disconnect(); }
+    };
+    var ob = window.MutationObserver ? new MutationObserver(tenta) : null;
+    if (ob) { ob.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(function(){ ob.disconnect(); }, 20000); }
+    tenta();
+  } catch (e) {}
+})();
 /* 12/12 guarda: o arquivo pode ser chamado pelo tema e pelo GTM; roda uma vez só */
 if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
 /* 19/12 09h40: produto da promo de sábado NÃO aparece fora da página do grupo (busca, vitrines, sugestões). Carrinho e checkout continuam normais. */
