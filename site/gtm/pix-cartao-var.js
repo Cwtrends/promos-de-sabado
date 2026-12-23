@@ -7,7 +7,7 @@ try { (function(){
   try { var q = /[?&]cwvp=([01])/.exec(location.search); if (q) localStorage.setItem('cwVpT', q[1]); if (!ABERTO && localStorage.getItem('cwVpT') === '1') ABERTO = 1; } catch(e){}
   if (!/^\/checkout/.test(location.pathname)) return;
   var s = D.createElement('style');
-  s.textContent = '#cwvp-op{cursor:pointer}#cwvp-op .ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#F1F3EE;color:#157a0c;font-weight:800;font-size:12px;margin-right:4px;flex:none}'
+  s.textContent = '#cwvp-op{cursor:pointer}#cwvp-op .ic{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;line-height:36px;text-align:center;justify-content:center;background:#F1F3EE;color:#157a0c;font-weight:800;font-size:12px;margin-right:4px;flex:none}'
    + 'html.cwvp #order-bump-widget,html.cwvp .ch-coupon-form,html.cwvp #coupon-form,html.cwvp [data-cwvp-x]{display:none!important}'
    + '#cwvp-b{background:#111;color:#fff;border-radius:12px;padding:14px 16px;margin:0 0 14px;font-size:15px;line-height:1.4}#cwvp-b b{display:block;font-size:17px;margin-bottom:2px}'
    + '#cwvp-v{position:fixed;inset:0;background:rgba(255,255,255,.96);z-index:99999;display:flex;align-items:center;justify-content:center;font:bold 20px Arial;color:#111;text-align:center;padding:20px}';
@@ -42,6 +42,16 @@ try { (function(){
     /* terminou: volta pra nossa página, que mostra o próximo passo */
     if (/^#finaliza/.test(location.hash) && o && !saiu) { var t = D.body.innerText; if (/n\u00e3o aprovado|tente novamente|Tentar novamente/i.test(t)) return; if (/N\u00famero do pedido|Pagamento confirmado|Recebemos o seu pedido/i.test(t)) { saiu = 1; tela(f === 'C' ? 'Cart\u00e3o recebido. Abrindo o Pix...' : 'Abrindo o seu Pix...'); setTimeout(function(){ location.href = PAG + '?n=' + o.n + '&k=' + encodeURIComponent(o.k); }, 1800); } }
   }
+  /* oferta "Aproveite para incluir no seu pedido": "Escolha o sabor" e nada de sabor indispon\u00edvel (Juliano 22/12) */
+  function oferta(){
+    [].forEach.call(D.querySelectorAll('#order-bump-widget .ob-variations'), function(v){
+      var l = v.querySelector('legend'), s = v.querySelector('select'), b = v.querySelector('label'), nome = b ? b.textContent.trim().toLowerCase() : 'sabor', t = /tamanho|cor/.test(nome) ? (nome === 'cor' ? 'Escolha a cor' : 'Escolha o tamanho') : 'Escolha o sabor';
+      if (l && l.textContent !== t) l.textContent = t; if (b && b.style.display !== 'none') b.style.display = 'none';
+      if (s) { [].slice.call(s.options).forEach(function(o){ if (/indispon/i.test(o.textContent)) o.remove(); else if (/^\s*Selecione/.test(o.textContent)) o.textContent = t; }); if (s.options.length < 2) { var c = v.closest('.ob-card'); if (c) c.style.display = 'none'; } }
+      var p = v.parentNode; [].forEach.call(p.querySelectorAll('p,span,small,div'), function(e){ if (!e.children.length && /^\s*Selecione uma varia/.test(e.textContent)) e.textContent = t + ' pra adicionar.'; });
+    });
+  }
+  setInterval(function(){ try { oferta(); } catch(e){} }, 400);
   setInterval(function(){ try { var f = parte(); if (f) partes(f); else if (ABERTO && !/^#finaliza/.test(location.hash)) opcao(); } catch(e){} }, 500);
 })(); } catch(e){}
 return '1';
