@@ -43,11 +43,11 @@
     }).catch(function(){});
   } catch (e) {}
 })();
-/* 23/12/2026: título "suplementos em Curitiba" visível na home. PRÉVIA: só aparece com ?cwh1=1, 2 ou 3. Sem o parâmetro, nada muda. */
+/* 23/12/2026: título "suplementos em Curitiba" visível na home. No ar a opção 3 (ok do Juliano 23/12 16h03). As outras: ?cwh1=1 ou 2. */
 (function(){
   try {
     if (location.pathname !== '/' || window.cwH1On) return;
-    var q = /[?&]cwh1=([123])/.exec(location.search), modo = q ? q[1] : ''; if (!modo) return; window.cwH1On = modo;
+    var q = /[?&]cwh1=([123])/.exec(location.search), modo = q ? q[1] : '3'; window.cwH1On = modo;
     var css = '.cwh1{font-family:Montserrat,sans-serif;box-sizing:border-box;margin:0 auto;padding:22px 16px 20px;max-width:1240px;text-align:center;background:#fff}' +
       '.cwh1 h1{margin:0;font-size:24px;line-height:1.2;font-weight:800;color:#111;letter-spacing:-.3px}' +
       '.cwh1 p{margin:6px 0 0;font-size:14px;line-height:1.45;font-weight:500;color:#555}' +
