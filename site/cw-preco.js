@@ -2079,7 +2079,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 (function(){
   if (window.cwCatTopoOn) return; window.cwCatTopoOn = 1;
   var T = {
-    '/whey-protein/proteina-zero-lactose': 'Pra quem passa mal com leite e não quer ficar sem proteína. Aqui tem whey zero lactose e proteína da carne, que não leva leite. Se a restrição for alergia, confira o rótulo de cada um.',
+    '/whey-protein/proteina-zero-lactose': 'Pra quem passa mal com leite e não quer ficar sem proteína. Aqui tem whey zero lactose e proteína da carne, que não leva leite. Zero lactose não é o mesmo que sem leite: quem tem alergia à proteína do leite deve ficar com a proteína da carne.',
     '/whey-protein/proteina-3w': 'Whey 3W junta concentrado, isolado e hidrolisado na mesma dose. Costuma ter mais sabor que o isolado e sai mais barato por dose.',
     '/whey-protein/proteina-isolada': 'Whey isolado tem mais proteína por dose e menos lactose, gordura e carboidrato que o concentrado. É o escolhido por quem sente desconforto com o whey comum ou está secando.',
     '/whey-protein/pronto-para-beber': 'Bebida proteica que já vem pronta, é só abrir e tomar. Vai na bolsa, na mochila ou na lancheira e garante a proteína do lanche.',
