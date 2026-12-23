@@ -108,7 +108,7 @@
       if (io && !/kits-e-combos/i.test(h)) setTimeout(function(){ if (!c.classList.contains('cw-br-on') && c.querySelector('.actions>.product-button')) io.observe(c); }, 500);
     });
     [].forEach.call(D.querySelectorAll('div.product[data-ga4-id]'), function(c){ if (c.offsetWidth) c.classList.toggle('cwp-mini', c.offsetWidth < 215); if (c.querySelector('.cwp-cb')) return; var p = num((c.querySelector('.price-avista') || {}).textContent), o = c.querySelector('.product-price'); if (!p || !o || !c.querySelector('.actions')) return;
-      var v = Math.floor(p * 3) / 100; if (v < 1) return; o.appendChild(el('div', 'cwp-cbx', '<span class="cwp-cb">' + R(v) + ' de volta<i> em crédito</i></span>')); });
+      /* 3% do valor cheio (cartão), igual à Tray na página do produto */ var ct = num((c.querySelector('.price-card') || {}).textContent) || p / 0.94, v = Math.floor(ct * 3 + 0.001) / 100; if (v < 1) return; o.appendChild(el('div', 'cwp-cbx', '<span class="cwp-cb">' + R(v) + ' de volta<i> em crédito</i></span>')); });
   }
 
   /* ---------- 3. quadro de presentes ---------- */
