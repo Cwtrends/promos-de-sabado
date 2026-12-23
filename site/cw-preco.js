@@ -119,15 +119,43 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   s.textContent = P + semSabor + ' .actions{min-height:92px;display:flex!important;flex-direction:column;justify-content:flex-end}' + P + semSabor + ' .actions>*{flex:none!important;width:100%}' + P + ' .cw-nmt{font-weight:700}' + '@media(max-width:768px){' + P + semSabor + ' .actions{min-height:96px}}'
     + (cg.length ? cg.map(function(i){ return 'div.product[data-ga4-id="' + (+i || 0) + '"] .actions'; }).join(',') + '{min-height:0!important}' : '')
     + P + ':has(.actions) .product-price{position:relative;padding-bottom:33px!important}' + P + ' .cwp-cbx{position:absolute;left:0;right:0;bottom:0}'
-    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{min-height:315px}@media(max-width:768px){.cwod-in .cwod-g{min-height:274px}}html.cw-esp .product-form{opacity:0}.product-form{transition:opacity .2s}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
+    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{min-height:315px}@media(max-width:768px){.cwod-in .cwod-g{min-height:274px}}html.cw-esp .product-form,html.cw-esp .product-tabs{opacity:0}.product-form,.product-tabs{transition:opacity .2s}#form_comprar:not(.is-kit) .rebuilded-price:has(.new-price-avista){min-height:60px}#cw-cb.cwfx-cb{display:block!important;margin:6px 0 12px}#cw-cb.cwfx-cb span{display:inline-block;font-size:12px;color:#0A9A00;background:#F1FBF0;border-radius:20px;padding:3px 10px}#cw-cb.cwfx-cb .cw-cb-prazo{font-size:11px;color:#888;margin:4px 0 0 4px;line-height:1.3}.cwfx-est{height:20px;margin:6px 0 4px}.product-form:has(#idestrelastop) .cwfx-est,.product-form:has(#cwav-prod) .cwfx-av{display:none}.cwfx-av{height:31px}@media(max-width:480px){.cwfx-av{height:55px}}.cwp-esp .actions>.product-button{opacity:0!important}.cwfx~*{opacity:0!important}.cwod.cwfx{background:#0c0c0c;height:385px;padding:14px 0;margin:10px 0 22px;box-sizing:border-box;overflow:hidden}.cwfx>div{max-width:1220px;margin:0 auto;padding:0 20px}.cwfx b{display:block;color:#fff;font-size:19px;font-weight:800;line-height:32px;margin-bottom:12px}.cwfx p{display:flex;gap:12px;margin:0}.cwfx i{flex:0 0 calc((100% - 60px) / 6);min-width:170px;height:309px;border-radius:10px;background:linear-gradient(#f4f4f4,#f4f4f4) 50% 22px/62% 118px no-repeat,linear-gradient(#efefef,#efefef) 10px 170px/80% 12px no-repeat,linear-gradient(#efefef,#efefef) 10px 236px/52% 16px no-repeat,linear-gradient(#e6e6e6,#e6e6e6) 50% 266px/calc(100% - 20px) 32px no-repeat,#fff}@media(max-width:768px){.cwfx b{width:104px;height:32px;border-radius:16px;background:#fff;color:transparent}.cwod.cwfx{height:344px}.cwfx>div{padding:0 14px}.cwfx i{min-width:0;flex:0 0 144px;height:268px;background-position:50% 18px,10px 130px,10px 190px,50% 226px}}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
+  if (/^\/?(index\.php)?$/.test(location.pathname)) s.textContent += 'main.site-main>#banner-brands,main.site-main>#box-video,main.site-main>.section-avaliacoes,main.site-main>.container:has(.banners-grid)~.container:has(.banners-grid){display:none!important}';
   (document.head || document.documentElement).appendChild(s);
   /* página do produto: a coluna do preço só aparece quando os textos que chegam depois já estão no lugar (até 1,3 s) */
-  (function(){ var h = document.documentElement, t0 = 0, dep = 0; if (!/^\/.+/.test(location.pathname)) return; h.classList.add('cw-esp');
-    (function v(){ var f = document.getElementById('form_comprar'), ja = document.readyState !== 'loading'; if (ja && !t0) t0 = Date.now(); var g = document.getElementById('cwav-prod'), k = document.querySelector('#cwres, .cwdot'); if (g && k && !dep) dep = Date.now();
+  /* 23/12 tarde (vídeo do Juliano): a linha do cashback e a das avaliações chegavam até 2 s depois e empurravam o botão Comprar 2 vezes.
+     O cashback agora nasce junto com o preço (3% do valor no cartão, igual à conta da Tray; a tag do GTM só confirma o texto) e as estrelas têm lugar guardado. */
+  var EST = null, PID = ''; try { EST = JSON.parse(localStorage.getItem('cwEstJ') || 'null'); } catch (e) {}
+  if (/^\/.+\/.+/.test(location.pathname)) fetch('https://cwtrends.github.io/promos-de-sabado/site/dados/estrelas.json?' + Math.floor(Date.now() / 36e5)).then(function(r){ return r.json(); }).then(function(j){ EST = j; try { localStorage.setItem('cwEstJ', JSON.stringify(j)); } catch (e) {} }).catch(function(){ EST = EST || {}; });
+  function lugar(f){
+    if (!f) return false;
+    if (!document.getElementById('cw-cb') && !/kit/.test(f.className)) {
+      var ct = ((f.querySelector('.cw-pc, .new-price-in-installments, .price-card') || {}).textContent || '').match(/R\$\s*([\d.]+,\d{2})(?:\s*em at|\s*$|\D)/), ac = f.querySelector('.actions'), v = ct ? Math.floor(parseFloat(ct[1].replace(/\./g, '').replace(',', '.')) * 3 + 0.001) / 100 : 0;
+      if (!ac || !f.querySelector('.cw-pc')) return false;
+      if (v >= 1) { var d = document.createElement('div'); d.id = 'cw-cb'; d.className = 'cwfx-cb'; d.innerHTML = '<span></span><div class="cw-cb-prazo">Liberado 7 dias depois da entrega e vale por 45 dias</div>'; d.firstChild.textContent = '3% volta como cashback pra próxima compra (R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ')'; ac.parentNode.insertBefore(d, ac); }
+    }
+    var h1 = document.querySelector('.product-form h1.product-name'); if (h1 && !document.getElementById('cwav-prod') && !document.querySelector('.cwfx-av')) { var a = document.createElement('div'); a.className = 'cwfx-av'; h1.parentNode.insertBefore(a, h1.nextSibling); setTimeout(function(){ if (!document.getElementById('cwav-prod')) a.remove(); }, 9000); }
+    if (!EST) return false;
+    var id = (document.querySelector('[name="product_id"], #product_id') || {}).value || (f.getAttribute('action') || '').replace(/.*IdProd=(\d+).*/, '$1');
+    PID = String(id || ''); if (EST[id] && !document.querySelector('.cwfx-est') && !document.getElementById('idestrelastop')) { var e = document.createElement('div'); e.className = 'cwfx-est'; f.parentNode.insertBefore(e, f); setTimeout(function(){ if (!document.getElementById('idestrelastop')) e.remove(); }, 9000); }
+    return true;
+  }
+  /* card com sabor: não mostra "Escolher sabor" pra trocar pela caixinha 1 s depois; aparece direto o certo (ou o botão, em até 2 s) */
+  function cardEsp(){ var l = [].filter.call(document.querySelectorAll(P + semSabor), function(c){ var b = c.querySelector('.actions>.product-button'); return b && /escolh/i.test(b.textContent) && cg.indexOf(c.getAttribute('data-ga4-id')) < 0; }); l.forEach(function(c){ c.classList.add('cwp-esp'); }); setTimeout(function(){ l.forEach(function(c){ c.classList.remove('cwp-esp'); }); }, 2000); }
+  /* home: a página ficava em branco até a faixa Ofertas de hoje carregar (1,2 s a mais). Agora abre na hora com o lugar da faixa desenhado. */
+  function faixa(){ var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php' || document.querySelector('.cwod')) return; var m = document.querySelector('main.site-main'), e = document.querySelector('.banners-grid'); if (!m || !e) return; while (e.parentElement && e.parentElement !== m) e = e.parentElement; if (e.parentElement !== m) return;
+    var s = document.createElement('section'); s.className = 'cwod cwfx'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<div><b>Ofertas de hoje</b><p><i></i><i></i><i></i><i></i><i></i><i></i></p></div>'; m.insertBefore(s, e.nextElementSibling);
+    var o = new MutationObserver(function(){ if (m.querySelector('.cwod:not(.cwfx)')) { s.remove(); o.disconnect(); } }); o.observe(m, {childList:true}); setTimeout(function(){ s.remove(); o.disconnect(); }, 12000); }
+  function pronto(){ try { cardEsp(); } catch (e) {} try { faixa(); } catch (e) {} }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pronto); else pronto();
+  (function(){ var h = document.documentElement, t0 = 0, dep = 0, yy = null; if (!/^\/.+/.test(location.pathname)) return; h.classList.add('cw-esp');
+    (function v(){ var f = document.getElementById('form_comprar'), ja = document.readyState !== 'loading'; if (ja && !t0) t0 = Date.now(); var k = document.querySelector('#cwres, .cwdot'), l = lugar(f); if (k && l && (cg.indexOf(PID) < 0 || document.getElementById('cwtk-aviso'))) { /* com sabor, a lista de sabores muda de tamanho quando o GTM chega: espera ela parar por 0,2 s */
+        var vb = f.querySelector('.product-variants li') || /kit/.test(f.className) ? f.querySelector('.actions') : null, y = vb ? Math.round(vb.getBoundingClientRect().top + window.pageYOffset) : 0; if (vb && !(window.google_tag_manager && window.google_tag_manager['GTM-N9P54DLJ'])) y = -Date.now(); if (y !== yy) { yy = y; dep = Date.now() + (vb ? 90 : 0); } }
       if ((ja && !f) || (dep && Date.now() - dep > 120) || (t0 && Date.now() - t0 > 1300)) return h.classList.remove('cw-esp'); setTimeout(v, 50); })(); })();
   /* página do produto: ao marcar o sabor a Tray apaga as fotos e carrega de novo. A foto de antes fica por cima até a nova chegar. */
   var gal = null, bom = [], seg = null;
-  function vis(){ return [].filter.call(gal.querySelectorAll('img'), function(i){ if (i.closest('.cw-seg') || i.getAttribute('role') === 'presentation' || i.offsetWidth < 30) return false; var r = i.getBoundingClientRect(), g = gal.getBoundingClientRect(); return r.right > g.left + 4 && r.left < g.right - 4 && r.bottom > g.top + 4 && r.top < g.bottom - 4; }); }
+  function cx(i){ var s = i.closest('.product-images,.thumbs-list,.swiper-container'); return (s && gal.contains(s) ? s : gal).getBoundingClientRect(); } /* 23/12 tarde: a foto do lado (escondida pelo carrossel) entrava na capa e cobria o texto do produto */
+  function vis(){ return [].filter.call(gal.querySelectorAll('img'), function(i){ if (i.closest('.cw-seg') || i.getAttribute('role') === 'presentation' || i.offsetWidth < 30) return false; var r = i.getBoundingClientRect(), g = cx(i); return r.right > g.left + 4 && r.left < g.right - 4 && r.bottom > g.top + 4 && r.top < g.bottom - 4; }); }
   function ok(i){ return i.complete && i.naturalWidth > 40 && !/empty\.png/.test(i.currentSrc || i.src) && +getComputedStyle(i).opacity > .9; }
   function guarda(){ if (seg) return; var l = vis(); if (!l.length || !l.every(ok)) return; var g = gal.getBoundingClientRect(); bom = l.map(function(i){ var r = i.getBoundingClientRect(); return [i.currentSrc || i.src, r.left - g.left, r.top - g.top, r.width, r.height]; }); }
   function solta(t0){ var l = vis(); if ((l.length && l.every(ok) && Date.now() - t0 > 350) || Date.now() - t0 > 3000) { if (seg) seg.remove(); seg = null; guarda(); } else setTimeout(function(){ solta(t0); }, 60); }
@@ -918,9 +946,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     [].forEach.call(box.querySelectorAll('.cwod-v'), function(v){ box.appendChild(v); });
     box.scrollLeft = 0;
   }
+  /* 23/12: a aba nascia da antiga "Leve 3"; com o Leve 2/Leve 3 desligado ela sumiu. Agora é própria, com a grade dela. */
+  function cria(f){
+    var ts = f.querySelector('.cwod-tabs'), w = f.querySelector('.cwod-w'); if (tab() || !ts || !w) return;
+    var b = document.createElement('button'), g = document.createElement('div'), nv = w.querySelectorAll('.cwod-nav'); b.type = 'button'; b.className = 'cwod-tab'; b.setAttribute('data-k', 'vc'); b.setAttribute('role', 'tab'); b.textContent = 'Validade curta';
+    g.className = 'cwod-g'; g.hidden = true; w.appendChild(g); ts.insertBefore(b, ts.querySelector('[data-k="cg"]'));
+    function setas(){ if (nv.length < 2 || !b.classList.contains('on')) return; nv[0].hidden = g.scrollLeft < 4; nv[1].hidden = g.scrollLeft + g.clientWidth > g.scrollWidth - 4; }
+    g.addEventListener('scroll', setas, {passive:true});
+    b.addEventListener('click', function(){ [].forEach.call(ts.children, function(x){ x.classList.toggle('on', x === b); }); [].forEach.call(w.querySelectorAll('.cwod-g'), function(x){ x.hidden = x !== g; }); aplica(); setTimeout(setas, 60); carrega().then(function(){ setTimeout(setas, 60); }); });
+    ts.addEventListener('click', function(e){ var x = e.target.closest('.cwod-tab'); if (x && x !== b) { g.hidden = true; b.classList.remove('on'); } }, true);
+    [].forEach.call(nv, function(x, i){ x.addEventListener('click', function(e){ if (!b.classList.contains('on')) return; e.stopImmediatePropagation(); g.scrollBy({left: (i ? 1 : -1) * g.clientWidth * .8, behavior: 'smooth'}); }, true); });
+  }
   function liga(){
     var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 60) setTimeout(liga, 250); return; }
-    carrega().then(function(l){ var t = tab(); if (t && !l.length) t.style.display = 'none'; });
+    carrega().then(function(l){ if (l.length) cria(f); var t = tab(); if (t && !l.length) t.style.display = 'none'; aplica(); });
     aplica();
     new MutationObserver(function(){ var t = tab(); if (t && !t.classList.contains('on')) [].forEach.call(document.querySelectorAll('.cwod-in .cwod-g[data-cwvc]'), function(x){ x.removeAttribute('data-cwvc'); }); aplica(); setTimeout(aplica, 60); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
   }
@@ -1949,6 +1988,16 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   st.textContent = '.cw-of-selo,.cw-of-selo *{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}';
   (document.head || document.documentElement).appendChild(st);
 })();
+})();
+
+/* 23/12: a Tray guarda a home por até 4 h, então banner trocado no tema demora pra todo mundo ver. Aqui o banner velho vira o certo na hora:
+   até 19h de 23/12 "A loja só descansa depois das 19h"; depois disso o do recesso. Apagar este bloco em 05/01. */
+(function(){
+  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
+  var A = Date.now(), F = Date.parse('2026-12-23T19:00:00-03:00'), V = Date.parse('2027-01-05T00:00:00-03:00'); if (A >= V) return;
+  var nome = A >= F ? 'recesso' : 'hoje19', RX = /(amigo_kit|amigosecreto|natal7_provocacao|verao_juice|hoje19|recesso)_(desk|mob)_\w+\.jpg/;
+  function troca(){ [].forEach.call(document.querySelectorAll('.banner-home img'), function(i){ var s = i.getAttribute('src') || '', m = s.match(RX); if (!m || m[1] === nome) return; i.setAttribute('src', s.replace(RX, nome + '_$2_2312.jpg')); i.removeAttribute('srcset'); var a = i.closest('a'); if (a) a.href = '/ofertas'; }); }
+  troca(); if (document.readyState === 'loading') { var o = new MutationObserver(troca); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ troca(); o.disconnect(); }); }
 })();
 
 /* 14/12 (Juliano): kits de Natal de goma, colágeno, ômega, pasta e barras não aparecem na página de Kits (/ofertas/kits-e-combos). 23/12: a aba Amigo secreto acabou. */

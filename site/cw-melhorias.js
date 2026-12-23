@@ -100,7 +100,7 @@
       fetch('/web_api/cart/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Cart: { session_id: sess(), product_id: id, quantity: String(q), variant_id: se.value } }) })
       .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw d; }); }).then(function(){ try { (W.dataLayer = W.dataLayer || []).push({ event: 'cw_compra_lista', produto: id, variacao: String(v.id), qtd: q }); } catch (e) {} b.disabled = false; b.textContent = 'Comprar'; var im = c.querySelector('.image img'), nm = c.getAttribute('data-ga4-name') + ' · ' + v.Sku[0].value; if (W.cwAvisoCarrinho) W.cwAvisoCarrinho(nm, q, im ? im.currentSrc || im.src : ''); try { W.cart.reload && W.cart.reload(); } catch (e) {} conta(); se.value = ''; q = 1; n.children[1].textContent = 1; })
       .catch(function(){ b.disabled = false; b.textContent = 'Comprar'; se.classList.add('falta'); var o = c.querySelector('.actions>.product-button'); if (o) o.click(); }); };
-    ln.appendChild(n); ln.appendChild(b); cx.appendChild(se); cx.appendChild(ln); ac.appendChild(cx); c.classList.add('cwp-ok');
+    ln.appendChild(n); ln.appendChild(b); cx.appendChild(se); cx.appendChild(ln); ac.appendChild(cx); c.classList.add('cwp-ok'); c.classList.remove('cwp-esp');
   }
   function conta(){ J('/web_api/carts/' + sess()).then(function(a){ var t = (a || []).reduce(function(s, x){ return s + (+x.Cart.quantity || 0); }, 0); [].forEach.call(D.querySelectorAll('header [data-cart="amount"], header .cart-count, header .cart-quantity'), function(e){ e.textContent = t; }); }).catch(function(){}); }
   function cards(){ [].forEach.call(D.querySelectorAll('div.product[data-ga4-id]:not([data-cwp])'), function(c){
