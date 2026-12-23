@@ -2178,7 +2178,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var V = null, S = {}, L = null;
   var st = document.createElement('style'); st.textContent = '#form_comprar li.cw-zerado{display:none!important}'; document.head.appendChild(st);
   function n(t){ var m = String(t || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return m ? +(m[1] + '.' + m[2]) : 0; }
-  function some(li){ if (li.classList.contains('cw-zerado')) return; li.classList.add('cw-zerado');
+  function some(li){ if (!li.classList.contains('cw-zerado')) li.classList.add('cw-zerado');
     var r = li.querySelector('input');
     if (li.classList.contains('selecionada') || (r && r.checked)) { /* nao escolhe outro sabor pelo cliente: volta pra "Escolha o sabor" */
       if (r) r.checked = false; li.classList.remove('selecionada', 'cwsel'); var cx = li.closest('ul'), h = document.querySelector('#form_comprar #selectedVariant'), v = document.querySelector('#form_comprar .varTit');
@@ -2194,6 +2194,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var a = f.querySelector('.new-old-price'), p = f.querySelector('.new-price-avista .price-avista, .price-avista'); if (a && p) { var x = n(a.textContent), y = n(p.textContent), q = x > 0 && y > 0 && x <= y / 0.94 + 0.02; if ((a.style.display === 'none') !== q) a.style.display = q ? 'none' : ''; } }
   fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){ V = (d && d.v) || {}; ve(); }).catch(function(){});
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(ve, 200); }).observe(document.documentElement, {childList:true, subtree:true}); ve();
+  [1000, 1800, 2800, 4000, 6000].forEach(function(x){ setTimeout(ve, x); }); /* outra tag pode marcar o sabor zerado depois */
 })();
 
 /* 22/12: ficha rapida da descricao com a foto principal de hoje (a da descricao ficava no sabor antigo, ate zerado) */
