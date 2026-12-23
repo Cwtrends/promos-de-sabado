@@ -52,8 +52,8 @@
       '.cwh1 h1{margin:0;font-size:24px;line-height:1.2;font-weight:800;color:#111;letter-spacing:-.3px}' +
       '.cwh1 p{margin:6px 0 0;font-size:14px;line-height:1.45;font-weight:500;color:#555}' +
       '.cwod .cwh1{background:none;text-align:left;padding:4px 0 16px;max-width:none}.cwod .cwh1 h1{color:#fff}.cwod .cwh1 p{color:#bdbdbd}' +
-      '#cwav-home .cwav-h h1{display:inline;margin:0;font:inherit;font-weight:800;color:inherit}' +
-      '@media(max-width:767px){.cwh1{padding:18px 16px 16px}.cwh1 h1{font-size:20px}.cwh1 p{font-size:13px}}';
+      '#cwav-home .cwav-h h1{display:inline;margin:0;font-family:inherit;font-size:23px;line-height:1.2;font-weight:800;color:#111}' +
+      '@media(max-width:767px){.cwh1{padding:18px 16px 16px}.cwh1 h1{font-size:20px}.cwh1 p{font-size:13px}#cwav-home .cwav-h h1{font-size:18px}}';
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     var velho = function(){ var v = document.querySelector('h1.title-store'); if (v) { var n = document.createElement('span'); n.className = v.className; n.textContent = v.textContent; n.style.display = 'none'; v.parentNode.replaceChild(n, v); } };
     var bloco = function(t, d){ var e = document.createElement('section'); e.className = 'cwh1'; e.innerHTML = '<h1>' + t + '</h1><p>' + d + '</p>'; return e; };
