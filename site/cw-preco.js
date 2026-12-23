@@ -51,6 +51,25 @@
     }).catch(function(){});
   } catch (e) {}
 })();
+/* 23/12/2026 (ok do Juliano 17h04): quem abre pelo link um produto com TODOS os sabores zerados vai pra categoria dele, sem aviso. Confere na página fresca antes de sair (a guardada pode estar velha). Entrou estoque, a página volta sozinha. Pra ver a página zerada: ?cwzero=0. */
+(function(){
+  if (window.cwZeroOn || /[?&]cwzero=0/.test(location.search)) return; window.cwZeroOn = 1;
+  var OFF = /schema\.org\/OutOfStock/, ON = /schema\.org\/InStock/, st;
+  var mostra = function(){ if (st) { st.remove(); st = 0; } };
+  var vai = function(){
+    try {
+      if (!document.querySelector('#NavVisitados[data-page="product"]')) return;
+      var h = document.documentElement.innerHTML; if (!OFF.test(h) || ON.test(h)) return;
+      var l = document.querySelectorAll('.breadcrumb a[href]'), a = l[l.length - 1]; if (!a) return;
+      var u = new URL(a.href, location.href); if (u.host !== location.host || u.pathname === '/' || /pagamento-em-duas-formas/.test(u.pathname) || u.pathname === location.pathname) return;
+      st = document.createElement('style'); st.textContent = 'main{visibility:hidden!important}'; document.head.appendChild(st); setTimeout(mostra, 4000);
+      fetch(location.pathname + '?cwz=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+        if (t && OFF.test(t) && !ON.test(t)) location.replace(u.pathname); else mostra();
+      }).catch(mostra);
+    } catch (e) { mostra(); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else vai();
+})();
 /* 23/12/2026: título "suplementos em Curitiba" visível na home. No ar a opção 3 (ok do Juliano 23/12 16h03). As outras: ?cwh1=1 ou 2. */
 (function(){
   try {
