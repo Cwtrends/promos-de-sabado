@@ -1284,120 +1284,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 
 
 
-/* 06/12/2026 noite · Aba "Amigo secreto" na faixa Ofertas de hoje (pedido do Juliano). Kits de Natal em carrossel, preço e economia pela API pública. */
-(function(){
-  var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
-  if (window.cwAmOn) return; window.cwAmOn = 1;
-  var KITS = [['6588',['5196','4244']],['6590',['5196','6372']],['6598',['6372','6454','5262']],['6596',['5202','6454']],['6600',['6540','5194']],['6602',['5202','5198']],['6606',['6166','5198']],['6608',['6144','41']],['6612',['6452','1101']],['6610',['3978','6148']],['6616',['5640','5036']],['6618',['6228','1837']],['6614',['5276','5036']],['6586',['5038','6520']]];
-  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(',00', ''); }
-  function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
-  function pr(q){ var pp = +q.promotional_price || 0, c = +q.price || 0; return pp > 0 && pp < c ? pp : c; }
-  function get(id){ return fetch('/web_api/products/' + id).then(function(r){ return r.json(); }).then(function(d){ return d.Product; }); }
-  function curto(n){ return n.replace(/\s*\(.*$/, '').replace(/\s+-\s+.*$/, '').replace(/\s+\d+g\b.*$/i, '').trim(); }
-  if (!document.getElementById('cwam-css')) { var st = document.createElement('style'); st.id = 'cwam-css'; st.textContent =
-    '.cwam2{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 8px;justify-content:flex-start;scrollbar-width:none;-ms-overflow-style:none}.cwam2::-webkit-scrollbar{display:none}' +
-    '.cwod-w.cwam-on .cwod-nav{display:none!important}.cwam-w{position:relative}.cwam-ar{position:absolute;top:50%;margin-top:-17px;width:34px;height:34px;border-radius:50%;background:#fff;color:#111;border:0;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.4);font-size:22px;line-height:32px;text-align:center;cursor:pointer;z-index:3}.cwam-ar.l{left:-8px}.cwam-ar.r{right:-8px}.cwam-ar[hidden]{display:none}@media(max-width:600px){.cwam-ar{display:none}}' +
-    '.cwam2 .am{box-sizing:border-box;width:var(--amw,188px);max-width:var(--amw,188px);min-width:0;flex:0 0 var(--amw,188px);scroll-snap-align:start;background:#fff;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:4px;color:#111;text-decoration:none;font-family:inherit}' +
-    '.cwam2 .am-t{align-self:flex-start;background:#B71C1C;color:#fff;font-size:10px;font-weight:700;letter-spacing:.3px;border-radius:20px;padding:2px 8px}' +
-    '.cwam2 .am-f{display:flex;align-items:center;justify-content:center;height:92px;gap:2px;min-width:0;overflow:hidden}.cwam2 .am-f>*{min-width:0}' +
-    '.cwam2 .am-f img{flex:1 1 0;min-width:0;height:92px;object-fit:contain}' +
-    '.cwam2 .am-f b{color:#B71C1C;font-size:14px;flex:0 0 auto}' +
-    '.cwam2 .am-n{font-size:12px;line-height:1.25;font-weight:600;min-height:30px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
-    '.cwam2 .am-p{font-size:17px;font-weight:800}.cwam2 .am-p small{font-size:11px;font-weight:400;color:#666}' +
-    '.cwam2 .am-e{color:#1f9a00;font-size:12px;font-weight:700;min-height:15px}' +
-    '.cwam2 .am-b{margin-top:2px;background:#111;color:#fff;border-radius:8px;text-align:center;padding:7px;font-size:12px;font-weight:700}' +
-    '@media(max-width:600px){.cwam2{gap:8px;padding:2px 0 6px}.cwam2 .am{width:43%;max-width:43%;flex:0 0 43%;padding:8px;gap:3px;border-radius:12px}.cwam2 .am-t{font-size:9px;padding:2px 7px}.cwam2 .am-f,.cwam2 .am-f img{height:78px}.cwam2 .am-f b{font-size:13px}.cwam2 .am-n{font-size:11px;line-height:1.25;min-height:28px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cwam2 .am-p{font-size:15px}.cwam2 .am-p small{font-size:10px}.cwam2 .am-e{font-size:11px;min-height:14px}.cwam2 .am-b{padding:6px;font-size:11px;border-radius:7px}}';
-    /* 08/12: card do kit de presente com fotos maiores e um produto por linha (aprovado pelo Juliano na previa). */
-    st.textContent += '.cwam2 .am{padding:10px!important;gap:5px!important;position:relative} .cwam2 .am-t{position:absolute;top:9px;left:9px;z-index:3;font-size:10.5px!important} .cwam2 .am-f{height:150px!important;gap:0!important;margin-top:20px;overflow:visible!important} .cwam2 .am-f img{flex:0 0 auto!important;width:56%!important;height:150px!important;object-fit:contain;margin:0 -7%!important} .cwam2 .am-f img:nth-of-type(3),.cwam2 .am-f img:nth-of-type(3)~img,.cwam2 .am-f:has(img:nth-of-type(3)) img{width:40%!important;margin:0 -4%!important} .cwam2 .am-f b{z-index:2;flex:0 0 22px!important;width:22px;height:22px;line-height:21px;border-radius:50%;background:#B71C1C;color:#fff!important;font-size:15px!important;text-align:center;margin:0 -11px;box-shadow:0 0 0 2px #fff} .cwam2 .am-n{font-size:13px!important;line-height:1.3!important;-webkit-line-clamp:3!important;min-height:51px!important} .cwam2 .am-n i{font-style:normal;color:#B71C1C;font-weight:800} .cwam2 .am-p{font-size:19px!important} .cwam2 .am-e{align-self:flex-start;background:#e9f8e4;border-radius:20px;padding:2px 9px;min-height:0!important} .cwam2 .am-e:empty{visibility:hidden;padding:2px 0}.cwam2 .am-e:empty::before{content:"."} .cwam2 .am-b{padding:9px!important;font-size:13px!important;margin-top:4px!important} @media(max-width:600px){.cwam2 .am{width:58%!important;max-width:58%!important;flex:0 0 58%!important}.cwam2 .am-f,.cwam2 .am-f img{height:130px!important}.cwam2 .am-n{font-size:12.5px!important;min-height:49px!important}.cwam2 .am-p{font-size:18px!important}.cwam2 .am-e{font-size:11.5px!important}.cwam2 .am-b{font-size:12.5px!important}}';
-    st.textContent += ' .cwam2 .am-f.nv{margin-top:22px!important} .cwam2 .am-f.nv img{width:100%!important;max-width:100%!important;margin:0!important;flex:1 1 auto!important}';
-    document.head.appendChild(st); }
-  var dados = null;
-  function carrega(){
-    if (dados) return dados;
-    return (dados = Promise.all(KITS.map(function(k){
-      return Promise.all([get(k[0])].concat(k[1].map(get))).then(function(l){
-        var kit = l[0]; if (!kit || kit.available != '1' || (kit.stock !== undefined && +kit.stock < 1)) return null;
-        var pix = Math.round(pr(kit)*0.94*100)/100, soma = 0, it = [];
-        l.slice(1).forEach(function(q){ soma += Math.round(pr(q)*0.94*100)/100; it.push({n:curto(q.name), img:((q.ProductImage||[])[0]||{}).https || ''}); });
-        return {url:(kit.url||{}).https || '#', it:it, pix:pix, soma:Math.round(soma*100)/100, f2:((kit.ProductImage||[])[1]||{}).https || ''};
-      }).catch(function(){ return null; });
-    })).then(function(l){ return l.filter(Boolean); }));
-  }
-  function cards(l){
-    return '<div class="cwam-w"><div class="cwam2">' + l.map(function(x){
-      var eco = Math.round((x.soma - x.pix)*100)/100, fx = Math.ceil(x.pix/50)*50;
-      var fotos = x.it.map(function(i){ return '<img src="' + esc(i.img) + '" alt="' + esc(i.n) + '" loading="lazy">'; }).join('<b>+</b>');
-      /* 14/12: foto 2 do kit (limpa, produtos juntos e grandes, sem selo). Sem ela, volta pras fotos dos itens. */
-      if (x.f2) fotos = '<img src="' + esc(x.f2) + '" alt="' + esc(x.it.map(function(i){ return i.n; }).join(' + ')) + '" loading="lazy">';
-      return '<a class="am" href="' + esc(x.url) + '"><span class="am-t">Presente até R$ ' + fx + '</span><div class="am-f' + (x.f2 ? ' nv' : '') + '">' + fotos + '</div><div class="am-n">' + x.it.map(function(i, k){ return (k ? '<i>+ </i>' : '') + esc(i.n); }).join('<br>') + '</div><div class="am-p">' + brl(x.pix) + ' <small>no Pix</small></div><div class="am-e">' + (eco > 0.5 ? 'Economiza ' + brl(eco) : '') + '</div><span class="am-b">Ver o kit</span></a>';
-    }).join('') + '</div><button type="button" class="cwam-ar l" aria-label="Voltar" hidden>\u2039</button><button type="button" class="cwam-ar r" aria-label="Ver mais">\u203a</button></div>';
-  }
-  /* 07/12 noite: sem barra de rolagem; setas redondas como nas outras abas. */
-  function setas(g){
-    var bx = g.querySelector('.cwam2'), sl = g.querySelector('.cwam-ar.l'), sr = g.querySelector('.cwam-ar.r'); if (!bx || !sl || !sr) return;
-    /* 08/12: no computador os cards fecham a largura certinho (nenhum card cortado na direita); a seta anda uma tela inteira. No celular continua 43% com o próximo aparecendo. */
-    var passo = 0;
-    function cabe(){
-      if (window.innerWidth <= 600) { bx.style.removeProperty('--amw'); passo = 0; return; }
-      var W = bx.clientWidth - 4; if (W < 300) return;
-      var n = Math.max(2, Math.floor((W + 12) / (215 + 12))), cw = Math.floor((W - 12 * (n - 1)) / n);
-      bx.style.setProperty('--amw', cw + 'px'); passo = n * (cw + 12);
-    }
-    function vis(){ sl.hidden = bx.scrollLeft < 5; sr.hidden = bx.scrollLeft + bx.clientWidth > bx.scrollWidth - 5; }
-    function vai(d){ return function(e){ e.preventDefault(); e.stopPropagation(); bx.scrollBy({left: d * (passo || Math.max(200, bx.clientWidth - 200)), behavior: 'smooth'}); }; }
-    sl.addEventListener('click', vai(-1)); sr.addEventListener('click', vai(1)); bx.addEventListener('scroll', vis);
-    cabe(); vis(); setTimeout(function(){ cabe(); vis(); }, 600);
-    window.addEventListener('resize', function(){ if (document.body.contains(bx)) { cabe(); vis(); } });
-  }
-  var orig = null, grid = null;
-  function tabs(){ return document.querySelector('.cwod-tabs'); }
-  function gv(){ var l = [].slice.call(document.querySelectorAll('.cwod-in .cwod-g')).filter(function(g){ return g.offsetParent; }); return l[0] || null; }
-  function abre(b){
-    var t = tabs(); if (!t) return;
-    [].forEach.call(t.querySelectorAll('.cwod-tab'), function(x){ x.classList.toggle('on', x === b); });
-    var g = gv(); if (!g) return;
-    if (!grid || grid !== g) { grid = g; orig = g.innerHTML; }
-    g.style.visibility = 'hidden';
-    carrega().then(function(l){
-      if (!b.classList.contains('on')) { g.style.visibility = ''; return; }
-      if (!l.length) { b.style.display = 'none'; g.innerHTML = orig; g.style.visibility = ''; return; }
-      g.innerHTML = cards(l); g.style.display = 'block'; g.style.visibility = ''; setas(g);
-      var w = g.closest('.cwod-w'); if (w) { w.scrollLeft = 0; w.classList.add('cwam-on'); }
-    });
-  }
-  function poe(){
-    var t = tabs(); if (!t || t.querySelector('.cwam-tab')) return;
-    var ref = t.querySelector('.cwod-tab'); if (!ref) return;
-    var b = document.createElement(ref.tagName); b.className = ref.className.replace(/\bon\b/, '').trim() + ' cwam-tab'; if (ref.tagName === 'BUTTON') b.type = 'button';
-    b.textContent = 'Amigo secreto';
-    t.insertBefore(b, t.children[1] || null);
-    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); abre(b); }, true);
-    t.addEventListener('click', function(e){
-      var x = e.target.closest('.cwod-tab'); if (!x || x === b) return;
-      if (grid && b.classList.contains('on') && orig !== null) { grid.innerHTML = orig; grid.style.display = ''; }
-      var wo = document.querySelector('.cwod-w.cwam-on'); if (wo) wo.classList.remove('cwam-on');
-      b.classList.remove('on');
-    }, true);
-    carrega();
-    /* 10/12: link do anúncio (?aba=amigo-secreto ou #amigo-secreto) já abre esta aba e rola a tela até a faixa. */
-    var qa = ''; try { qa = new URLSearchParams(location.search).get('aba') || ''; } catch (e) {}
-    if (qa === 'amigo-secreto' || location.hash === '#amigo-secreto') {
-      /* a faixa troca de aba sozinha enquanto carrega, então insiste por 10s até a pessoa clicar em outra aba */
-      var mexeu = false; t.addEventListener('pointerdown', function(){ mexeu = true; }, true);
-      var k = 0, iv2 = setInterval(function(){
-        if (document.hidden) return; if (mexeu || ++k > 20) { clearInterval(iv2); return; }
-        if (!b.classList.contains('on') || !document.querySelector('.cwam2 .am')) abre(b);
-      }, 500);
-      abre(b);
-      function rola(){ var hd = document.querySelector('header.header'), off = Math.max(hd ? hd.getBoundingClientRect().bottom : 0, 130) + 15; var y = t.getBoundingClientRect().top + window.pageYOffset - off; window.scrollTo({top: Math.max(0, y), behavior: 'smooth'}); }
-      setTimeout(rola, 1200);
-      /* 11/12: o navegador do Facebook/Instagram carrega a página escondida antes do toque; quando ela aparece, abre e rola de novo */
-      function volta(){ if (mexeu || document.hidden) return; if (!b.classList.contains('on')) abre(b); setTimeout(rola, 300); }
-      document.addEventListener('visibilitychange', volta); window.addEventListener('pageshow', volta); window.addEventListener('focus', volta);
-    }
-  }
-  var n = 0, iv = setInterval(function(){ poe(); if (++n > 40 || (tabs() && tabs().querySelector('.cwam-tab'))) clearInterval(iv); }, 500);
-})();
+/* 23/12/2026 (Juliano): a aba "Amigo secreto" saiu da faixa Ofertas de hoje. */
 
 /* 08/12/2026 · Página do pedido (/my-account/orders/...): previsão de entrega certa pra entrega no mesmo dia.
    A tabela de frete da Tray tem prazo fixo de 1 dia e não tem horário de corte, então a página dizia "amanhã" até pra pedido pago às 9h.
@@ -1852,7 +1739,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       var cheio = +c.price || 0, pr = +c.promotional_price || 0, fim = String(c.end_promotion || ''), ini = String(c.start_promotion || '');
       var vale = pr > 0 && pr < cheio && (!fim || fim === '0000-00-00' || fim >= hoje()) && (!ini || ini === '0000-00-00' || ini <= hoje());
       var base = vale ? pr : cheio;
-      return {id: c.id, nome: c.name, url: (c.url && (c.url.https || c.url.http)) || '#', img: ((c.ProductImage || [])[0] || {}).https || '', pix: Math.round(base * 0.94 * 100) / 100, cheio: cheio, vars: (c.Variant || []).map(function(v){ return v.id; })};
+      return {id: c.id, nome: c.name, url: (c.url && (c.url.https || c.url.http)) || '#', img: ((c.ProductImage || [])[0] || {}).https || '', pix: Math.round(base * 0.94 * 100) / 100, cheio: cheio, promo: vale, cat: String(c.category_id || ''), kit: String(c.is_kit) === '1', off: vale ? Math.round((1 - Math.round(base * 0.94 * 100) / 100 / cheio) * 100) : 0, est: c.stock, vars: (c.Variant || []).map(function(v){ return v.id; })};
     }).catch(function(){ return null; });
   }
   function sabores(x){
@@ -1865,7 +1752,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     })).then(function(l){ return l.filter(Boolean); });
   }
   function envia(x, vid){
-    try { (window.dataLayer = window.dataLayer || []).push({event:'cw_vitrine_add', cw_prod:x.id, cw_dia:0, cw_tipo:'cg', cw_qtd:1}); } catch(e){}
+    try { (window.dataLayer = window.dataLayer || []).push({event:'cw_vitrine_add', cw_prod:x.id, cw_dia:0, cw_tipo:x.promo && !x.brinde ? 'destaque' : 'cg', cw_qtd:1}); } catch(e){}
     var f = document.createElement('form'); f.method = 'post'; f.action = '/loja/cartService.php?loja=' + LOJA + '&acao=incluir&IdProd=' + encodeURIComponent(x.id);
     function campo(n, v){ var i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; f.appendChild(i); }
     if (vid) campo('variacao', vid); campo('quant', '1'); document.body.appendChild(f); f.submit();
@@ -1881,10 +1768,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function card(x, br){
     var c = document.createElement('div'); c.className = 'cwod-c cwcg-extra'; c.setAttribute('data-cwid', x.id);
-    c.innerHTML = '<span class="cwod-tag">COM BRINDE</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy">'
+    c.innerHTML = (br ? '<span class="cwod-tag">COM BRINDE</span>' : x.off >= 5 ? '<span class="cwod-off">-' + x.off + '%</span>' : '') + '<a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy">'
       + (br && br.img ? '<span class="cwod-br"><img alt="" src="' + esc(br.img) + '"></span>' : '') + '</a>'
       + '<a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a>'
-      + '<div class="cwod-l br">+ ' + esc(br ? br.nome : 'brinde') + '</div>'
+      + (br ? '<div class="cwod-l br">+ ' + esc(br.nome) + '</div>' : '<div class="cwod-l">' + (x.off >= 5 ? '<s>' + brl(x.cheio) + '</s>' : '') + '</div>')
       + '<div class="cwod-px">' + brl(x.pix) + ' <small>no Pix</small></div><button type="button" class="cwod-b">Adicionar</button>';
     var b = c.querySelector('.cwod-b');
     b.addEventListener('click', function(){
@@ -1909,18 +1796,42 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var falta = lista.filter(function(i){ return !tem[i.path] && !tem['id:' + i.id]; });
     g.setAttribute('data-cwcg', '1'); if (!falta.length) return;
     ocupado = 1;
-    Promise.all(falta.map(function(i){ return produto(i.id).then(function(x){ return x ? card(x, i.brinde) : null; }); })).then(function(l){
+    Promise.all(falta.map(function(i){ return produto(i.id).then(function(x){ return x ? card(x, i.brinde || {nome:'brinde', img:''}) : null; }); })).then(function(l){
       ocupado = 0;
       var ver = g.querySelector('.cwod-v');
       l.forEach(function(c){ if (c) g.insertBefore(c, ver || null); });
       arrumaLinks();
     }).catch(function(){ ocupado = 0; });
   }
+  /* 23/12/2026 (Juliano: "dá pra deixar com mais destaques"): a 1a aba vinha com 5 a 7 produtos. Aqui entram os mais vendidos do site
+     que estão em promoção valendo e com estoque, até fechar 16 cards. Lista em ordem de venda (pedidos de 08 a 23/12);
+     quem sai da promoção ou zera sai sozinho e o próximo da lista entra. No máximo 3 por categoria. */
+  var DEST = [1,861,4650,5196,837,5638,997,6140,3214,61,3,9,691,5978,457,5038,3418,463,859,4656,4654,5478,17,4246,277,5142,4950,1905,2758,481,6520,6188,5762,6138,5936,6358,2053,5134,4846,3162,5422,4600,3056,623], DEST_MAX = 16, dLiga = 0;
+  function destaques(){
+    var t = document.querySelector('.cwod-tabs .cwod-tab[data-k="dia"]'); if (!t || !t.classList.contains('on') || dLiga) return;
+    var g = grade(); if (!g || g.querySelector('.cwod-sk')) return;
+    var cs = [].slice.call(g.querySelectorAll('.cwod-c')); if (!cs.length) return;
+    dLiga = 1;
+    var tem = {}, q = cs.length, cat = {}, i = 0;
+    cs.forEach(function(c){ var a = c.querySelector('a.cwod-n, a.cwod-im'); if (a) tem[caminho(a.href)] = 1; });
+    (function lote(){
+      if (q >= DEST_MAX || i >= DEST.length) return;
+      var ids = DEST.slice(i, i + 6); i += 6;
+      Promise.all(ids.map(produto)).then(function(l){
+        l.forEach(function(x){
+          if (!x || q >= DEST_MAX || !x.promo || x.kit || x.off < 10 || (x.est != null && +x.est < 3) || tem[caminho(x.url)] || (cat[x.cat] || 0) >= 3) return;
+          tem[caminho(x.url)] = 1; cat[x.cat] = (cat[x.cat] || 0) + 1; q++; g.appendChild(card(x, null));
+        });
+        g.dispatchEvent(new Event('scroll'));
+        lote();
+      });
+    })();
+  }
   var n = 0;
   function liga(){
     var f = document.querySelector('.cwod-in'); if (!f) { if (++n < 80) setTimeout(liga, 250); return; }
-    completa();
-    var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(completa, 80); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
+    completa(); destaques();
+    var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(function(){ completa(); destaques(); }, 80); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
   }
   arrumaLinks(); liga();
 })();
@@ -2039,44 +1950,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 })();
 })();
 
-/* 13/12 23h: banner 1 da home trocado pelo "Presente de Natal que chega hoje" (arte do Moda).
-   O tema não pôde ser editado (usuário sem acesso ao Visual da loja), então a troca é feita aqui.
-   Quando subir no tema (slot 1), apagar este bloco. */
-(function(){
-  if (window.cwBanNatal1312) return; window.cwBanNatal1312 = 1;
-  var D = 'https://assets-cdn.moda.app/mcp-exports/a8f6a1f2-bab4-469c-88b9-d159efa7e5e1/vcrdt-bac20a0c38b6b0ca90470fda70647677/jpeg-r1-f0-w0-all.jpeg?Expires=1829088000&KeyName=mpwa&Signature=Hi4dk6vjtC81_SSQI5FOwyIqOVQ';
-  var M = 'https://assets-cdn.moda.app/mcp-exports/93dd833e-ff3a-48ee-9715-bbfb9f1af86b/vcrdt-817c4b3a5f852756c6a19bb36fe52ac5/jpeg-r1-f0-w0-all.jpeg?Expires=1829088000&KeyName=mpwa&Signature=51543o3SJzuYnaLIHtkfkvVm_b4';
-  var LINK = 'https://www.cwtrends.com.br/?aba=amigo-secreto';
-  function troca(){
-    [].forEach.call(document.querySelectorAll('img[src*="natal7_provocacao_"]'), function(im){
-      var mob = /_mob_/.test(im.getAttribute('src'));
-      im.setAttribute('src', mob ? M : D);
-      im.removeAttribute('srcset');
-      im.alt = 'Presente de Natal que chega hoje';
-      var a = im.closest('a'); if (a) a.setAttribute('href', LINK);
-    });
-  }
-  troca();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', troca);
-  /* 13/12: na própria home o clique não recarrega; abre a aba Amigo secreto e rola até ela */
-  document.addEventListener('click', function(e){
-    var a = e.target.closest && e.target.closest('a'); if (!a || !a.querySelector('img[src*="assets-cdn.moda.app"]')) return;
-    var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
-    var tab = document.querySelector('.cwam-tab'); if (!tab) return;
-    e.preventDefault(); e.stopPropagation();
-    tab.click();
-    /* a faixa troca de aba sozinha; insiste por 10s até a pessoa tocar nas abas */
-    var mexeu = false, row = tab.parentNode; row.addEventListener('pointerdown', function(){ mexeu = true; }, true);
-    var k = 0, iv3 = setInterval(function(){ if (mexeu || ++k > 20) { clearInterval(iv3); return; } if (!tab.classList.contains('on')) tab.click(); }, 500);
-    var hd = document.querySelector('header.header'), off = Math.max(hd ? hd.getBoundingClientRect().bottom : 0, 130) + 15;
-    var alvo = tab.parentNode, y = alvo.getBoundingClientRect().top + window.pageYOffset - off;
-    window.scrollTo({top: Math.max(0, y), behavior: 'smooth'});
-  }, true);
-  var n = 0, iv = setInterval(function(){ troca(); if (++n > 20) clearInterval(iv); }, 300);
-})();
-
-/* 14/12 (Juliano): kits de Natal de goma, colágeno, ômega, pasta e barras ficam só na aba Amigo secreto da home.
-   Na página de Kits (/ofertas/kits-e-combos) eles somem. Os kits continuam ativos e com link. */
+/* 14/12 (Juliano): kits de Natal de goma, colágeno, ômega, pasta e barras não aparecem na página de Kits (/ofertas/kits-e-combos). 23/12: a aba Amigo secreto acabou. */
 (function(){
   if (window.cwKitsSoAmigo) return; window.cwKitsSoAmigo = 1;
   if (!/^\/ofertas\/kits-e-combos\/?$/.test(location.pathname)) return;
