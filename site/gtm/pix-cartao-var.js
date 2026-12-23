@@ -33,15 +33,18 @@ try { (function(){
   function tela(t){ if (D.getElementById('cwvp-v')) return; var v = D.createElement('div'); v.id = 'cwvp-v'; v.textContent = t; D.body.appendChild(v); }
   /* a Tray às vezes abre a parte no carrinho: passa direto pro pagamento */
   var pulou = 0;
-  function pula(){ if (!/^\/checkout\/cart/.test(location.pathname) || !g() || !/Parte do pagamento no/i.test(D.body.innerText)) return false; if (Date.now() - pulou < 5000) return true; var b = [].filter.call(D.querySelectorAll('button,a'), function(x){ return /^\s*Continuar\s*$/.test(x.textContent) && !x.disabled; })[0]; if (b) { tela(g().f === 'C' ? 'Abrindo o cart\u00e3o...' : 'Abrindo o Pix...'); pulou = Date.now(); b.click(); setTimeout(function(){ var v = D.getElementById('cwvp-v'); if (v && !saiu) v.remove(); }, 7000); } return true; }
-  var clicou = 0, saiu = 0;
+  function pula(){ if (!/^\/checkout\/cart/.test(location.pathname) || !g() || !/Parte do pagamento no/i.test(D.body.innerText)) return false; if (Date.now() - pulou < 5000) return true; var o = g(); pulou = Date.now(); tela(o.f === 'C' ? 'Abrindo o cart\u00e3o...' : 'Abrindo o Pix...');
+    /* na 1ª abertura a Tray cai no carrinho e perde o número do pedido; abrindo o mesmo link de novo, vai direto e com o número */
+    if (o.u && !(o.re > 1)) { o.re = (o.re || 0) + 1; try { localStorage.setItem('cwVP', JSON.stringify(o)); } catch(e){} location.href = o.u; return true; }
+    var b = [].filter.call(D.querySelectorAll('button,a'), function(x){ return /^\s*Continuar\s*$/.test(x.textContent) && !x.disabled; })[0]; if (b) b.click(); setTimeout(function(){ var v = D.getElementById('cwvp-v'); if (v && !saiu) v.remove(); }, 7000); return true; }
+  var clicou = 0, saiu = 0, ultc = 0;
   function partes(f){
     var o = g(), a = grupo('pix'), b = grupo('bank_billet') || grupo('bank-billet'), i = D.querySelector('input[name="payment_method_id"][id$="-card"]'), c = i ? i.closest('header') : null;
     H.classList.add('cwvp'); some();
     [].forEach.call(D.querySelectorAll('[data-test="payment-groups"] header.ch-payment-group'), function(h){ var bom = f === 'P' ? h === a : h !== a && h !== b && !!h.querySelector('[id$="-card"]'); if (bom) h.removeAttribute('data-cwvp-x'); else h.setAttribute('data-cwvp-x', '1'); });
     [].forEach.call(D.querySelectorAll('.step, .ch-payment-step'), function(x){ if (x.id !== 'payment' && /produto \u00e9 digital/i.test(x.textContent) && !x.querySelector('#payment')) x.setAttribute('data-cwvp-x', '1'); });
     var pg = D.getElementById('payment'); if (pg && !D.getElementById('cwvp-b') && o) { var n = D.createElement('div'); n.id = 'cwvp-b'; n.innerHTML = f === 'C' ? '<b>Parte 1 de 2: ' + brl(o.c) + ' no cart\u00e3o</b>Depois vem o Pix de ' + brl(o.p) + '.' : '<b>Parte 2 de 2: ' + brl(o.p) + ' no Pix</b>Clica em Finalizar pedido e o c\u00f3digo aparece.'; pg.parentNode.insertBefore(n, pg); }
-    var alvo = f === 'P' ? a : c; if (alvo && clicou < 3 && !alvo.querySelector('input:checked')) { clicou++; (alvo.querySelector('h3') || alvo).click(); }
+    var alvo = f === 'P' ? a : c; if (alvo && clicou < 4 && !/selected|active/.test(alvo.className) && Date.now() - ultc > 3000) { clicou++; ultc = Date.now(); (alvo.querySelector('h3') || alvo).click(); }
     /* terminou: volta pra nossa página, que mostra o próximo passo */
     if (/^#finaliza/.test(location.hash) && o && !saiu) { var t = D.body.innerText; if (/n\u00e3o aprovado|tente novamente|Tentar novamente/i.test(t)) return; if (/N\u00famero do pedido|Pagamento confirmado|Recebemos o seu pedido/i.test(t)) { saiu = 1; tela(f === 'C' ? 'Cart\u00e3o recebido. Abrindo o Pix...' : 'Abrindo o seu Pix...'); setTimeout(function(){ location.href = PAG + '?n=' + o.n + '&k=' + encodeURIComponent(o.k); }, 1800); } }
   }
