@@ -35,6 +35,7 @@
    + '@media(max-width:768px){.cwp-c select{font-size:16px;height:44px;padding-left:9px}.cwp-n{height:44px}.cwp-n button{width:27px;height:42px}.cwp-n i{min-width:14px}.cwp-add{height:44px;font-size:13px}.cwp-q{gap:6px}}'
    + '.cwp-cb{display:inline-flex;align-items:center;gap:5px;margin:7px auto 0;padding:4px 9px;border-radius:20px;background:#ecfbe7;color:#14640a;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}.cwp-cbx{text-align:center}'
    + '.cwp-cb i{font-style:normal}@media(max-width:768px){.cwp-cb{font-size:11px;padding:4px 7px}.cwp-cb i{display:none}}'
+   + '.cwp-mini .cwp-cb{font-size:11px;padding:4px 7px}.cwp-mini .cwp-cb i{display:none}.cwp-mini .cwp-n button{width:22px}.cwp-mini .cwp-n i{min-width:14px}.cwp-mini .cwp-q{gap:5px}.cwp-mini .cwp-add{font-size:12.5px;padding:0 2px}'
    + '.cwp-g{margin:12px 14px;padding:12px 12px 10px;border:1px solid #dcdcdc;border-radius:12px;background:#fff;color:#111;font-size:13px;line-height:1.35;text-align:left}.cwp-g h4{margin:0 0 10px;font-size:14px;font-weight:700;color:#111;text-transform:none;letter-spacing:0;font-family:inherit;line-height:1.35}'
    + '.cwp-gb{position:relative;height:6px;border-radius:6px;background:#e9e9e9;margin:0 0 -3px}.cwp-gb i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:' + V + ';transition:width .4s}'
    + '.cwp-gs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.cwp-gs div{text-align:center;font-size:11.5px;color:#555;padding-top:10px}.cwp-gs span{display:flex;align-items:center;justify-content:center;width:54px;height:54px;margin:0 auto 5px;border-radius:50%;border:2px solid #ddd;background:#fff;overflow:hidden;font-size:24px}.cwp-gs span img{width:84%;height:84%;object-fit:contain}.cwp-gs b{display:block;font-size:12.5px;color:#111}.cwp-gs .ok span{border-color:' + V + '}.cwp-gs .ok b:after{content:" ✓";color:#14830a}'
@@ -86,7 +87,7 @@
     var tipo = function(v){ return String((((v.Sku || [])[0]) || {}).type || ''); }; if (l.some(function(v){ return (v.Sku || []).length !== 1 || !/sabor/i.test(tipo(v)); })) return;
     var at = l.filter(function(v){ return String(v.available) === '1'; }); if (!at.length) return;
     var ps = at.map(paga), dif = Math.max.apply(null, ps) - Math.min.apply(null, ps) > 0.02;
-    var cx = el('div', 'cwp-c'), se = el('select'), q = 1; se.setAttribute('aria-label', 'Sabor'); se.appendChild(new Option(innerWidth < 769 ? 'Sabor' : 'Escolha o sabor', ''));
+    var cx = el('div', 'cwp-c'), se = el('select'), q = 1; se.setAttribute('aria-label', 'Sabor'); se.appendChild(new Option(c.offsetWidth < 215 ? 'Sabor' : 'Escolha o sabor', ''));
     at.sort(function(a, b){ return a.Sku[0].value.localeCompare(b.Sku[0].value, 'pt'); }).forEach(function(v){ var x = VAL[v.id]; se.appendChild(new Option(v.Sku[0].value + (x ? ' · vence ' + x : '') + (dif ? ' · ' + R(Math.round(paga(v) * 94) / 100) : ''), v.id)); });
     var ln = el('div', 'cwp-q'), n = el('div', 'cwp-n', '<button type="button" aria-label="Menos">−</button><i>1</i><button type="button" aria-label="Mais">+</button>'), b = el('button', 'cwp-add'); b.type = 'button'; b.textContent = 'Comprar';
     var bs = n.querySelectorAll('button'); bs[0].onclick = function(){ q = Math.max(1, q - 1); n.children[1].textContent = q; }; bs[1].onclick = function(){ q = Math.min(20, q + 1); n.children[1].textContent = q; };
@@ -104,7 +105,7 @@
       if (c.closest('#form_comprar')) return; c.setAttribute('data-cwp', '1'); var h = (c.querySelector('a.space-image') || {}).href || '';
       if (io && !/kits-e-combos/i.test(h)) setTimeout(function(){ if (!c.classList.contains('cw-br-on') && c.querySelector('.actions>.product-button')) io.observe(c); }, 1500);
     });
-    [].forEach.call(D.querySelectorAll('div.product[data-ga4-id]'), function(c){ if (c.querySelector('.cwp-cb')) return; var p = num((c.querySelector('.price-avista') || {}).textContent), o = c.querySelector('.product-price'); if (!p || !o || !c.querySelector('.actions')) return;
+    [].forEach.call(D.querySelectorAll('div.product[data-ga4-id]'), function(c){ if (c.offsetWidth) c.classList.toggle('cwp-mini', c.offsetWidth < 215); if (c.querySelector('.cwp-cb')) return; var p = num((c.querySelector('.price-avista') || {}).textContent), o = c.querySelector('.product-price'); if (!p || !o || !c.querySelector('.actions')) return;
       var v = Math.floor(p * 3) / 100; if (v < 1) return; o.appendChild(el('div', 'cwp-cbx', '<span class="cwp-cb">' + R(v) + ' de volta<i> em crédito</i></span>')); });
   }
 
