@@ -48,8 +48,8 @@ try { (function(){
     [].forEach.call(D.querySelectorAll('.step, .ch-payment-step'), function(x){ if (x.id !== 'payment' && /produto \u00e9 digital/i.test(x.textContent) && !x.querySelector('#payment')) x.setAttribute('data-cwvp-x', '1'); });
     var pg = D.getElementById('payment'); if (pg && !D.getElementById('cwvp-b') && o) { var n = D.createElement('div'); n.id = 'cwvp-b'; n.innerHTML = f === 'C' ? '<b>Parte 1 de 2: ' + brl(o.c) + ' no cart\u00e3o</b>Depois vem o Pix de ' + brl(o.p) + '.' : '<b>Parte 2 de 2: ' + brl(o.p) + ' no Pix</b>Toca em Gerar c\u00f3digo do Pix.'; pg.parentNode.insertBefore(n, pg); }
     var alvo = f === 'P' ? a : c; if (alvo && clicou < 4 && !/selected|active/.test(alvo.className) && Date.now() - ultc > 3000) { clicou++; ultc = Date.now(); (alvo.querySelector('h3') || alvo).click(); }
-    /* Pix: o clique tem que ser do cliente. A Tray manda isTrusted; clique de script chama o "N\u00e3o sou um rob\u00f4" (testado 22/12) */
-    var fz = D.getElementById('finalize-order'); if (f === 'P' && fz && !/^#finaliza/.test(location.hash) && fz.textContent.trim() === 'Finalizar pedido') fz.textContent = 'Gerar c\u00f3digo do Pix';
+    /* o clique em finalizar é sempre do cliente (a Tray manda isTrusted). O "N\u00e3o sou um rob\u00f4" é dela, só quando acha suspeito */
+    if (!/^#finaliza/.test(location.hash)) [].forEach.call(D.querySelectorAll('[id="finalize-order"]'), function(z){ if (z.textContent.trim() === 'Finalizar pedido') z.textContent = f === 'P' ? 'Gerar c\u00f3digo do Pix' : 'Pagar no cart\u00e3o'; });
     /* terminou: volta pra nossa página, que mostra o próximo passo */
     if (/^#finaliza/.test(location.hash) && o && !saiu) { var t = D.body.innerText; if (/n\u00e3o aprovado|tente novamente|Tentar novamente/i.test(t)) return; if (/N\u00famero do pedido|Pagamento confirmado|Recebemos o seu pedido/i.test(t)) { saiu = 1; try { o.fim = f; o.tf = Date.now(); localStorage.setItem('cwVP', JSON.stringify(o)); } catch(e){} tela(f === 'C' ? 'Confirmando o cart\u00e3o...' : 'Abrindo o seu Pix...'); setTimeout(function(){ location.href = PAG + '?n=' + o.n + '&k=' + encodeURIComponent(o.k); }, 900); } }
   }
