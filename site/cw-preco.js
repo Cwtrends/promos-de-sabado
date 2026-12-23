@@ -35,6 +35,7 @@
 (function(){
   try {
     var q = /[?&]cwid=(\d+)/.exec(location.search); if (!q || window.cwIdOn) return; window.cwIdOn = 1;
+    if (!document.querySelector('link[rel="canonical"]')) { var c = document.createElement('link'); c.rel = 'canonical'; c.href = 'https://www.cwtrends.com.br' + location.pathname; document.head.appendChild(c); }
     fetch('/web_api/products/' + q[1]).then(function(r){ return r.json(); }).then(function(j){
       var p = j && j.Product, u = p && p.url && p.url.https;
       if (p && String(p.available) === '1' && /^https:\/\/www\.cwtrends\.com\.br\/[^?]+$/.test(u)) return location.replace(u + '?volta=1');
