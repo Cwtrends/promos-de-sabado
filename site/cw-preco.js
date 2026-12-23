@@ -2250,7 +2250,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var D = null, st = document.createElement('style');
   st.textContent = '.cw-est{display:flex;align-items:center;justify-content:center;gap:4px;height:18px;margin:3px 0 0;font-size:12px;color:#555;line-height:1}.cw-est i{font-style:normal;position:relative;display:inline-block;color:#ddd;letter-spacing:1px;font-size:14px}.cw-est i:before{content:"\\2605\\2605\\2605\\2605\\2605"}.cw-est i b{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#F5A623;font-weight:400}.cw-est i b:before{content:"\\2605\\2605\\2605\\2605\\2605"}';
   function poe(){ if (!D) return; [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]:not([data-cwest])'), function(c){
-    c.setAttribute('data-cwest', '1'); var v = D[c.getAttribute('data-ga4-id')], n = c.querySelector('.product-name'); if (!v || !n) return;
+    c.setAttribute('data-cwest', '1'); var v = D[c.getAttribute('data-ga4-id')], n = c.querySelector('.product-name'), t = c.querySelector('.product-rating'); if (!n) return;
+    /* a linha antiga da Tray e o Lily têm as MESMAS avaliações (importadas em 18/12): uma linha só, com a contagem maior, nunca a soma */
+    if (t) { var q = parseInt((t.textContent.match(/\((\d+)\)/) || [])[1], 10) || 0, a = t.querySelectorAll('.icon.active').length; if (q && a && (!v || q > v[1])) v = [a, q]; if (v) t.style.setProperty('display', 'none', 'important'); }
+    if (!v) return;
     var e = document.createElement('div'); e.className = 'cw-est'; e.setAttribute('aria-label', 'Nota ' + String(v[0].toFixed(1)).replace('.', ',') + ' de 5, ' + v[1] + (v[1] === 1 ? ' avaliação' : ' avaliações'));
     e.innerHTML = '<i><b style="width:' + Math.round(v[0] / 5 * 100) + '%"></b></i><span>(' + v[1] + ')</span>'; n.parentNode.insertBefore(e, n.nextSibling); }); }
   function vai(){ (document.head || document.documentElement).appendChild(st); fetch('https://cwtrends.github.io/promos-de-sabado/site/dados/estrelas.json?' + Math.floor(Date.now() / 36e5)).then(function(r){ return r.json(); }).then(function(j){ D = j; poe(); setInterval(poe, 1200); }).catch(function(){}); }
