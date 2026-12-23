@@ -1,8 +1,8 @@
 function () {
 /* 22/12/2026 · PIX + CARTÃO. (1) põe a opção no Pagamento e leva pra /pagar-pix-cartao?s=SESSÃO. (2) nas partes (item "Parte do pagamento no ..."), deixa só o meio certo e volta sozinho.
-   ABERTO = 0: só aparece pra quem abriu o site com ?cwvp=1 (teste). 1 = todo mundo. Motor: Painel CW, bloco vp26. */
+   ABERTO = 1: todo mundo (liberado pelo Juliano 23/12 0h16). 0 = só quem abriu com ?cwvp=1. Motor: Painel CW, bloco vp26. */
 try { (function(){
-  var ABERTO = 0, PAG = '/pagar-pix-cartao', D = document, H = D.documentElement;
+  var ABERTO = 1, PAG = '/pagar-pix-cartao', D = document, H = D.documentElement;
   if (window.cwVpOn) return; window.cwVpOn = 1;
   try { var q = /[?&]cwvp=([01])/.exec(location.search); if (q) localStorage.setItem('cwVpT', q[1]); if (!ABERTO && localStorage.getItem('cwVpT') === '1') ABERTO = 1; } catch(e){}
   if (!/^\/checkout/.test(location.pathname)) return;
