@@ -70,6 +70,14 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else vai();
 })();
+/* 23/12/2026: tabela dos posts do blog (table.cwb-tab). */
+(function(){
+  if (!/^\/blog\//.test(location.pathname) || window.cwTabOn) return; window.cwTabOn = 1;
+  var c = document.createElement('style'); c.textContent = '.cwb table.cwb-tab{width:100%!important;border-collapse:collapse;margin:14px 0 18px;font-family:Montserrat,Arial,sans-serif;font-size:15px;line-height:1.35}' +
+    '.cwb .cwb-tab th,.cwb .cwb-tab td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border:0;border-bottom:1px solid #e3e6e2;color:#1b1b1b}.cwb .cwb-tab th{font-size:13px;font-weight:700;color:#5b5b5b;border-bottom:2px solid #0b0b0d}.cwb .cwb-tab td:first-child{font-weight:700}' +
+    '@media(max-width:600px){.cwb table.cwb-tab{font-size:13px}.cwb .cwb-tab th,.cwb .cwb-tab td{padding-right:7px}.cwb .cwb-tab th{font-size:12px}}';
+  document.head.appendChild(c);
+})();
 /* 23/12/2026: título "suplementos em Curitiba" visível na home. No ar a opção 3 (ok do Juliano 23/12 16h03). As outras: ?cwh1=1 ou 2. */
 (function(){
   try {
