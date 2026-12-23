@@ -1,16 +1,16 @@
-/* 22/12/2026 · RECESSO 24/12 a 04/01, tudo pelo relógio de Brasília. A = até 23/12 12h (última entrega). B = de 23/12 12h até 05/01 00h. Fora disso não faz nada.
+/* 22/12/2026 · RECESSO 24/12 a 04/01, tudo pelo relógio de Brasília. A = até 23/12 12h (última entrega). H = 23/12 12h às 19h (loja física aberta, ok do Juliano 23/12 12h17). B = de 23/12 19h até 05/01 00h. Fora disso não faz nada.
    Prévia: abrir qualquer página com ?cwrec=a ou ?cwrec=b (vale só naquela aba). Pode apagar depois de 05/01/2027. */
 (function(){
   if (window.cwRecesso) return;
-  var forca = ''; try { var q = /[?&]cwrec=([abn])/i.exec(location.search); if (q) sessionStorage.setItem('cwrec', q[1].toUpperCase()); forca = sessionStorage.getItem('cwrec') || ''; } catch (e) {}
-  window.cwRecesso = function(){ if (forca) return forca === 'N' ? '' : forca; var t = Date.now(); return t < Date.UTC(2026, 11, 23, 15) ? 'A' : t < Date.UTC(2027, 0, 5, 3) ? 'B' : ''; };
-  var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', B: 'Loja em recesso até 04/01. O site está aberto e os pedidos saem a partir de 05/01' };
+  var forca = ''; try { var q = /[?&]cwrec=([abhn])/i.exec(location.search); if (q) sessionStorage.setItem('cwrec', q[1].toUpperCase()); forca = sessionStorage.getItem('cwrec') || ''; } catch (e) {}
+  window.cwRecesso = function(){ if (forca) return forca === 'N' ? '' : forca; var t = Date.now(); return t < Date.UTC(2026, 11, 23, 15) ? 'A' : t < Date.UTC(2026, 11, 23, 22) ? 'H' : t < Date.UTC(2027, 0, 5, 3) ? 'B' : ''; };
+  var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', H: 'Loja aberta hoje até 19h. Pelo site, os pedidos saem a partir de 05/01', B: 'Loja em recesso até 04/01. O site está aberto e os pedidos saem a partir de 05/01' };
   function poe(e, t){ if (e && e.textContent !== t) e.textContent = t; }
   function vai(){
     var f = window.cwRecesso(); if (!f) return;
     poe(document.querySelector('.top-header a'), TOPO[f]);
-    if (f !== 'B') return;
-    [].forEach.call(document.querySelectorAll('.cwb-i b, .benefits-title, .cwb-in b'), function(b){ if (/^\s*Entrega (no mesmo dia|hoje)/i.test(b.textContent) || b.getAttribute('data-cwrec')) { b.setAttribute('data-cwrec', '1'); poe(b, 'Envio a partir de 05/01'); var p = b.parentNode, m = p && p.querySelector('small, .benefits-subtitle'); poe(m, 'Loja em recesso de 24/12 a 04/01'); } });
+    if (f === 'A') return;
+    [].forEach.call(document.querySelectorAll('.cwb-i b, .benefits-title, .cwb-in b'), function(b){ if (/^\s*Entrega (no mesmo dia|hoje)/i.test(b.textContent) || b.getAttribute('data-cwrec')) { b.setAttribute('data-cwrec', '1'); poe(b, 'Envio a partir de 05/01'); var p = b.parentNode, m = p && p.querySelector('small, .benefits-subtitle'); poe(m, f === 'H' ? 'Loja aberta hoje até 19h' : 'Loja em recesso de 24/12 a 04/01'); } });
     [].forEach.call(document.querySelectorAll('#noticia_dados p'), function(p){ if (/^\s*Pediu até 12h/.test(p.textContent)) p.textContent = 'De 24/12 a 04/01 a loja está em recesso. Os pedidos feitos agora saem a partir de 05/01.'; });
   }
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(vai, 60); }).observe(document.documentElement, { childList: true, subtree: true });
@@ -2091,6 +2091,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function texto(n){
     n = n || agoraBR();
+    if (window.cwRecesso && window.cwRecesso() === 'H') return 'Na loja, dá pra comprar hoje até 19h. Pelo site, o seu pedido <b>sai a partir de 05/01</b>.';
     if (window.cwRecesso && window.cwRecesso() === 'B') return 'A loja está em recesso. O seu pedido <b>sai a partir de 05/01</b>.';
     if (util(n.d) && n.h < 12) {
       var falta = (12 * 60) - (n.h * 60 + n.m), fh = Math.floor(falta / 60), fm = falta % 60;
