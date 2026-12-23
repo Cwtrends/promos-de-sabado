@@ -1,3 +1,22 @@
+/* 22/12/2026 · RECESSO 24/12 a 04/01, tudo pelo relógio de Brasília. A = até 23/12 12h (última entrega). B = de 23/12 12h até 05/01 00h. Fora disso não faz nada.
+   Prévia: abrir qualquer página com ?cwrec=a ou ?cwrec=b (vale só naquela aba). Pode apagar depois de 05/01/2027. */
+(function(){
+  if (window.cwRecesso) return;
+  var forca = ''; try { var q = /[?&]cwrec=([abn])/i.exec(location.search); if (q) sessionStorage.setItem('cwrec', q[1].toUpperCase()); forca = sessionStorage.getItem('cwrec') || ''; } catch (e) {}
+  window.cwRecesso = function(){ if (forca) return forca === 'N' ? '' : forca; var t = Date.now(); return t < Date.UTC(2026, 11, 23, 15) ? 'A' : t < Date.UTC(2027, 0, 5, 3) ? 'B' : ''; };
+  var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', B: 'Loja em recesso até 04/01. O site está aberto e os pedidos saem a partir de 05/01' };
+  function poe(e, t){ if (e && e.textContent !== t) e.textContent = t; }
+  function vai(){
+    var f = window.cwRecesso(); if (!f) return;
+    poe(document.querySelector('.top-header a'), TOPO[f]);
+    if (f !== 'B') return;
+    [].forEach.call(document.querySelectorAll('.cwb-i b, .benefits-title, .cwb-in b'), function(b){ if (/^\s*Entrega (no mesmo dia|hoje)/i.test(b.textContent) || b.getAttribute('data-cwrec')) { b.setAttribute('data-cwrec', '1'); poe(b, 'Envio a partir de 05/01'); var p = b.parentNode, m = p && p.querySelector('small, .benefits-subtitle'); poe(m, 'Loja em recesso de 24/12 a 04/01'); } });
+    [].forEach.call(document.querySelectorAll('#noticia_dados p'), function(p){ if (/^\s*Pediu até 12h/.test(p.textContent)) p.textContent = 'De 24/12 a 04/01 a loja está em recesso. Os pedidos feitos agora saem a partir de 05/01.'; });
+  }
+  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(vai, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+  vai(); document.addEventListener('DOMContentLoaded', vai); setInterval(vai, 30000);
+})();
+
 /* 12/12 guarda: o arquivo pode ser chamado pelo tema e pelo GTM; roda uma vez só */
 if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
 /* 19/12 09h40: produto da promo de sábado NÃO aparece fora da página do grupo (busca, vitrines, sugestões). Carrinho e checkout continuam normais. */
@@ -1288,6 +1307,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   function texto(p){
     if (p.h == null) return 'Pedido pago até 12h de dia útil chega no mesmo dia, à tarde. Depois das 12h, no próximo dia útil.';
+    if (iso(prox(p.d)) === '2027-01-05' && !(util(p.d) && p.h < 12)) return 'Loja em recesso de 24/12 a 04/01. O seu pedido sai a partir de 05/01';
     var dia = (util(p.d) && p.h < 12) ? p.d : prox(p.d), hoje = new Date(), am = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 1);
     var quando = iso(dia) === iso(hoje) ? 'hoje' : iso(dia) === iso(am) ? 'amanhã' : SEM[dia.getDay()];
     return 'Entrega prevista para ' + quando + ', ' + p2(dia.getDate()) + '/' + p2(dia.getMonth() + 1) + ', à tarde';
@@ -2025,6 +2045,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function texto(n){
     n = n || agoraBR();
+    if (window.cwRecesso && window.cwRecesso() === 'B') return 'A loja está em recesso. O seu pedido <b>sai a partir de 05/01</b>.';
     if (util(n.d) && n.h < 12) {
       var falta = (12 * 60) - (n.h * 60 + n.m), fh = Math.floor(falta / 60), fm = falta % 60;
       var resto = fh ? fh + 'h' + (fm ? p2(fm) : '') : fm + ' min';
@@ -2207,6 +2228,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       "openingHoursSpecification": [
         { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "09:00", "closes": "19:00" },
         { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "15:00" }
+      ],
+      "specialOpeningHoursSpecification": [
+        { "@type": "OpeningHoursSpecification", "validFrom": "2026-12-24", "validThrough": "2027-01-04", "opens": "00:00", "closes": "00:00" }
       ],
       "sameAs": [
         "https://www.instagram.com/cwtrends_suplementos",
