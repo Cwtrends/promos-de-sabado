@@ -2383,6 +2383,61 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   (document.head || document.documentElement).appendChild(st); setInterval(function(){ try { arruma(); } catch (e) {} }, 300);
 })();
 
+/* 23/12/2026 18h (Juliano: "em um lugar diz um valor, em outro lugar diz outro valor?"): a Tray e o navegador guardam as páginas por até 4 h. Quando a oferta do dia entra ou sai, a lista seguia com o preço velho e a faixa "Ofertas de hoje" já vinha com o novo.
+   Aqui o preço de cada card (e o da página do produto) é conferido com o preço atual da loja; se estiver diferente, é corrigido na tela. Igual, não mexe em nada. */
+(function(){
+  if (window.cwVivoOn || /^\/(checkout|admin|my-account|loja\/(checkout|central))/.test(location.pathname) || /[?&]pedidoscw/.test(location.search)) return; window.cwVivoOn = 1;
+  var P = {}, vez = {}, ini = null;
+  function num(s){ s = String(s || '').replace(/[^\d,]/g, '').replace(',', '.'); return s ? parseFloat(s) : 0; }
+  function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function poe(e, t){ if (e && e.textContent.trim() !== t) e.textContent = t; }
+  function form(){ return document.querySelector('#form_comprar .rebuilded-price'); }
+  function pid(f){ var i = f && f.getAttribute('data-product-id'); if (!i && f) (window.dataLayer || []).forEach(function(d){ if (!i && d && d.idProduct) i = d.idProduct; }); return i ? String(i) : ''; }
+  function troca(b, x, card){
+    var pa = b.querySelector('.price-avista'); if (!pa || !x.pix) return; var antes = num(pa.textContent); if (!antes || Math.abs(antes - x.pix) < 0.03) return;
+    var z = b.parentElement || b, w = z.querySelector('.old-price-wrap'), ec = w && w.querySelector('.cw-eco'), kit = card && /kits-e-combos/.test((card.querySelector('a[href]') || {}).href || '');
+    poe(pa, brl(x.pix)); poe(b.querySelector('.price-card'), brl(x.cart)); if (x.parc) poe(b.querySelector('.price-a-part'), brl(x.parc));
+    if (!card) return;
+    if (card) { card.setAttribute('data-ga4-price', x.cheio.toFixed(2)); card.setAttribute('data-ga4-promotion', x.cart < x.cheio ? x.cart.toFixed(2) : ''); }
+    if (kit) { var kb = card.querySelector('.cwp-cb'); if (kb && kb.firstChild && kb.firstChild.nodeType === 3) kb.firstChild.nodeValue = brl(Math.floor(x.cart * 3 + 0.001) / 100) + ' de volta'; if (ec) { var e0 = num(ec.textContent) + antes - x.pix; if (e0 > 0.5) ec.textContent = brl(e0) + ' a menos'; else w.style.display = 'none'; } return; }
+    var cb = card && card.querySelector('.cwp-cb'), cv = Math.floor(x.cart * 3 + 0.001) / 100; if (cb && cb.firstChild && cb.firstChild.nodeType === 3) cb.firstChild.nodeValue = brl(cv) + ' de volta';
+    var vp = Math.round(x.cheio * 9.4) / 10, eco = Math.round((vp - x.pix) * 100) / 100, pc = Math.round((1 - x.cart / x.cheio) * 100);
+    if (x.cart < x.cheio && eco > 0.5) {
+      if (!w) { w = document.createElement('div'); w.className = 'old-price-wrap'; w.innerHTML = '<div class="new-old-price"><span></span></div>'; z.insertBefore(w, b); }
+      w.style.display = ''; var de = w.querySelector('.new-old-price span'); if (de) { de.setAttribute('data-cwde', x.cheio); de.textContent = brl(vp); }
+      if (ec) ec.textContent = brl(eco) + ' a menos';
+      var tg = (card || document).querySelector(card ? '.tag-discount .discount-value' : '.product-gallery .tag-discount'); if (tg && /%/.test(tg.textContent)) [].forEach.call(tg.childNodes, function(n){ if (n.nodeType === 3 && /%/.test(n.nodeValue)) n.nodeValue = pc + '%'; });
+    } else {
+      if (ec) ec.remove(); if (w) w.style.display = 'none';
+      [].forEach.call((card || document).querySelectorAll(card ? '.tag-discount' : '.product-gallery .tag-discount'), function(t){ t.style.display = 'none'; });
+    }
+  }
+  function aplica(){
+    [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]'), function(c){ var x = P[c.getAttribute('data-ga4-id')], b = x && c.querySelector('.rebuilded-price'); if (b) troca(b, x, c); });
+    /* página do produto: só o preço que veio na página guardada. Depois que o cliente marca o sabor, a Tray já traz o preço atual daquele sabor. */
+    var f = form(), y = f && P[pid(f)]; if (!y || document.querySelector('#form_comprar.is-kit')) return;
+    if (ini && Math.abs(num(ini) - y.pix) >= 0.03 && ((f.querySelector('.price-avista') || {}).textContent || '').trim() === ini) troca(f, y, null);
+    /* etiqueta de % e cashback vieram com a página guardada: refaz enquanto o preço na tela for o atual do produto */
+    if (Math.abs(num((f.querySelector('.price-avista') || {}).textContent) - y.pix) > 0.03) return;
+    var pc = Math.round((1 - y.cart / y.cheio) * 100), tg = document.querySelector('.product-gallery .tag-discount'); if (tg && !tg.querySelector('*')) { if (y.cart < y.cheio) { if (num(tg.textContent) !== pc) tg.textContent = '-' + pc + '%'; } else tg.style.display = 'none'; }
+    [].forEach.call(document.querySelectorAll('#cw-cb, #form_comprar [class*="cashback"], #form_comprar [id*="cashback"]'), function(e){ var w = document.createTreeWalker(e, 4), n; while ((n = w.nextNode())) { var v = n.nodeValue.replace(/R\$\s*[\d.]+,\d{2}/, brl(Math.floor(y.cart * 3 + 0.001) / 100)); if (v !== n.nodeValue) n.nodeValue = v; } });
+  }
+  function busca(){
+    var f = form(); if (f && ini === null && !vez.form) { vez.form = 1; ini = ((f.querySelector('.price-avista') || {}).textContent || '').trim(); }
+    var l = [].map.call(document.querySelectorAll('div.product[data-ga4-id]'), function(c){ return c.getAttribute('data-ga4-id'); }); if (f) l.unshift(pid(f));
+    l = l.filter(function(i){ if (!/^\d+$/.test(i || '') || vez[i]) return false; vez[i] = 1; return true; });
+    for (var i = 0; i < l.length; i += 50) fetch('/web_api/products?id=' + l.slice(i, i + 50).join(',') + '&limit=50&attrs=id,price,promotional_price,payment_option_details', { cache: 'no-store', credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){
+      (d.Products || []).forEach(function(q){ q = q.Product; var px = 0, pl = 0; (q.payment_option_details || []).forEach(function(o){ if (o.type === 'pix' && !px) px = +o.value; else if (o.type === 'credit_card' && !pl) pl = +o.value; });
+        var ch = +q.price || 0, pm = +q.promotional_price || 0; if (px && ch) P[q.id] = { pix: px, cheio: ch, cart: pm > 0 && pm < ch ? pm : ch, parc: pl }; });
+      aplica();
+    }).catch(function(){});
+    aplica();
+  }
+  var t = 0; function agenda(){ if (!t) t = setTimeout(function(){ t = 0; busca(); }, 400); }
+  busca(); document.addEventListener('DOMContentLoaded', busca); [2500, 5000, 8000].forEach(function(m){ setTimeout(aplica, m); });
+  new MutationObserver(function(ms){ for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) return agenda(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
 /* 23/12: melhorias aprovadas pelo Juliano (atalhos e Comprar à vista, sabor no card, cashback no card). ?previa=1 mostra também o quadro de presentes, que está em stand by. */
 (function(){
   try { var m = /[?&]previa=([01])/.exec(location.search); if (m) { if (m[1] === '1') localStorage.setItem('cwPrevia', '1'); else localStorage.removeItem('cwPrevia'); }
