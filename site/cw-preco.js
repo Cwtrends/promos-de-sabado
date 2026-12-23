@@ -2303,3 +2303,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     carr().then(function(c){ var it = c.filter(function(x){ return String(x.product_id) === pid; }), o = it.length === 1 ? { kit: kit, pid: pid, v: +it[0].variant_id || 0, q: +it[0].quantity, n: n, t: Date.now() } : null; if (tam) { try { if (o) sessionStorage.setItem('cwKitT', JSON.stringify(o)); } catch (x) {} location.href = a.getAttribute('href'); } else if (o && o.q > 1) limpa(o); }).catch(function(){ if (tam) location.href = a.getAttribute('href'); }); }, true);
   (document.head || document.documentElement).appendChild(st); setInterval(function(){ try { arruma(); } catch (e) {} }, 300);
 })();
+
+/* 23/12: PRÉVIA das 4 melhorias (o cliente não vê). Só carrega no navegador que abriu ?previa=1; ?previa=0 desliga. */
+(function(){
+  try { var m = /[?&]previa=([01])/.exec(location.search); if (m) { if (m[1] === '1') localStorage.setItem('cwPrevia', '1'); else localStorage.removeItem('cwPrevia'); }
+    if (localStorage.getItem('cwPrevia') !== '1' || /^\/(checkout|admin)/.test(location.pathname)) return;
+    var s = document.createElement('script'); s.src = 'https://cwtrends.github.io/promos-de-sabado/site/cw-previa.js?v=' + Math.floor(Date.now() / 6e4); document.head.appendChild(s); } catch (e) {}
+})();
