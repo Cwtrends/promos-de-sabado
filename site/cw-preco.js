@@ -119,7 +119,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   s.textContent = P + semSabor + ' .actions{min-height:92px;display:flex!important;flex-direction:column;justify-content:flex-end}' + P + semSabor + ' .actions>*{flex:none!important;width:100%}' + P + ' .cw-nmt{font-weight:700}' + '@media(max-width:768px){' + P + semSabor + ' .actions{min-height:96px}}'
     + (cg.length ? cg.map(function(i){ return 'div.product[data-ga4-id="' + (+i || 0) + '"] .actions'; }).join(',') + '{min-height:0!important}' : '')
     + P + ':has(.actions) .product-price{position:relative;padding-bottom:33px!important}' + P + ' .cwp-cbx{position:absolute;left:0;right:0;bottom:0}'
-    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{min-height:369px}@media(max-width:768px){.cwod-in .cwod-g{min-height:340px}}html.cw-esp .product-form{opacity:0}.product-form{transition:opacity .2s}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
+    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{min-height:315px}@media(max-width:768px){.cwod-in .cwod-g{min-height:274px}}html.cw-esp .product-form{opacity:0}.product-form{transition:opacity .2s}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
   (document.head || document.documentElement).appendChild(s);
   /* página do produto: a coluna do preço só aparece quando os textos que chegam depois já estão no lugar (até 1,3 s) */
   (function(){ var h = document.documentElement, t0 = 0, dep = 0; if (!/^\/.+/.test(location.pathname)) return; h.classList.add('cw-esp');
@@ -1024,6 +1024,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var eco = c.querySelector('.cwod-eco'), ev = eco ? num(eco.textContent) : 0;
     /* Economize é Pix com Pix: preço cheio do cartão x 0,94 menos o Pix */
     if (!ev) { var s = c.querySelector('.cwod-l s'); if (s && pix) ev = Math.round((num(s.textContent) * 0.94 - pix) * 100) / 100; }
+    if (Math.abs(ev - Math.round(ev)) < 0.03) ev = Math.round(ev); /* 23/12: 49,99 vira 50 (centavo de arredondamento do Pix) */
     if (px && !c.querySelector('.cwB-eco') && !c.classList.contains('cwam')) { var e = document.createElement('div'); e.className = 'cwB-eco'; e.textContent = ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; px.parentNode.insertBefore(e, px.nextSibling); }
     /* sem linha de itens nem brinde: reserva o espaço pra o preço ficar na mesma altura em todos os cards */
     if (n && !c.querySelector('.cwB-it') && !((c.querySelector('.cwod-l') || {}).textContent || '').trim()) { var it0 = document.createElement('div'); it0.className = 'cwB-it'; n.parentNode.insertBefore(it0, n.nextSibling); }
