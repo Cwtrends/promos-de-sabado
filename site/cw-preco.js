@@ -31,6 +31,17 @@
     }
   } catch (e) {}
 })();
+/* 23/12/2026: link de produto zerado cai na categoria (Tray > Redirecionamento de URLs, 302) com ?cwid=ID. Se o produto já voltou, abre o produto. O "?volta=1" faz o desvio da Tray não pegar. */
+(function(){
+  try {
+    var q = /[?&]cwid=(\d+)/.exec(location.search); if (!q || window.cwIdOn) return; window.cwIdOn = 1;
+    fetch('/web_api/products/' + q[1]).then(function(r){ return r.json(); }).then(function(j){
+      var p = j && j.Product, u = p && p.url && p.url.https;
+      if (p && String(p.available) === '1' && /^https:\/\/www\.cwtrends\.com\.br\/[^?]+$/.test(u)) return location.replace(u + '?volta=1');
+      history.replaceState(history.state, '', location.pathname);
+    }).catch(function(){});
+  } catch (e) {}
+})();
 /* 12/12 guarda: o arquivo pode ser chamado pelo tema e pelo GTM; roda uma vez só */
 if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
 /* 19/12 09h40: produto da promo de sábado NÃO aparece fora da página do grupo (busca, vitrines, sugestões). Carrinho e checkout continuam normais. */
