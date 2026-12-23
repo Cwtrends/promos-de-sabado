@@ -150,12 +150,25 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   if (window.cwFixoOn || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwFixoOn = 1;
   var P = 'div.product[data-ga4-id]', semSabor = ':not(:has(a[href*="kits-e-combos"])):not(:has(.actions form)):not([data-ga4-name*="Camiseta"]):not([data-ga4-name*="Regata"]):not([data-ga4-name*="Coqueteleira"])', cg = [];
   try { cg = JSON.parse(localStorage.getItem('cwCgIds') || '[]'); } catch (e) {}
+  /* produtos com bolinha de BRINDE no card: ficam com o botão, sem caixinha. Começa com a lista de 23/12 e depois aprende sozinha com o que aparece na tela. */
+  var brV = ['3','863','1905','15','2179','5758','3396','5134','4438','5482']; try { brV = JSON.parse(localStorage.getItem('cwBrV') || 'null') || brV; } catch (e) {} window.cwBrV = brV;
+  setTimeout(function(){ var m = 0; [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]'), function(c){ var i = c.getAttribute('data-ga4-id'), k = brV.indexOf(i), b = c.classList.contains('cw-br-on'); if (b && k < 0) { brV.push(i); m = 1; } else if (!b && k >= 0 && window.cwLt6 && c.querySelector('.image')) { brV.splice(k, 1); m = 1; } }); if (m) try { localStorage.setItem('cwBrV', JSON.stringify(brV)); } catch (e) {} }, 6000);
   var s = document.createElement('style'); s.id = 'cw-fixo';
   s.textContent = P + semSabor + ' .actions{min-height:92px;display:flex!important;flex-direction:column;justify-content:flex-end}' + P + semSabor + ' .actions>*{flex:none!important;width:100%}' + P + ' .cw-nmt{font-weight:700}' + '@media(max-width:768px){' + P + semSabor + ' .actions{min-height:96px}}'
     + (cg.length ? cg.map(function(i){ return 'div.product[data-ga4-id="' + (+i || 0) + '"] .actions'; }).join(',') + '{min-height:0!important}' : '')
     + P + ':has(.actions) .product-price{position:relative;padding-bottom:33px!important}' + P + ' .cwp-cbx{position:absolute;left:0;right:0;bottom:0}'
     + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{height:315px;box-sizing:border-box;justify-content:flex-start!important}.cwod-in .cwod-g>.cwod-c{margin:0!important}@media(min-width:901px){.cwod-in .cwod-g>.cwod-c,.cwod.cwfx i{flex:0 0 calc((100% - 60px)/6)!important;min-width:0!important;width:auto!important;max-width:none!important}}@media(max-width:768px){.cwod-in .cwod-g{height:274px}}html.cw-esp .product-form,html.cw-esp .product-tabs{opacity:0}.product-form,.product-tabs{transition:opacity .2s}#form_comprar:not(.is-kit) .rebuilded-price:has(.new-price-avista){min-height:60px}#cw-2f{font-size:13px;line-height:18px;color:#555;margin:0 0 2px}#cw-2f b{color:#111}html.cwfx-sem #idestrelastop{position:absolute!important}#cw-cb.cwfx-cb{display:block!important;margin:6px 0 12px}#cw-cb.cwfx-cb span{display:inline-block;font-size:12px;color:#0A9A00;background:#F1FBF0;border-radius:20px;padding:3px 10px}#cw-cb.cwfx-cb .cw-cb-prazo{font-size:11px;color:#888;margin:4px 0 0 4px;line-height:1.3}.cwfx-est{height:20px;margin:6px 0 4px}.product-form:has(#idestrelastop) .cwfx-est,.product-form:has(#cwav-prod) .cwfx-av{display:none}.cwfx-av{height:31px}@media(max-width:480px){.cwfx-av{height:55px}}.cwp-esp .actions>.product-button{opacity:0!important}.cwfx~*{opacity:0!important}.cwod.cwfx{background:#0c0c0c;height:385px;padding:14px 0;margin:10px 0 22px;box-sizing:border-box;overflow:hidden}.cwfx>div{max-width:1220px;margin:0 auto;padding:0 20px}.cwfx b{display:block;color:#fff;font-size:19px;font-weight:800;line-height:32px;margin-bottom:12px}.cwfx p{display:flex;gap:12px;margin:0}.cwfx i{flex:0 0 calc((100% - 60px) / 6);min-width:170px;height:309px;border-radius:10px;background:linear-gradient(#f4f4f4,#f4f4f4) 50% 22px/62% 118px no-repeat,linear-gradient(#efefef,#efefef) 10px 170px/80% 12px no-repeat,linear-gradient(#efefef,#efefef) 10px 236px/52% 16px no-repeat,linear-gradient(#e6e6e6,#e6e6e6) 50% 266px/calc(100% - 20px) 32px no-repeat,#fff}@media(max-width:768px){.cwfx b{width:104px;height:32px;border-radius:16px;background:#fff;color:transparent}.cwod.cwfx{height:344px}.cwfx>div{padding:0 14px}.cwfx i{min-width:0;flex:0 0 144px;height:268px;background-position:50% 18px,10px 130px,10px 190px,50% 226px}}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
   if (/^\/?(index\.php)?$/.test(location.pathname)) s.textContent += 'main.site-main>#banner-brands,main.site-main>#box-video,main.site-main>.section-avaliacoes,main.site-main>.container:has(.banners-grid)~.container:has(.banners-grid){display:none!important}';
+  /* 23/12 18h30: visual da caixinha de sabor e do cashback, igual ao do cw-melhorias.js (mudou lá, muda aqui) */
+  s.textContent += ''
+   + 'div.product.cwp-ok .actions{display:block!important}div.product.cwp-ok .actions>.product-button{display:none!important}'
+   + '.cwp-c{display:block;text-align:left}.cwp-c select{width:100%;height:42px;border:1px solid #bbb;border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'8\' fill=\'none\' stroke=\'%23111\' stroke-width=\'2\'%3E%3Cpath d=\'M1 1l5 5 5-5\'/%3E%3C/svg%3E") no-repeat right 12px center;-webkit-appearance:none;appearance:none;padding:0 30px 0 12px;font-size:14px;font-family:inherit;color:#111;text-overflow:ellipsis;margin:0 0 8px;cursor:pointer}.cwp-c select.falta{border-color:#d11;box-shadow:0 0 0 2px rgba(221,17,17,.18)}'
+   + '.cwp-q{display:flex;gap:8px}.cwp-n{display:flex;align-items:center;border:1px solid #bbb;border-radius:8px;height:42px;flex:none;background:#fff}.cwp-n button{width:30px;height:40px;border:0;background:none;font-size:18px;line-height:1;cursor:pointer;color:#111;padding:0}.cwp-n i{font-style:normal;min-width:18px;text-align:center;font-size:14px;font-weight:700}'
+   + '.cwp-add{flex:1;min-width:0;height:42px;border:0;border-radius:8px;background:#111;color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;padding:0 6px}.cwp-add[disabled]{opacity:.6}'
+   + '@media(max-width:768px){.cwp-c select{font-size:16px;height:44px;padding-left:9px}.cwp-n{height:44px}.cwp-n button{width:27px;height:42px}.cwp-n i{min-width:14px}.cwp-add{height:44px;font-size:13px}.cwp-q{gap:6px}}'
+   + '.cwp-cb{display:inline-flex;align-items:center;gap:5px;margin:0 auto;padding:4px 9px;border-radius:20px;background:#ecfbe7;color:#14640a;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}.cwp-cbx{text-align:center}'
+   + '.cwp-cb i{font-style:normal}@media(max-width:768px){.cwp-cb{font-size:11px;padding:4px 7px}.cwp-cb i{display:none}}'
+   + '.cwp-mini .cwp-cb{font-size:11px;padding:4px 7px}.cwp-mini .cwp-cb i{display:none}.cwp-mini .cwp-n button{width:22px}.cwp-mini .cwp-n i{min-width:14px}.cwp-mini .cwp-q{gap:5px}.cwp-mini .cwp-add{font-size:12.5px;padding:0 2px}';
   (document.head || document.documentElement).appendChild(s);
   /* página do produto: a coluna do preço só aparece quando os textos que chegam depois já estão no lugar (até 1,3 s) */
   /* 23/12 tarde (vídeo do Juliano): a linha do cashback e a das avaliações chegavam até 2 s depois e empurravam o botão Comprar 2 vezes.
@@ -178,14 +191,33 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
     if (EST[id] && !document.querySelector('.cwfx-est') && !document.getElementById('idestrelastop')) { var e = document.createElement('div'); e.className = 'cwfx-est'; f.parentNode.insertBefore(e, f); setTimeout(function(){ if (!document.getElementById('idestrelastop')) e.remove(); }, 9000); }
     return true;
   }
-  /* card com sabor: não mostra "Escolher sabor" pra trocar pela caixinha 1 s depois; aparece direto o certo (ou o botão, em até 2 s) */
-  function cardEsp(){ var l = [].filter.call(document.querySelectorAll(P + semSabor), function(c){ var b = c.querySelector('.actions>.product-button'); return b && /escolh/i.test(b.textContent) && cg.indexOf(c.getAttribute('data-ga4-id')) < 0; }); l.forEach(function(c){ c.classList.add('cwp-esp'); }); setTimeout(function(){ l.forEach(function(c){ c.classList.remove('cwp-esp'); }); }, 2000); }
+  /* 23/12 18h30 (vídeo do Juliano: "todas as telas, não fica padrão o tempo, não fica fixo"): em cada categoria o card trocava 4 vezes (Ver produto > Comprar > Escolher sabor > caixinha) e o Economiza chegava até 2 s depois.
+     Agora o card nasce pronto antes de a página aparecer: botão final, caixinha de sabor no lugar (os sabores entram nela em seguida, sem mexer em nada), Economiza e cashback. */
+  var ROUPA = /camiseta|regata|cropped|bermuda|legging|moletom|jaqueta|shorts?\b|\btop\b|\bmeia/i, OBJ = /coqueteleira|garrafa|squeeze|shaker|gal[aã]o|porta ?c[aá]psula|necessaire|bon[eé](?![a-zà-ú])|bolsa|mochila|toalha/i;
+  function dn(v){ return String(v || '').replace(/[^\d,]/g, '').replace(',', '.'); }
+  function rs(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function nasce(){
+    var l = [].filter.call(document.querySelectorAll(P + ':not([data-cwn1])'), function(c){ return c.querySelector('.actions') && !c.closest('#form_comprar'); }), w = l.map(function(c){ return c.offsetWidth; });
+    l.forEach(function(c, i){
+      c.setAttribute('data-cwn1', '1'); var id = c.getAttribute('data-ga4-id'), n = c.getAttribute('data-ga4-name') || '', ac = c.querySelector('.actions'), a = c.querySelector('.actions>a.product-button'), kit = !!c.querySelector('a[href*="kits-e-combos"]'), pr = c.querySelector('.product-price'), pa = c.querySelector('.price-avista'), px = pa ? parseFloat(dn(pa.textContent)) || 0 : 0;
+      if (w[i]) c.classList.toggle('cwp-mini', w[i] < 215);
+      if (px && pr && !c.querySelector('.cwp-cb')) { var ct = parseFloat(dn((c.querySelector('.price-card') || {}).textContent)) || px / 0.94, cv = Math.floor(ct * 3 + 0.001) / 100; if (cv >= 1) { var cb = document.createElement('div'); cb.className = 'cwp-cbx'; cb.innerHTML = '<span class="cwp-cb">' + rs(cv) + ' de volta<i> em crédito</i></span>'; pr.appendChild(cb); } }
+      if (!a || !/^\s*(ver produto|comprar)\s*$/i.test(a.textContent)) return;
+      a.textContent = kit || /^\s*\d+\s+[^%]|\s\+\s/.test(n) ? 'Escolher sabores' : ROUPA.test(n) ? 'Escolher tamanho' : OBJ.test(n) ? 'Escolher modelo' : 'Escolher sabor'; a.setAttribute('data-lt6', '1');
+      if (kit || a.textContent !== 'Escolher sabor' || cg.indexOf(id) >= 0 || brV.indexOf(id) >= 0) return;
+      var d = document.createElement('div'); d.className = 'cwp-c ph'; d.innerHTML = '<select aria-label="Sabor"><option>' + (w[i] && w[i] < 215 ? 'Sabor' : 'Escolha o sabor') + '</option></select><div class="cwp-q"><div class="cwp-n"><button type="button" aria-label="Menos">−</button><i>1</i><button type="button" aria-label="Mais">+</button></div><button type="button" class="cwp-add">Comprar</button></div>';
+      d.querySelector('.cwp-add').onclick = function(){ a.click(); }; ac.appendChild(d); c.classList.add('cwp-ok');
+      setTimeout(function(){ if (d.parentNode && !window.cwMelhorias) { d.remove(); c.classList.remove('cwp-ok'); } }, 6000);
+    });
+  }
+  document.addEventListener('readystatechange', function(){ try { nasce(); } catch (e) {} }); document.addEventListener('DOMContentLoaded', function(){ var q = 0; new MutationObserver(function(){ if (!q) q = requestAnimationFrame(function(){ q = 0; try { nasce(); } catch (e) {} }); }).observe(document.body, {childList: true, subtree: true}); });
+  if (document.readyState !== 'loading') try { nasce(); } catch (e) {}
   /* home: a página ficava em branco até a faixa Ofertas de hoje carregar (1,2 s a mais). Agora abre na hora com o lugar da faixa desenhado. */
   function faixa(){ var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php' || document.querySelector('.cwod')) return; var m = document.querySelector('main.site-main'), e = document.querySelector('.banners-grid'); if (!m || !e) return; while (e.parentElement && e.parentElement !== m) e = e.parentElement; if (e.parentElement !== m) return;
     var s = document.createElement('section'); s.className = 'cwod cwfx'; s.setAttribute('aria-hidden', 'true'); s.innerHTML = '<div><b>Ofertas de hoje</b><p><i></i><i></i><i></i><i></i><i></i><i></i></p></div>'; m.insertBefore(s, e.nextElementSibling);
     var o = new MutationObserver(function(){ if (m.querySelector('.cwod:not(.cwfx)')) { s.remove(); o.disconnect(); } }); o.observe(m, {childList:true}); setTimeout(function(){ s.remove(); o.disconnect(); }, 12000); }
   function vant(){ [].forEach.call(document.querySelectorAll('.benefits-subtitle p, #cwNvB small'), function(e){ if (!e.children.length && /^Aceitamos as principais bandeiras/i.test(e.textContent.trim())) e.textContent = 'Ou parte no Pix e parte no cartão'; }); }
-  function pronto(){ try { vant(); setTimeout(vant, 60); setTimeout(vant, 400); } catch (e) {} try { cardEsp(); } catch (e) {} try { faixa(); } catch (e) {} }
+  function pronto(){ try { vant(); setTimeout(vant, 60); setTimeout(vant, 400); } catch (e) {} try { faixa(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pronto); else pronto();
   (function(){ var h = document.documentElement, t0 = 0, dep = 0, yy = null; if (!/^\/.+/.test(location.pathname)) return; h.classList.add('cw-esp');
     (function v(){ var f = document.getElementById('form_comprar'), ja = document.readyState !== 'loading'; if (ja && !t0) t0 = Date.now(); var k = document.querySelector('#cwres, .cwdot'), l = lugar(f); if (k && l && (cg.indexOf(PID) < 0 || document.getElementById('cwtk-aviso'))) { /* com sabor, a lista de sabores muda de tamanho quando o GTM chega: espera ela parar por 0,2 s */
@@ -224,7 +256,10 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   + 'div.product[data-ga4-id] .product-button{background:#111!important;color:#fff!important;border-color:#111!important;font-weight:800!important;border-radius:8px!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   /* 23/12: a página só aparece (classe cw-af do tema) depois que o recorte das fotos chegou, ou em 600 ms */
-  var pronto = function(){ st.id = 'cw-preco-css'; }, rc = document.createElement('link'); rc.rel = 'stylesheet'; rc.href = 'https://cwtrends.github.io/promos-de-sabado/site/dados/recorte.css?v=' + Math.floor(Date.now() / 36e5); rc.onload = rc.onerror = pronto; setTimeout(pronto, 600); document.head.appendChild(rc);
+  var pt = 0, pronto = function(){ if (document.readyState === 'loading') return setTimeout(pronto, 30); pt = pt || Date.now();
+    /* 23/12 18h30: nas listas, espera também as peças do GTM (tamanho do nome, bolinha do brinde), até 0,6 s, pra abrir de uma vez e não mudar mais */
+    if (Date.now() - pt < 600 && location.pathname.length > 1 && !document.getElementById('form_comprar') && (!window.cwLt6 || [].slice.call(document.querySelectorAll('div.product[data-ga4-id]'), 0, 8).some(function(c){ return (window.cwBrV || []).indexOf(c.getAttribute('data-ga4-id')) >= 0 && !c.classList.contains('cw-br-on'); }))) return setTimeout(pronto, 30);
+    st.id = 'cw-preco-css'; }, rc = document.createElement('link'); rc.rel = 'stylesheet'; rc.href = 'https://cwtrends.github.io/promos-de-sabado/site/dados/recorte.css?v=' + Math.floor(Date.now() / 36e5); rc.onload = rc.onerror = pronto; setTimeout(pronto, 600); document.head.appendChild(rc);
   function txt(el){ return el ? el.textContent.replace(/\s+/g,' ').trim() : ''; }
   function run(){
     [].forEach.call(document.querySelectorAll('.rebuilded-price'), function(b){
@@ -1172,10 +1207,11 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   /* 07/12 noite: kits de Natal não têm riscado, então o "Economiza" vem da soma dos avulsos no Pix menos o Pix do kit (igual à aba Amigo secreto da home). Manter igual à lista KITS da aba Amigo secreto. */
   var NAT = {'6588':['5196','4244'],'6590':['5196','6372'],'6598':['6372','6454','5262'],'6596':['5202','6454'],'6600':['6540','5194'],'6602':['5202','5198'],'6606':['6166','5198'],'6608':['6144','41'],'6612':['6452','1101'],'6610':['3978','6148'],'6616':['5640','5036'],'6618':['6228','1837'],'6614':['5276','5036'],'6586':['5038','6520']};
+  var KE = {}; try { KE = JSON.parse(localStorage.getItem('cwKitEco') || '{}') || {}; } catch (e) {}
   var AV = {};
   function avPix(id){ if (!AV[id]) AV[id] = fetch('/web_api/products/' + id).then(function(r){ return r.json(); }).then(function(d){ var q = d.Product || {}, pp = +q.promotional_price || 0, c = +q.price || 0, v = pp > 0 && pp < c ? pp : c; return Math.round(v * 0.94 * 100) / 100; }).catch(function(){ return 0; }); return AV[id]; }
   var P = null;
-  function plano(){ if (!P) P = fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).catch(function(){ return {}; }); return P; }
+  function plano(){ if (!P) { var g = null; try { g = JSON.parse(localStorage.getItem('cwKitNk') || 'null'); } catch (e) {} var b = fetch('https://cwtrends.github.io/promos-de-sabado/site/kits-nokit.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){ try { localStorage.setItem('cwKitNk', JSON.stringify(j)); } catch (e) {} return j; }).catch(function(){ return g || {}; }); P = g ? Promise.resolve(g) : b; } return P; }
   function linhas(e, pix){
     if (!e || e.t !== 'kit' || !e.i || !e.i.length) return null;
     var soma = e.i.reduce(function(s, x){ return s + (x.q || 1) * x.v; }, 0); if (Math.abs(soma - pix) > 0.05) return null;
@@ -1197,8 +1233,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var pix = num((c.querySelector('.price-avista') || {}).textContent);
     /* Economiza: pílula Pix com Pix já calculada; sem ela, riscado x 0,94 menos o Pix */
     var pl = c.querySelector('.cw-eco'), ev = pl ? num(pl.textContent) : 0;
-    if (!ev) { var de = c.querySelector('.new-old-price span'); var dv = de ? (+de.getAttribute('data-cwde') || 0) : 0; if (dv && pix) ev = Math.round((dv * 0.94 - pix) * 100) / 100; }
+    if (!ev) { var de = c.querySelector('.new-old-price span'); var dv = de ? (+de.getAttribute('data-cwde') || 0) : 0; if (!dv && de && !/kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { dv = num(de.textContent); if (dv) de.setAttribute('data-cwde', dv); } if (dv && pix) { ev = Math.round((Math.round(dv * 9.4) / 10 - pix) * 100) / 100; var ce = Math.round(ev * 100) % 100; if (ev > 0 && ce && ce !== 90) ev = Math.floor(ev - 0.9 + 1e-9) + 0.9; } }
     if (!ev) ev = +c.getAttribute('data-cwne') || 0;
+    /* kits: a economia vem da soma dos avulsos e demora; guarda a última pra próxima página já abrir com ela */
+    var ki = c.getAttribute('data-ga4-id'), kc = KE[ki]; if (/kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { if (ev > 0.5 && pix && (!kc || kc[0] !== pix || kc[1] !== ev)) { KE[ki] = [pix, ev]; try { localStorage.setItem('cwKitEco', JSON.stringify(KE)); } catch (e) {} } else if (!ev && kc && kc[0] === pix) ev = kc[1]; }
     var e = c.querySelector('.cwBn-eco'); if (!e) { e = document.createElement('div'); e.className = 'cwBn-eco'; av.parentNode.insertBefore(e, av.nextSibling); }
     var tx = ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; if (e.textContent !== tx) e.textContent = tx;
     var kn = c.getAttribute('data-ga4-id');
@@ -1214,8 +1252,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }
   function run(){ [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]'), trata); }
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 250); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
-  run(); window.addEventListener('load', run);
+  /* 23/12: antes esperava a página parar de mudar por 0,25 s (chegava a 2 s). Agora roda antes de a página aparecer e, depois, no máximo a cada 0,15 s */
+  var t = 0; new MutationObserver(function(){ if (!t) t = setTimeout(function(){ t = 0; run(); }, 150); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
+  run(); document.addEventListener('readystatechange', run); window.addEventListener('load', run);
 })();
 
 /* 06/12/2026 17h10 · Juliano: valor de cada item volta pra foto do kit; some o texto embaixo do nome nos cards */
@@ -2436,6 +2475,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var t = 0; function agenda(){ if (!t) t = setTimeout(function(){ t = 0; busca(); }, 400); }
   busca(); document.addEventListener('DOMContentLoaded', busca); [2500, 5000, 8000].forEach(function(m){ setTimeout(aplica, m); });
   new MutationObserver(function(ms){ for (var i = 0; i < ms.length; i++) if (ms[i].addedNodes.length) return agenda(); }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+
+/* 23/12/2026 18h (Juliano: "não tem que aparecer as imagens das coqueteleiras?"): na janela de compra rápida e na página do produto, a opção de cor mostrava só um quadrado colorido da Tray. Agora mostra a foto daquela opção. */
+(function(){
+  if (window.cwFotoCorOn || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwFotoCorOn = 1;
+  var F = {}, st = document.createElement('style');
+  st.textContent = '#cwq .cwq-im img[src*="variant_colors"]{opacity:0}#cwq .cwq-im img.cwfc{object-fit:contain!important;background:#fff;transform:scale(1.3)}li[data-variant-type] img.cwfc{object-fit:contain!important;background:#fff}';
+  (document.head || document.documentElement).appendChild(st);
+  function foto(v){ return F[v] || (F[v] = fetch('/web_api/products/variants/' + v, { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){ d = d.Variant || d; var i = (d.VariantImage || [])[0]; if (!i) return ''; var t = i.thumbs && (i.thumbs[180] || i.thumbs[90]); return t && t.https || i.https || ''; }).catch(function(){ return ''; })); }
+  function troca(b, v){ var i = b.querySelector('img'); if (!i || i.getAttribute('data-cwfc') || !/variant_colors/.test(i.src + (i.getAttribute('data-src') || ''))) return; i.setAttribute('data-cwfc', '1'); v = String(v || '').split('-')[0]; if (!/^\d+$/.test(v)) { i.style.opacity = 1; return; }
+    foto(v).then(function(u){ if (!u) { i.style.opacity = 1; return; } var n = new Image(); n.onload = function(){ i.classList.add('cwfc'); i.removeAttribute('data-src'); i.classList.remove('lazyload'); i.src = u; i.style.opacity = 1; }; n.onerror = function(){ i.style.opacity = 1; }; n.src = u; }); }
+  function ve(){ var ti = document.querySelector('#cwq .cwq-t'); if (ti && ti.textContent === 'Escolha a cor' && document.querySelector('#cwq .cwq-im img[src*="variant_colors"]') && /coqueteleira|garrafa/i.test((document.querySelector('#cwq .cwq-n') || {}).textContent || '')) ti.textContent = 'Escolha o modelo';
+    [].forEach.call(document.querySelectorAll('#cwq .cwq-im[data-v]'), function(b){ troca(b, b.getAttribute('data-v')); }); [].forEach.call(document.querySelectorAll('#form_comprar li[data-variant-type][data-id]'), function(l){ troca(l, l.getAttribute('data-id')); }); }
+  var t = 0; new MutationObserver(function(){ if (!t) t = setTimeout(function(){ t = 0; ve(); }, 40); }).observe(document.documentElement, { childList: true, subtree: true }); ve();
 })();
 
 /* 23/12: melhorias aprovadas pelo Juliano (atalhos e Comprar à vista, sabor no card, cashback no card). ?previa=1 mostra também o quadro de presentes, que está em stand by. */

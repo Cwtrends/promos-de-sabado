@@ -5,12 +5,12 @@
 <h2>Estes você já arrastou</h2><p>Só arrasta de novo se algum não estiver na barra.</p><div class="l" id="v"></div></div>
 <script>
 /* Página dos atalhos (23/12/2026). Os códigos vêm no # do endereço, na ordem DIA.ATA.SAB.CON.SOC. Ao abrir, passa sozinha por cada atalho pra o Chrome guardar o ícone; depois mostra os quadrados pra arrastar. O texto do link é um caractere invisível, pra o favorito entrar sem nome. */
-var c=location.hash.slice(1).split('.'),n=[['dia','Promo do dia','v'],['atacado','Atacado','v'],['sabado','Sábado','v'],['conteudos','Conteúdos','n'],['social','CW Social','n']],ok=c.length===5&&c.every(function(x){return /^[A-Za-z0-9~-]{18,60}$/.test(x)});
-function base(k,i){return location.href.split('#')[0].split('?')[0].replace(/[a-z]+\.html$/,'')+k+'.html#'+c[i]}
+var c=location.hash.slice(1).split('.'),n=[['dia','Promo do dia','v'],['atacado','Atacado','v'],['sabado','Sábado','v'],['conteudos','Conteúdos','n'],['social','CW Social','n'],['painel','Painel','n']],ok=c.length===5&&c.every(function(x){return /^[A-Za-z0-9~-]{18,60}$/.test(x)});
+function base(k,i){return location.href.split('#')[0].split('?')[0].replace(/[a-z]+\.html$/,'')+k+'.html'+(c[i]?'#'+c[i]:'')}
 if(!ok){document.getElementById('t').textContent='Falta o código no endereço';document.getElementById('s').textContent='';}
 else{var f=null;try{f=JSON.parse(sessionStorage.getItem('cwLiga')||'null')}catch(e){}
 if(f&&f.t&&!f.l.length){try{sessionStorage.removeItem('cwLiga')}catch(e){}
-document.getElementById('t').textContent='Pronto. Arrasta estes 2 pra barra de favoritos';document.getElementById('s').textContent='Segura o botão do mouse em cima do quadrado, leva até a barra e solta.';document.getElementById('c').hidden=false;
+document.getElementById('t').textContent='Pronto. Arrasta estes 3 pra barra de favoritos';document.getElementById('s').textContent='Segura o botão do mouse em cima do quadrado, leva até a barra e solta.';document.getElementById('c').hidden=false;
 n.forEach(function(x,i){var d=document.createElement('div'),a=document.createElement('a');a.href=base(x[0],i);a.textContent='\u2800';a.setAttribute('aria-label',x[1]);a.style.backgroundImage='url('+x[0]+'.png)';a.onclick=function(e){e.preventDefault()};var b=document.createElement('b');b.textContent=x[1];d.appendChild(a);d.appendChild(b);document.getElementById(x[2]).appendChild(d)});}
 else addEventListener('load',function(){var l=n.map(function(x,i){return base(x[0],i)});l.push(location.href.split('#')[0].split('?')[0]+'?ok=1#'+c.join('.'));try{var p=l.shift();sessionStorage.setItem('cwLiga',JSON.stringify({t:Date.now(),l:l}));Promise.all(n.map(function(x,i){return fetch(base(x[0],i).split('#')[0],{cache:'reload'}).catch(function(){})})).then(function(){sessionStorage.setItem('cwLiga',JSON.stringify({t:Date.now(),l:l}));location.href=p})}catch(e){}});}
 </script></body></html>
