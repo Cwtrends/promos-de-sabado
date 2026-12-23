@@ -1,8 +1,8 @@
-/* 23/12/2026 · PRÉVIA das 4 melhorias aprovadas pelo Juliano (o cliente não vê). Liga em ?previa=1 e desliga em ?previa=0, por navegador.
-   1 atalhos e Comprar sempre à vista na página do produto · 2 sabor e quantidade no card · 3 quadro de presentes por valor · 4 etiqueta de cashback no card.
-   Pra publicar na volta (05/01): tirar a trava no fim do cw-preco.js. O quadro de presentes só pode ir ao ar junto com a baixa automática no Painel. */
+/* 23/12/2026 · Melhorias do site aprovadas pelo Juliano (23/12 11h22), no ar pra todos:
+   1 atalhos e Comprar sempre à vista na página do produto · 2 sabor e quantidade no card · 4 etiqueta de cashback no card.
+   3 quadro de presentes por valor: EM STAND BY, só aparece com ?previa=1 (window.cwPrevTudo). Só pode ir ao ar junto com a baixa automática no Painel. */
 (function(){
-  if (window.cwPrevia) return; window.cwPrevia = 1;
+  if (window.cwMelhorias) return; window.cwMelhorias = 1; var TUDO = !!window.cwPrevTudo;
   var V = '#3ddc10', D = document, W = window;
   /* presentes: valor no Pix, só produto fora da promoção; vale o maior */
   var PRES = [
@@ -80,11 +80,13 @@
   fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.json(); }).then(function(d){ VAL = d.v || {}; }).catch(function(){});
   function lote(){ tm = 0; var ids = fila.splice(0, 6); if (!ids.length) return; if (fila.length) tm = setTimeout(lote, 350);
     (function pag(n, ac){ J('/web_api/products/variants?product_id=' + ids.join(',') + '&limit=50&page=' + n).then(function(d){ (d.Variants || []).forEach(function(x){ ac.push(x.Variant); }); var t = d.paging && +d.paging.total || 0; if (t > n * 50 && n < 8) return pag(n + 1, ac);
-      ids.forEach(function(i){ var l = ac.filter(function(v){ return String(v.product_id) === i; }); (VR[i] || []).forEach(function(c){ monta(c, i, l); }); }); }).catch(function(){}); })(1, []); }
-  var io = 'IntersectionObserver' in W ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return; io.unobserve(e.target); var i = e.target.getAttribute('data-ga4-id'); if (VR[i]) VR[i].push(e.target); else { VR[i] = [e.target]; fila.push(i); if (!tm) tm = setTimeout(lote, 120); } }); }, { rootMargin: '250px' }) : null;
-  function monta(c, id, l){
+      ids.forEach(function(i){ var l = ac.filter(function(v){ return String(v.product_id) === i; }); FEITO[i] = l; (VR[i] || []).forEach(function(c){ monta(c, i, l); }); }); }).catch(function(){}); })(1, []); }
+  var io = 'IntersectionObserver' in W ? new IntersectionObserver(function(es){ es.forEach(function(e){ if (!e.isIntersecting) return; io.unobserve(e.target); var i = e.target.getAttribute('data-ga4-id'); if (FEITO[i]) monta(e.target, i, FEITO[i]); else if (VR[i]) VR[i].push(e.target); else { VR[i] = [e.target]; fila.push(i); if (!tm) tm = setTimeout(lote, 120); } }); }, { rootMargin: '600px' }) : null;
+  var FEITO = {}, CG = Promise.all(['452', '464'].map(function(k){ return J('/web_api/products?category_id=' + k + '&limit=50&attrs=Product.id').then(function(d){ return (d.Products || []).map(function(x){ return String(x.Product.id); }); }).catch(function(){ return []; }); })).then(function(a){ return a[0].concat(a[1]); });
+  function monta(c, id, l){ CG.then(function(g){ if (g.indexOf(id) < 0 && !c.classList.contains('cw-br-on')) monta2(c, id, l); }); }
+  function monta2(c, id, l){
     if (c.querySelector('.cwp-c') || !l.length) return; var ac = c.querySelector('.actions'); if (!ac) return;
-    var tipo = function(v){ return String((((v.Sku || [])[0]) || {}).type || ''); }; if (l.some(function(v){ return (v.Sku || []).length !== 1 || !/sabor/i.test(tipo(v)); })) return;
+    var tipo = function(v){ return String((((v.Sku || [])[0]) || {}).type || ''); }; if (/camiseta|regata|cropped|moletom|bon[ée]|coqueteleira|garrafa/i.test(c.getAttribute('data-ga4-name') || '') || l.some(function(v){ return (v.Sku || []).length !== 1 || !/sabor/i.test(tipo(v)) || /^(PP?|M|GG?|XGG?|EG)$/i.test(v.Sku[0].value); })) return;
     var at = l.filter(function(v){ return String(v.available) === '1'; }); if (!at.length) return;
     var ps = at.map(paga), dif = Math.max.apply(null, ps) - Math.min.apply(null, ps) > 0.02;
     var cx = el('div', 'cwp-c'), se = el('select'), q = 1; se.setAttribute('aria-label', 'Sabor'); se.appendChild(new Option(c.offsetWidth < 215 ? 'Sabor' : 'Escolha o sabor', ''));
@@ -96,14 +98,14 @@
       var v = at.filter(function(x){ return String(x.id) === se.value; })[0]; b.disabled = true; b.textContent = 'Colocando...';
       /* o POST soma com o que já está no carrinho */
       fetch('/web_api/cart/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Cart: { session_id: sess(), product_id: id, quantity: String(q), variant_id: se.value } }) })
-      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw d; }); }).then(function(){ b.disabled = false; b.textContent = 'Comprar'; var im = c.querySelector('.image img'), nm = c.getAttribute('data-ga4-name') + ' · ' + v.Sku[0].value; if (W.cwAvisoCarrinho) W.cwAvisoCarrinho(nm, q, im ? im.currentSrc || im.src : ''); try { W.cart.reload && W.cart.reload(); } catch (e) {} conta(); se.value = ''; q = 1; n.children[1].textContent = 1; })
+      .then(function(r){ return r.json().then(function(d){ if (!r.ok) throw d; }); }).then(function(){ try { (W.dataLayer = W.dataLayer || []).push({ event: 'cw_compra_lista', produto: id, variacao: String(v.id), qtd: q }); } catch (e) {} b.disabled = false; b.textContent = 'Comprar'; var im = c.querySelector('.image img'), nm = c.getAttribute('data-ga4-name') + ' · ' + v.Sku[0].value; if (W.cwAvisoCarrinho) W.cwAvisoCarrinho(nm, q, im ? im.currentSrc || im.src : ''); try { W.cart.reload && W.cart.reload(); } catch (e) {} conta(); se.value = ''; q = 1; n.children[1].textContent = 1; })
       .catch(function(){ b.disabled = false; b.textContent = 'Comprar'; se.classList.add('falta'); var o = c.querySelector('.actions>.product-button'); if (o) o.click(); }); };
     ln.appendChild(n); ln.appendChild(b); cx.appendChild(se); cx.appendChild(ln); ac.appendChild(cx); c.classList.add('cwp-ok');
   }
   function conta(){ J('/web_api/carts/' + sess()).then(function(a){ var t = (a || []).reduce(function(s, x){ return s + (+x.Cart.quantity || 0); }, 0); [].forEach.call(D.querySelectorAll('header [data-cart="amount"], header .cart-count, header .cart-quantity'), function(e){ e.textContent = t; }); }).catch(function(){}); }
   function cards(){ [].forEach.call(D.querySelectorAll('div.product[data-ga4-id]:not([data-cwp])'), function(c){
       if (c.closest('#form_comprar')) return; c.setAttribute('data-cwp', '1'); var h = (c.querySelector('a.space-image') || {}).href || '';
-      if (io && !/kits-e-combos/i.test(h)) setTimeout(function(){ if (!c.classList.contains('cw-br-on') && c.querySelector('.actions>.product-button')) io.observe(c); }, 1500);
+      if (io && !/kits-e-combos/i.test(h)) setTimeout(function(){ if (!c.classList.contains('cw-br-on') && c.querySelector('.actions>.product-button')) io.observe(c); }, 500);
     });
     [].forEach.call(D.querySelectorAll('div.product[data-ga4-id]'), function(c){ if (c.offsetWidth) c.classList.toggle('cwp-mini', c.offsetWidth < 215); if (c.querySelector('.cwp-cb')) return; var p = num((c.querySelector('.price-avista') || {}).textContent), o = c.querySelector('.product-price'); if (!p || !o || !c.querySelector('.actions')) return;
       var v = Math.floor(p * 3) / 100; if (v < 1) return; o.appendChild(el('div', 'cwp-cbx', '<span class="cwp-cb">' + R(v) + ' de volta<i> em crédito</i></span>')); });
@@ -123,13 +125,13 @@
     var tit = !g && d.t < 0.5 ? 'Presente em compras a partir de ' + R(PRES[0].min) : g ? 'Você ganhou ' + g.n + (px ? '. Com mais ' + R(px.min - d.t) + ', vira ' + px.n : '') : 'Faltam ' + R(px.min - d.t) + ' pra ganhar ' + px.n;
     return '<h4>' + tit + '</h4><div class="cwp-gb"><i style="width:' + w.toFixed(1) + '%"></i></div><div class="cwp-gs">' + PRES.map(function(p){ return '<div class="' + (t >= p.min ? 'ok' : '') + '"><span>' + (p.img ? '<img alt="" src="' + p.img + '">' : '🎁') + '</span><b>' + R(p.min) + '</b>' + p.n + '</div>'; }).join('') + '</div><p>Conta o valor no Pix dos produtos sem promoção. Vai o presente do maior valor.</p>';
   }
-  function presentes(){ var al = [], s = D.querySelector('.plugoo-cart-preview-sidebar .list'), m = D.querySelector('.modal.cart-preview.in .cart-preview-list, .modal.cart-preview.in .modal-body');
+  function presentes(){ if (!TUDO) return; var al = [], s = D.querySelector('.plugoo-cart-preview-sidebar .list'), m = D.querySelector('.modal.cart-preview.in .cart-preview-list, .modal.cart-preview.in .modal-body');
     if (s) al.push([s, 0]); if (m) al.push([m, 1]); if (!al.length) return; if (pend) return; pend = 1;
     fora().then(function(d){ pend = 0; al.forEach(function(x){ var a = x[0], pai = x[1] ? a : a.parentNode, b = pai.querySelector('.cwp-g'); if (!d.n) { if (b) b.remove(); return; } var h = quadro(d); if (!b) { b = el('div', 'cwp-g'); if (x[1]) a.appendChild(b); else pai.insertBefore(b, a.nextSibling); } if (b.getAttribute('data-h') !== h) { b.setAttribute('data-h', h); b.innerHTML = h; } }); }, function(){ pend = 0; }); }
   W.cwPreviaPres = presentes;
 
   function tudo(){ try { pagina(); } catch (e) { console.log('previa1', e); } try { cards(); } catch (e) { console.log('previa2', e); } }
-  function ini(){ D.body.appendChild(el('div', 'cwp-tag', 'PRÉVIA')); tudo(); setInterval(tudo, 1200); presentes(); var t; new MutationObserver(function(ms){ if (ms.every(function(x){ return x.target.closest && x.target.closest('.cwp-g'); })) return; clearTimeout(t); t = setTimeout(presentes, 500); }).observe(D.querySelector('.plugoo-cart-preview-sidebar') || D.createElement('i'), { childList: true, subtree: true });
+  function ini(){ tudo(); setInterval(tudo, 1200); if (!TUDO) return; D.body.appendChild(el('div', 'cwp-tag', 'PRÉVIA')); presentes(); var t; new MutationObserver(function(ms){ if (ms.every(function(x){ return x.target.closest && x.target.closest('.cwp-g'); })) return; clearTimeout(t); t = setTimeout(presentes, 500); }).observe(D.querySelector('.plugoo-cart-preview-sidebar') || D.createElement('i'), { childList: true, subtree: true });
     var mo = null; setInterval(function(){ var m = D.querySelector('.modal.cart-preview.in'); if (m !== mo || (m && !m.querySelector('.cwp-g'))) { mo = m; if (m) presentes(); } }, 900); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ini); else ini();
 })();

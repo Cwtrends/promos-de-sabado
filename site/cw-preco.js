@@ -2304,9 +2304,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   (document.head || document.documentElement).appendChild(st); setInterval(function(){ try { arruma(); } catch (e) {} }, 300);
 })();
 
-/* 23/12: PRÉVIA das 4 melhorias (o cliente não vê). Só carrega no navegador que abriu ?previa=1; ?previa=0 desliga. */
+/* 23/12: melhorias aprovadas pelo Juliano (atalhos e Comprar à vista, sabor no card, cashback no card). ?previa=1 mostra também o quadro de presentes, que está em stand by. */
 (function(){
   try { var m = /[?&]previa=([01])/.exec(location.search); if (m) { if (m[1] === '1') localStorage.setItem('cwPrevia', '1'); else localStorage.removeItem('cwPrevia'); }
-    if (localStorage.getItem('cwPrevia') !== '1' || /^\/(checkout|admin)/.test(location.pathname)) return;
-    var s = document.createElement('script'); s.src = 'https://cwtrends.github.io/promos-de-sabado/site/cw-previa.js?v=' + Math.floor(Date.now() / 6e4); document.head.appendChild(s); } catch (e) {}
+    window.cwPrevTudo = localStorage.getItem('cwPrevia') === '1'; } catch (e) {}
+  if (/^\/(checkout|admin)/.test(location.pathname) || /[?&]pedidoscw/.test(location.search)) return;
+  var s = document.createElement('script'); s.src = 'https://cwtrends.github.io/promos-de-sabado/site/cw-melhorias.js?v=' + Math.floor(Date.now() / 6e4); document.head.appendChild(s);
 })();
