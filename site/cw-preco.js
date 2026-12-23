@@ -1,3 +1,11 @@
+/* 23/12/2026 (Juliano): miniatura própria nos favoritos dele. Só nos endereços internos: Painel, Pedidos do site e o que limpa o cache (?cwlimpa, que cai em ?x=número). O cliente continua vendo o ícone da loja. */
+(function(){
+  var q = location.search, k = /[?&]pedidoscw=painel/.test(q) ? 'painel' : /[?&]pedidoscw/.test(q) ? 'pedidos' : /[?&]cwlimpa=/.test(q) || /^\?x=\d{13}$/.test(q) ? 'limpa' : ''; if (!k) return;
+  var u = 'https://cwtrends.github.io/promos-de-sabado/site/img/fav/' + k + '.png';
+  function poe(){ var h = document.head; if (!h) return; var l = [].slice.call(document.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]')); if (l.length === 1 && l[0].href === u) return; l.forEach(function(x){ x.remove(); }); var n = document.createElement('link'); n.rel = 'icon'; n.type = 'image/png'; n.sizes = '64x64'; n.href = u; h.appendChild(n); }
+  poe(); document.addEventListener('DOMContentLoaded', poe); setTimeout(poe, 1500); setTimeout(poe, 5000);
+})();
+
 /* 22/12/2026 · RECESSO 24/12 a 04/01, tudo pelo relógio de Brasília. A = até 23/12 12h (última entrega). H = 23/12 12h às 19h (loja física aberta, ok do Juliano 23/12 12h17). B = de 23/12 19h até 05/01 00h. Fora disso não faz nada.
    Prévia: abrir qualquer página com ?cwrec=a ou ?cwrec=b (vale só naquela aba). Pode apagar depois de 05/01/2027. */
 (function(){
