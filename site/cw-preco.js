@@ -2175,16 +2175,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    some se a API pública disser que ele está indisponível. E o "de R$ X" riscado some se for menor ou igual ao preço de hoje. */
 (function(){
   if (window.cwSaborZeradoOn) return; window.cwSaborZeradoOn = 1;
-  var V = null, S = {};
+  var V = null, S = {}, L = null;
   var st = document.createElement('style'); st.textContent = '#form_comprar li.cw-zerado{display:none!important}'; document.head.appendChild(st);
   function n(t){ var m = String(t || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return m ? +(m[1] + '.' + m[2]) : 0; }
   function some(li){ if (li.classList.contains('cw-zerado')) return; li.classList.add('cw-zerado');
     var r = li.querySelector('input');
     if (li.classList.contains('selecionada') || (r && r.checked)) { /* nao escolhe outro sabor pelo cliente: volta pra "Escolha o sabor" */
-      if (r) r.checked = false; li.classList.remove('selecionada', 'cwsel'); var h = document.querySelector('#form_comprar #selectedVariant'), v = document.querySelector('#form_comprar .varTit');
+      if (r) r.checked = false; li.classList.remove('selecionada', 'cwsel'); var cx = li.closest('ul'), h = document.querySelector('#form_comprar #selectedVariant'), v = document.querySelector('#form_comprar .varTit');
+      if (li.closest('form.is-kit')) { h = v = null; while (cx && cx.id !== 'form_comprar' && !h) { cx = cx.parentElement; if (cx) { h = cx.querySelector('[data-id="selectedVariant"]'); v = cx.querySelector('.varTit'); if (cx.querySelectorAll('[data-id="selectedVariant"]').length > 1) { h = v = null; break; } } } }
       if (h) h.value = ''; if (v) v.innerHTML = 'Escolha o <b>sabor</b>'; } }
   function ve(){ var f = document.getElementById('form_comprar'); if (!f) return;
-    if (V) [].forEach.call(f.querySelectorAll('li[data-id]'), function(li){ var id = li.getAttribute('data-id'); if (!V[id]) return;
+    /* 23/12: vale pra todos os sabores, nao so os da lista de validade. 1 leitura por produto; item de kit que nao vier nela e lido um a um. */
+    var P = f.getAttribute('data-id'); if (P && L === null) { L = 1; fetch('/web_api/products/variants?product_id=' + P + '&limit=50').then(function(r){ return r.json(); }).then(function(d){
+      (d.Variants || []).forEach(function(x){ var v = x.Variant || {}; S[v.id] = String(v.available) === '0' ? 0 : 1; }); L = 2; ve(); }).catch(function(){ L = 2; ve(); }); }
+    if (L === 2) [].forEach.call(f.querySelectorAll('li[data-id], li[class*="variacao-"]'), function(li){ var id = li.getAttribute('data-id') || (li.className.match(/variacao-(\d+)/) || [])[1]; if (!/^\d+$/.test(id || '')) return;
       if (S[id] === 0) return some(li); if (S[id] !== undefined) return; S[id] = 1;
       fetch('/web_api/products/variants/' + id).then(function(r){ return r.json(); }).then(function(d){ if (d && d.Variant && String(d.Variant.available) === '0') { S[id] = 0; ve(); } }).catch(function(){}); });
     var a = f.querySelector('.new-old-price'), p = f.querySelector('.new-price-avista .price-avista, .price-avista'); if (a && p) { var x = n(a.textContent), y = n(p.textContent), q = x > 0 && y > 0 && x <= y / 0.94 + 0.02; if ((a.style.display === 'none') !== q) a.style.display = q ? 'none' : ''; } }
