@@ -63,7 +63,7 @@
       var l = document.querySelectorAll('.breadcrumb a[href]'), a = l[l.length - 1]; if (!a) return;
       var u = new URL(a.href, location.href); if (u.host !== location.host || u.pathname === '/' || /pagamento-em-duas-formas/.test(u.pathname) || u.pathname === location.pathname) return;
       st = document.createElement('style'); st.textContent = 'main{visibility:hidden!important}'; document.head.appendChild(st); setTimeout(mostra, 4000);
-      fetch(location.pathname + '?cwz=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+      fetch(location.pathname + (location.search ? location.search + '&' : '?') + 'cwz=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
         if (t && OFF.test(t) && !ON.test(t)) location.replace(u.pathname); else mostra();
       }).catch(mostra);
     } catch (e) { mostra(); }
