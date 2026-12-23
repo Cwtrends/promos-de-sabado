@@ -2243,3 +2243,49 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     (document.head || document.documentElement).appendChild(s);
   } catch (e) {}
 })();
+
+/* 23/12: estrelas no card da vitrine (Juliano). Nota de site/dados/estrelas.json, lida do Lily 5x por dia (robos/estrelas.py). Produto sem avaliação não mostra nada. */
+(function(){
+  if (window.cwEstCard || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwEstCard = 1;
+  var D = null, st = document.createElement('style');
+  st.textContent = '.cw-est{display:flex;align-items:center;justify-content:center;gap:4px;height:18px;margin:3px 0 0;font-size:12px;color:#555;line-height:1}.cw-est i{font-style:normal;position:relative;display:inline-block;color:#ddd;letter-spacing:1px;font-size:14px}.cw-est i:before{content:"\\2605\\2605\\2605\\2605\\2605"}.cw-est i b{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#F5A623;font-weight:400}.cw-est i b:before{content:"\\2605\\2605\\2605\\2605\\2605"}';
+  function poe(){ if (!D) return; [].forEach.call(document.querySelectorAll('div.product[data-ga4-id]:not([data-cwest])'), function(c){
+    c.setAttribute('data-cwest', '1'); var v = D[c.getAttribute('data-ga4-id')], n = c.querySelector('.product-name'); if (!v || !n) return;
+    var e = document.createElement('div'); e.className = 'cw-est'; e.setAttribute('aria-label', 'Nota ' + String(v[0].toFixed(1)).replace('.', ',') + ' de 5, ' + v[1] + (v[1] === 1 ? ' avaliação' : ' avaliações'));
+    e.innerHTML = '<i><b style="width:' + Math.round(v[0] / 5 * 100) + '%"></b></i><span>(' + v[1] + ')</span>'; n.parentNode.insertBefore(e, n.nextSibling); }); }
+  function vai(){ (document.head || document.documentElement).appendChild(st); fetch('https://cwtrends.github.io/promos-de-sabado/site/dados/estrelas.json?' + Math.floor(Date.now() / 36e5)).then(function(r){ return r.json(); }).then(function(j){ D = j; poe(); setInterval(poe, 1200); }).catch(function(){}); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vai); else vai();
+})();
+
+/* 23/12: aviso de kit na janela "Meu Carrinho" mais claro (Juliano: "que estranho essa forma de ver isso"). A tag CW ofertas monta e faz a troca; aqui só o texto:
+   quanto custa levar 2, sabores curtos e um botão só. Se o cliente já tem os 2, a troca tira os 2 avulsos (antes tirava 1 e ficava com 3). */
+(function(){
+  if (window.cwKitAviso || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwKitAviso = 1;
+  var K = {}, st = document.createElement('style');
+  st.textContent = '.modal.cart-preview a.cw-of-m[data-cwk] .cw-of-ambos{display:none!important}.modal.cart-preview a.cw-of-m[data-cwk] .cw-of-t1{font-size:15px}.modal.cart-preview a.cw-of-m[data-cwk] .cw-of-t2 b{font-weight:700;color:#111}.modal.cart-preview a.cw-of-m[data-cwk] .cw-of-sab-l>span:first-child{font-weight:400!important}';
+  function R(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function preco(id){ return K[id] || (K[id] = fetch('/web_api/products/' + id).then(function(r){ return r.json(); }).then(function(j){ var p = j.Product || {}, m = String(p.payment_option || '').match(/R\$\s*([\d.]+,\d{2})/); if (m) return parseFloat(m[1].replace(/\./g, '').replace(',', '.')); var c = +p.price, o = +p.promotional_price; return Math.round((o > 0 && o < c ? o : c) * 94) / 100; }).catch(function(){ K[id] = null; return 0; })); }
+  function sess(){ try { return window.cart.session(); } catch (e) { return ''; } }
+  function carr(){ return fetch('/web_api/carts/' + sess(), { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(a){ return (a || []).map(function(x){ return x.Cart; }); }); }
+  function arruma(){
+    var a = document.querySelector('.modal.cart-preview.in a.cw-of-m'); if (!a) return; var bt = a.querySelector('.cw-of-bt'); if (!bt) return;
+    [].forEach.call(a.querySelectorAll('.cw-of-sab-l'), function(l, i, L){ var s = l.firstElementChild, u = l.lastElementChild, m = s && s.textContent.match(/^Sabor do (.+?): (.+)$/); if (m && L.length > 1 && a.getAttribute('data-cwk') === 'n') s.textContent = (i + 1) + 'º sabor: ' + m[2]; if (u && /^trocar /.test(u.textContent)) u.textContent = 'trocar'; });
+    if (a.getAttribute('data-cwk') || !/^Trocar pelo kit$/.test(bt.textContent)) return;
+    var t1 = a.querySelector('.cw-of-t1'), t2 = a.querySelector('.cw-of-t2'), id = (a.getAttribute('href').match(/IdProd=(\d+)/) || [])[1]; if (!t1 || !t2 || !id) return;
+    var x = t1.textContent, m = x.match(/^Levando (\d+) (.+?) (?:vem (.+) de presente|sai mais barato.*)$/), extra = t2.textContent.replace(/\. (Os outros itens|Sai só).*$/, ''), tem = /Sai só 1 unidade/.test(t2.textContent);
+    a.setAttribute('data-cwk', m ? 'n' : 'k');
+    preco(id).then(function(p){ if (!p) return;
+      if (!m) { t2.innerHTML = '<b>Tudo por ' + R(p) + ' no Pix.</b> ' + extra; if (bt.textContent === 'Trocar pelo kit') bt.textContent = 'Levar o kit'; return; }
+      var n = +m[1], q = tem ? n : 1; a.setAttribute('data-n', n);
+      t1.textContent = tem ? (m[3] ? 'Seus ' + n + ' podem ir com ' + m[3] + ' de presente' : 'Seus ' + n + ' saem mais barato no kit') : (m[3] ? 'Leva mais ' + (n - 1) + ' e vai ' + m[3] + ' de presente' : 'Leva mais ' + (n - 1) + ' e paga menos em cada um');
+      t2.innerHTML = '<b>' + n + ' ' + m[2] + ' por ' + R(p) + ' no Pix' + (m[3] ? '' : ', ' + R(p / n) + ' cada') + '.</b> ' + extra; if (bt.textContent === 'Trocar pelo kit') bt.textContent = tem ? 'Trocar pelo kit' : 'Levar ' + n;
+    });
+  }
+  /* já tinha 2 ou mais: depois da troca, tira também os outros avulsos que o kit cobre */
+  document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.modal.cart-preview a.cw-of-m[data-cwk="n"] .cw-of-bt'); if (!b) return; var a = b.closest('a'), n = +a.getAttribute('data-n') || 0, kit = (a.getAttribute('href').match(/IdProd=(\d+)/) || [])[1], d = document.querySelector('.modal.cart-preview.in .cw-of-linha .cart-preview-item-delete'), pid = d && d.getAttribute('data-product-id'); if (n < 2 || !pid) return;
+    carr().then(function(c){ var it = c.filter(function(x){ return String(x.product_id) === pid; }); if (it.length !== 1 || +it[0].quantity < 2) return; var q0 = +it[0].quantity, v = +it[0].variant_id || 0, tent = 0;
+      (function ve(){ if (++tent > 12) return; setTimeout(function(){ carr().then(function(c2){ var k = c2.some(function(x){ return String(x.product_id) === kit; }), s = c2.filter(function(x){ return String(x.product_id) === pid; })[0]; if (!k || !s || +s.quantity !== q0 - 1) return ve(); var fica = Math.max(0, q0 - n);
+        fetch('/web_api/carts/' + sess() + '/' + pid + (v ? '/' + v : ''), { method: 'DELETE', credentials: 'same-origin' }).then(function(r){ if (!r.ok) throw 0; if (fica) return fetch('/web_api/cart/', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ Cart: { session_id: sess(), product_id: pid, quantity: String(fica), variant_id: String(v) } }) }); })
+          .then(function(){ return fetch('/mvc/store/element/snippets/cart_preview/?loja=920697', { cache: 'no-store', credentials: 'same-origin' }); }).then(function(r){ return r.arrayBuffer(); }).then(function(x){ var h = new DOMParser().parseFromString(new TextDecoder('iso-8859-1').decode(x), 'text/html').querySelector('.modal-content'), o = document.querySelector('.modal.cart-preview.in .modal-content'); if (h && o) o.innerHTML = h.innerHTML; }).catch(function(){}); }).catch(ve); }, 900); })(); }).catch(function(){}); }, true);
+  (document.head || document.documentElement).appendChild(st); setInterval(function(){ try { arruma(); } catch (e) {} }, 300);
+})();
