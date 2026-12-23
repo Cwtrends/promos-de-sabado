@@ -17,17 +17,22 @@ def get(url, tent=3):
             time.sleep(3 * (i + 1))
 
 
+Q = "https://avalie.meuarquivodigital.com"
+BUILD = ""
+
+
 def um(pid):
     try:
-        h = get(f"https://avalie.meuarquivodigital.com/reviews/920697/{pid}/tray")
+        n = json.loads(get(f"{Q}/_next/data/{BUILD}/reviews/920697/{pid}/tray.json"))["pageProps"]["data"]["data"]["numberReviews"]
     except Exception:
         return pid, None
-    t = re.sub(r"<[^>]+>", " ", h[h.find('id="__next"'):])
-    m = re.search(r"(\d(?:[.,]\d+)?)\s+baseado em\s+(\d+)\s+avalia", t)
-    return pid, ([float(m.group(1).replace(",", ".")), int(m.group(2))] if m and int(m.group(2)) > 0 else 0)
+    q = int(n.get("maxReviews") or 0)
+    return pid, ([round(float(n["avgReview"]), 1), q] if q > 0 else 0)
 
 
 def main():
+    global BUILD
+    BUILD = re.search(r'"buildId":"([^"]+)"', get(f"{Q}/reviews/920697/1/tray")).group(1)
     ids, pg = [], 1
     while True:
         l = [x["Product"] for x in json.loads(get(f"{LOJA}/web_api/products?available=1&limit=50&page={pg}")).get("Products", [])]
