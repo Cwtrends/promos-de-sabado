@@ -22,8 +22,8 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
 /* 19/12 09h40: produto da promo de sábado NÃO aparece fora da página do grupo (busca, vitrines, sugestões). Carrinho e checkout continuam normais. */
 (function(){
   if (/^\/(promos-de-sabado-do-grupo|checkout|carrinho|loja\/carrinho)/.test(location.pathname)) return;
-  try { var s = document.createElement('style'); s.textContent = 'li.item:has(a[href*="/promos-de-sabado-do-grupo/"]),.swiper-slide:has(a[href*="/promos-de-sabado-do-grupo/"]){display:none!important}'; (document.head || document.documentElement).appendChild(s); } catch(e){}
-  function some(){ [].forEach.call(document.querySelectorAll('a[href*="/promos-de-sabado-do-grupo/"]'), function(a){ if (a.closest('[class*="cart"],#cw-ps-volta')) return; var c = a.closest('li.item,.swiper-slide,.product,li'); if (c && c.style.display !== 'none') c.style.setProperty('display', 'none', 'important'); }); }
+  try { var s = document.createElement('style'); s.textContent = 'li.item:has(a[href*="/promos-de-sabado-do-grupo/"]),.swiper-slide:has(a[href*="/promos-de-sabado-do-grupo/"]),li.item:has(a[href*="/parte-do-pagamento-"]),.swiper-slide:has(a[href*="/parte-do-pagamento-"]){display:none!important}'; (document.head || document.documentElement).appendChild(s); } catch(e){}
+  function some(){ [].forEach.call(document.querySelectorAll('a[href*="/promos-de-sabado-do-grupo/"],a[href*="/parte-do-pagamento-"]'), function(a){ if (a.closest('[class*="cart"],#cw-ps-volta')) return; var c = a.closest('li.item,.swiper-slide,.product,li'); if (c && c.style.display !== 'none') c.style.setProperty('display', 'none', 'important'); }); }
   some(); try { new MutationObserver(function(){ some(); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
 })();
 /* CwTrends · bloco de preço (Pix em destaque, cartão numa linha) · aprovado 29/11/2026 */

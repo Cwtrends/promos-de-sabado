@@ -1,0 +1,48 @@
+function () {
+/* 22/12/2026 · PIX + CARTÃO. (1) põe a opção no Pagamento e leva pra /pagar-pix-cartao?s=SESSÃO. (2) nas partes (item "Parte do pagamento no ..."), deixa só o meio certo e volta sozinho.
+   ABERTO = 0: só aparece pra quem abriu o site com ?cwvp=1 (teste). 1 = todo mundo. Motor: Painel CW, bloco vp26. */
+try { (function(){
+  var ABERTO = 0, PAG = '/pagar-pix-cartao', D = document, H = D.documentElement;
+  if (window.cwVpOn) return; window.cwVpOn = 1;
+  try { var q = /[?&]cwvp=([01])/.exec(location.search); if (q) localStorage.setItem('cwVpT', q[1]); if (!ABERTO && localStorage.getItem('cwVpT') === '1') ABERTO = 1; } catch(e){}
+  if (!/^\/checkout/.test(location.pathname)) return;
+  var s = D.createElement('style');
+  s.textContent = '#cwvp-op{cursor:pointer}#cwvp-op .ic{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#F1F3EE;color:#157a0c;font-weight:800;font-size:12px;margin-right:4px;flex:none}'
+   + 'html.cwvp #order-bump-widget,html.cwvp .ch-coupon-form,html.cwvp #coupon-form,html.cwvp [data-cwvp-x]{display:none!important}'
+   + '#cwvp-b{background:#111;color:#fff;border-radius:12px;padding:14px 16px;margin:0 0 14px;font-size:15px;line-height:1.4}#cwvp-b b{display:block;font-size:17px;margin-bottom:2px}'
+   + '#cwvp-v{position:fixed;inset:0;background:rgba(255,255,255,.96);z-index:99999;display:flex;align-items:center;justify-content:center;font:bold 20px Arial;color:#111;text-align:center;padding:20px}';
+  (D.head || H).appendChild(s);
+  function g(){ try { var o = JSON.parse(localStorage.getItem('cwVP') || 'null'); return o && Date.now() - o.t < 3 * 36e5 ? o : null; } catch(e){ return null; } }
+  function sid(){ var m = location.search.match(/session_id=([^&]+)/); return m ? decodeURIComponent(m[1]) : ''; }
+  function num(t){ var m = String(t || '').match(/R\$\s*([\d.]+,\d{2})/); return m ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) : 0; }
+  function brl(v){ return 'R$ ' + Number(v).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function grupo(id){ var i = D.getElementById(id); return i ? i.closest('header') : null; }
+  function parte(){ var e = D.querySelectorAll('.ch-product-name, .ch-products td, .ch-products p'); for (var i = 0; i < e.length; i++) { var m = /Parte do pagamento no (cart|Pix)/i.exec(e[i].textContent); if (m) return /pix/i.test(m[1]) ? 'P' : 'C'; } return ''; }
+  /* total do pedido no cartão: soma das linhas da tabela da Tray, sem o desconto da forma de pagamento */
+  function total(){ var t = ''; [].forEach.call(D.querySelectorAll('.order-summary-table'), function(x){ t += ' ' + x.textContent.replace(/\s+/g, ' '); }); var m = t.match(/Total do pedido\s*(R\$\s*[\d.,]+)/), d = t.match(/Desconto da forma de pagamento\s*-?\s*(R\$\s*[\d.,]+)/); return m ? num(m[1]) + (d ? num(d[1]) : 0) : 0; }
+  function some(){ var o = D.getElementById('cwvp-op'); if (o) o.remove(); }
+  function opcao(){
+    var c = D.querySelector('[data-test="payment-groups"]'), p = grupo('pix'), t = total(); if (!c || !p || !sid()) return;
+    if (t < 103.2 || D.querySelector('#payment .ch-loading')) return some();
+    if (D.getElementById('cwvp-op')) return;
+    var d = D.createElement('div'); d.id = 'cwvp-op'; d.className = 'ch-payment-groups ch-vspace-md ch-payment-level-0';
+    d.innerHTML = '<header class="ch-payment-group"><h3 class="ch-payment-group-header ch-flex" role="button" tabindex="0"><div class="ch-payment-group-header-title"><div class="ch-payment-radio"><div class="ch-payment-radio-dot"></div></div> <span class="ic">1+1</span> <span>Pix + cart\u00e3o<small class="ch-payment-group-subtitle">Voc\u00ea escolhe quanto vai em cada um. 6% de desconto na parte do Pix</small></span></div><div class="ch-payment-group-header-plots"><span class="ch-payment-group-header-condition">2 partes</span></div></h3></header>';
+    var vai = function(e){ if (e.type === 'keydown' && e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation(); tela('Abrindo Pix + cart\u00e3o...'); try { localStorage.removeItem('cwVP'); } catch(x){} location.href = PAG + '?s=' + encodeURIComponent(sid()); };
+    d.addEventListener('click', vai); d.addEventListener('keydown', vai); c.appendChild(d);
+  }
+  function tela(t){ if (D.getElementById('cwvp-v')) return; var v = D.createElement('div'); v.id = 'cwvp-v'; v.textContent = t; D.body.appendChild(v); }
+  var clicou = 0, saiu = 0;
+  function partes(f){
+    var o = g(), a = grupo('pix'), b = grupo('bank_billet') || grupo('bank-billet'), i = D.querySelector('input[name="payment_method_id"][id$="-card"]'), c = i ? i.closest('header') : null;
+    H.classList.add('cwvp'); some();
+    [].forEach.call(D.querySelectorAll('[data-test="payment-groups"] header.ch-payment-group'), function(h){ var bom = f === 'P' ? h === a : h !== a && h !== b && !!h.querySelector('[id$="-card"]'); if (bom) h.removeAttribute('data-cwvp-x'); else h.setAttribute('data-cwvp-x', '1'); });
+    [].forEach.call(D.querySelectorAll('.step, .ch-payment-step'), function(x){ if (x.id !== 'payment' && /produto \u00e9 digital/i.test(x.textContent) && !x.querySelector('#payment')) x.setAttribute('data-cwvp-x', '1'); });
+    var pg = D.getElementById('payment'); if (pg && !D.getElementById('cwvp-b') && o) { var n = D.createElement('div'); n.id = 'cwvp-b'; n.innerHTML = f === 'C' ? '<b>Parte 1 de 2: ' + brl(o.c) + ' no cart\u00e3o</b>Depois vem o Pix de ' + brl(o.p) + '.' : '<b>Parte 2 de 2: ' + brl(o.p) + ' no Pix</b>Clica em Finalizar pedido e o c\u00f3digo aparece.'; pg.parentNode.insertBefore(n, pg); }
+    var alvo = f === 'P' ? a : c; if (alvo && clicou < 3 && !alvo.querySelector('input:checked')) { clicou++; (alvo.querySelector('h3') || alvo).click(); }
+    /* terminou: volta pra nossa página, que mostra o próximo passo */
+    if (/^#finaliza/.test(location.hash) && o && !saiu) { var t = D.body.innerText; if (/n\u00e3o aprovado|tente novamente|Tentar novamente/i.test(t)) return; if (/N\u00famero do pedido|Pagamento confirmado|Recebemos o seu pedido/i.test(t)) { saiu = 1; tela(f === 'C' ? 'Cart\u00e3o recebido. Abrindo o Pix...' : 'Abrindo o seu Pix...'); setTimeout(function(){ location.href = PAG + '?n=' + o.n + '&k=' + encodeURIComponent(o.k); }, 1800); } }
+  }
+  setInterval(function(){ try { var f = parte(); if (f) partes(f); else if (ABERTO && !/^#finaliza/.test(location.hash)) opcao(); } catch(e){} }, 500);
+})(); } catch(e){}
+return '1';
+}
