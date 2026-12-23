@@ -51,6 +51,36 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   function some(){ [].forEach.call(document.querySelectorAll('a[href*="/promos-de-sabado-do-grupo/"],a[href*="/parte-do-pagamento-"]'), function(a){ if (a.closest('[class*="cart"],#cw-ps-volta')) return; var c = a.closest('li.item,.swiper-slide,.product,li'); if (c && c.style.display !== 'none') c.style.setProperty('display', 'none', 'important'); }); }
   some(); try { new MutationObserver(function(){ some(); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
 })();
+/* 23/12/2026 · Resumo embaixo do nome (etiquetas + frase) em TODOS os produtos (pedido do Juliano: "por que em alguns tem e outros não?").
+   Sai da própria descrição (FICHA RÁPIDA e "Pra quem é"), então produto novo já nasce com ele. Os 11 da tag "CW resumo do produto" do GTM seguem com o texto de lá. */
+(function(){
+  if (window.cwResOn || !/^\/.+/.test(location.pathname)) return; window.cwResOn = 1;
+  var GTM = [9, 1, 3, 837, 1335, 177, 4690, 1905, 623, 859, 691], n = 0;
+  function tx(e){ return (e ? e.textContent : '').replace(/\s+/g, ' ').trim(); }
+  function preco(){ var a = document.querySelector('.product-form .new-price-avista'), m = a && a.textContent.match(/R\$\s*([\d.]+,\d{2})/); return m ? parseFloat(m[1].replace(/\./g, '').replace(',', '.')) : 0; }
+  function monta(){
+    var h = document.querySelector('.product-form h1.product-name, h1.product-name'), d = document.querySelector('.cwb'), i = document.querySelector('input[name="ProductComment[product_id]"], #form_comprar input[name="product_id"], #product_id');
+    if (!h || !d) return 0; if (i && GTM.indexOf(+i.value) >= 0) return 1; if (document.getElementById('cwres')) return 1;
+    var kit = /kits-e-combos|ganhe-brindes/.test(location.pathname), ch = [], dose = 0, f = '';
+    [].forEach.call(d.querySelectorAll('.cwb-fx-g p'), function(p){
+      var b = p.querySelector('b'); if (!b) return; var v = tx(b), l = tx(p).slice(v.length).trim(), m = l.match(/^doses?\b/i) && v.match(/^~?(\d{1,3})$/);
+      if (m) { if (+m[1] > 3) { dose = +m[1]; ch.unshift(v.replace('~', 'cerca de ') + ' doses'); } return; }
+      if (!/\d/.test(v) || /^[01]$/.test(v) || /kcal|varia/i.test(l) || ch.length > 2) return;
+      var o1 = (v + ' ' + l).replace(/ por (dose|por\u00e7\u00e3o)$/i, ''); if (o1 !== v) ch.push(o1);
+    });
+    if (dose && !kit && preco()) ch.splice(1, 0, 'R$ ' + (preco() / dose).toFixed(2).replace('.', ',') + ' a dose no Pix');
+    if (ch.length < 4) tx(d.querySelector('.cwb-fx-r')).split('|').some(function(x){ x = x.trim(); if (!x || x.length > 26 || /^cont|confira|sabor|vari|medida/i.test(x) || ch.join(' ').toLowerCase().indexOf(x.toLowerCase()) >= 0) return false; ch.push(x.charAt(0).toLowerCase() === x.charAt(0) || /^[A-Z]{2}|^IFOS/.test(x) ? x : x.charAt(0).toLowerCase() + x.slice(1)); return true; });
+    [].some.call(d.querySelectorAll('h2'), function(e){ if (!/^Pra quem/i.test(tx(e))) return false; var q = e.nextElementSibling; f = tx(q && q.tagName === 'UL' ? q.querySelector('li') : q).split(/(?<=[.!?])\s/)[0] || ''; return true; });
+    if (!ch.length && !f) return 1;
+    var c = document.createElement('div'), s = document.createElement('style'); c.id = 'cwres';
+    s.textContent = '#cwres{margin:8px 0 12px}#cwres .ch{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}#cwres .ch span{background:#eafbe6;border:1px solid #b9ecae;color:#14532d;font-weight:700;font-size:12.5px;padding:4px 10px;border-radius:20px;line-height:1.3}#cwres p{margin:0;font-size:13.5px;color:#444;line-height:1.45}';
+    c.appendChild(s); if (ch.length) { var k = document.createElement('div'); k.className = 'ch'; ch.slice(0, 4).forEach(function(x){ var o = document.createElement('span'); o.textContent = x; k.appendChild(o); }); c.appendChild(k); }
+    if (f) { var p = document.createElement('p'); p.textContent = f; c.appendChild(p); }
+    var g = document.getElementById('cwav-prod'); h.parentNode.insertBefore(c, g && g.parentNode === h.parentNode ? g.nextSibling : h.nextSibling); return 1;
+  }
+  (function v(){ var ok = 0; try { ok = monta(); } catch(e){ ok = 1; } if (!ok && ++n < 80) setTimeout(v, 60); })();
+})();
+
 /* 23/12/2026 (Juliano: "ele dá uma tremida"): guarda o lugar das peças que chegam depois, pra página não pular.
    Card: botão/sabor e etiqueta de cashback. Página do produto: estrelas antigas da Tray (sempre escondidas depois). Home: faixa Ofertas de hoje não muda de altura quando troca de aba. */
 (function(){
