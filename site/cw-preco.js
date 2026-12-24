@@ -401,6 +401,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
    + '.cw-eco{background:#E8F5E9;color:#1B5E20;font-weight:700;font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap;line-height:1.4}'
    + '#form_comprar .cw-eco{font-size:13px;padding:3px 10px}'
    + '.cwod-c.cwav .cwod-off{display:none!important}'
+   + '.cwod-c:not(.cwvc) .cwod-off{display:none!important}'  /* 24/12: a % comparava Pix com cartao (Vasculor -15% no lugar de 9%) */
    + '.cw-et-box{position:relative}'
    + '.cw-et{position:absolute;left:3%;bottom:3%;background:#111;color:#fff;border-radius:10px;padding:6px 14px 8px;z-index:6;line-height:1.1;pointer-events:none;text-align:left}'
    + '.cw-et s{display:block;color:#aaa;font-size:15px;font-weight:600}.cw-et b{display:block;font-size:30px;font-weight:800;color:#fff}'
@@ -2517,4 +2518,52 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (!/^\/contato\/?$/.test(location.pathname)) return;
   function f(){ [].forEach.call(document.querySelectorAll('.board p'), function(p){ if (/10h às 14h/.test(p.textContent)) p.textContent = p.textContent.replace('10h às 14h', '09h às 15h'); }); }
   f(); document.addEventListener('DOMContentLoaded', f);
+})();
+
+/* 24/12/2026 (video do Juliano, 1h44): o Adicionar da faixa da home levava pro carrinho cru da Tray, sem aviso, sem o brinde do card
+   e somando de novo a cada toque. Agora fica na pagina: troca pela versao com brinde quando tem, mostra "Foi pro carrinho" e acerta o numero do topo.
+   Se algo falhar, segue pelo caminho antigo. */
+(function(){
+  var p = location.pathname.replace(/\/$/, ''); if ((p !== '' && p !== '/index.php') || window.cwFaixaAddOn) return;
+  window.cwFaixaAddOn = 1;
+  var nativo = HTMLFormElement.prototype.submit, card = null, ocupado = 0;
+  document.addEventListener('click', function(e){ var c = e.target.closest && e.target.closest('.cwod-c'); if (!c) return; if (ocupado && e.target.closest('.cwod-b,.cwod-o')) { e.preventDefault(); e.stopImmediatePropagation(); return; } card = c; }, true);
+  function sessao(){ try { return cart.session() || ''; } catch(e){ return ''; } }
+  function conta(){
+    var s = sessao(); if (!s) return Promise.resolve(-1);
+    return fetch('/web_api/carts/' + s + '?n=' + Date.now(), {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); })
+      .then(function(d){ return (Array.isArray(d) ? d : []).reduce(function(t, l){ return t + (parseInt(l.Cart.quantity, 10) || 0); }, 0); }).catch(function(){ return -1; });
+  }
+  function numero(n){ if (n >= 0) [].forEach.call(document.querySelectorAll('.cart-quantity'), function(e){ if (!e.children.length) e.textContent = n; }); }
+  function poe(f){
+    var fd = new URLSearchParams(), c = card, url = f.getAttribute('action'), id = (url.match(/IdProd=(\d+)/) || [])[1];
+    [].forEach.call(f.querySelectorAll('input[name]'), function(i){ fd.append(i.name, i.value); });
+    var q = parseInt(fd.get('quant'), 10) || 1, v = fd.get('variacao') || '', kit = fd.getAll('variants_kit[]').length > 0;
+    var a0 = -1, b = c && c.querySelector('.cwod-b'), t = b ? b.textContent : '', nome = c ? (c.querySelector('.cwod-n') || {}).textContent || '' : '', im = c && c.querySelector('img.cwod-f'), br = c && c.querySelector('.cwod-l.br');
+    if (/segundo|colocando/i.test(t)) t = 'Adicionar';
+    ocupado = 1; if (b) { b.textContent = 'Colocando...'; b.disabled = true; }
+    function solta(){ ocupado = 0; if (b) { b.textContent = t; b.disabled = false; } var j = c && c.querySelector('.cwod-p'); if (j) j.remove(); f.remove(); }
+    conta().then(function(antes){
+      a0 = antes; if (antes < 0) throw 0;
+      return (!kit && v && window.cwTrocaAdd ? window.cwTrocaAdd(id, v, q) : Promise.resolve(false)).catch(function(){ return false; }).then(function(ok){
+        if (ok) return true;
+        return fetch(url, {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8'}, body:fd.toString()}).then(function(){ return false; });
+      }).then(function(comBrinde){
+        return conta().then(function(n){
+          if (n <= antes || !window.cwAvisoCarrinho) throw 0;
+          numero(n); solta();
+          window.cwAvisoCarrinho(nome + (comBrinde && br ? ' ' + br.textContent.trim() : ''), q, im ? im.currentSrc || im.src : '');
+        });
+      });
+    }).catch(function(){
+      conta().then(function(n){ ocupado = 0; if (b) { b.textContent = t; b.disabled = false; } if (a0 >= 0 && n > a0) location.href = '/loja/carrinho.php?loja=920697'; else nativo.call(f); });
+    });
+  }
+  HTMLFormElement.prototype.submit = function(){
+    var a = String(this.getAttribute('action') || '');
+    if (/cartService\.php/.test(a) && /acao=incluir/.test(a) && /IdProd=\d/.test(a) && card && !ocupado) return poe(this);
+    return nativo.apply(this, arguments);
+  };
+  /* voltar do carrinho mostrava 0 */
+  window.addEventListener('pageshow', function(e){ if (e.persisted) { ocupado = 0; conta().then(numero); } });
 })();
