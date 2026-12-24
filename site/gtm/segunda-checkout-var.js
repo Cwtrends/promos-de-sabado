@@ -211,7 +211,7 @@ try { (function(){
     if (!OG) { w.classList.add('cw-obv'); return; }
     var ja = 0, sp = function(t){ return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
     [].forEach.call(w.querySelectorAll('.ob-card'), function(c){
-      var n = sp((c.querySelector('.ob-card__product') || {}).textContent), dentro = OG.some(function(x){ return n && sp(x.n).indexOf(n) === 0; }), g = grupos(0, n);
+      var n = sp((c.querySelector('.ob-card__product') || {}).textContent), dentro = !c.classList.contains('ob-card--available'), g = grupos(0, n);
       var ok = dentro || (!ja && !OG.some(function(x){ return x.g.some(function(y){ return g.indexOf(y) >= 0; }); })); if (ok && !dentro) ja = 1;
       c.classList.toggle('cw-obn', !ok); if (ok) c.setAttribute('data-cwok', '1'); else c.removeAttribute('data-cwok');
     });
