@@ -2759,7 +2759,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var N = function(t){ return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
   function J(u){ return fetch(u, {credentials:'same-origin'}).then(function(r){ return r.json(); }); }
   function item(s){
-    var a = s.querySelector('.app__order-products__product-name'), v = s.querySelector('.app__order-products__product-variation'), q = s.querySelector('.app__order-products__product-quantity');
+    var a = s.querySelector('.app__order-products__product-name a') || s.querySelector('.app__order-products__product-name'), v = s.querySelector('.app__order-products__product-variation'), q = s.querySelector('.app__order-products__product-quantity');
     var nome = a ? a.textContent.replace(/\s+/g, ' ').trim() : '', sab = v ? N(v.textContent.replace(/^[^:]*:/, '')) : '', qt = parseInt(q && q.textContent, 10) || 1;
     if (!nome || /(^|\n)\s*Brinde\s*($|\n)/i.test(s.innerText) || /R\$\s*0,0[01](?!\d)/.test(s.innerText)) return Promise.resolve(null);
     return J('/web_api/products?limit=20&name=' + encodeURIComponent(nome)).then(function(r){
