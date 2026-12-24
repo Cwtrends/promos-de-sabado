@@ -37,7 +37,11 @@ try { (function(){
   function esconde(){
     if (!document.body) return;
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, l = [];
-    while ((n = w.nextNode())) if (/Entrega na segunda-feira/i.test(n.nodeValue)) l.push(n.parentElement);
+    while ((n = w.nextNode())) {
+      if (/Entrega na segunda-feira/i.test(n.nodeValue)) l.push(n.parentElement);
+      /* 24/12: rodapé do checkout dizia sábado 10h às 14h; o certo é 9h às 15h */
+      else if (/\b10h?\s*(às|as)\s*14h/i.test(n.nodeValue) && !/SCRIPT|STYLE/.test(n.parentElement.tagName)) n.nodeValue = n.nodeValue.replace(/\b10h?\s*(às|as)\s*14h/i, '9h às 15h');
+    }
     l.forEach(function(e){ var c = caixa(e); c.style.display = tem ? '' : 'none'; });
   }
   /* 12/12 12h10: com produto da promo no carrinho some o cupom e o valor no Pix ou crédito à vista aparece no produto e no total */
