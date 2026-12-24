@@ -43,7 +43,7 @@
   if (window.cwRecesso) return;
   var forca = ''; try { var q = /[?&]cwrec=([abhn])/i.exec(location.search); if (q) sessionStorage.setItem('cwrec', q[1].toUpperCase()); forca = sessionStorage.getItem('cwrec') || ''; } catch (e) {}
   window.cwRecesso = function(){ if (forca) return forca === 'N' ? '' : forca; var t = Date.now(); return t < Date.UTC(2026, 11, 23, 15) ? 'A' : t < Date.UTC(2026, 11, 23, 22) ? 'H' : t < Date.UTC(2027, 0, 5, 3) ? 'B' : ''; };
-  var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', H: 'Loja aberta hoje até 19h. Pelo site, os pedidos saem a partir de 05/01', B: 'Loja em recesso até 04/01. O site está aberto e os pedidos saem a partir de 05/01' };
+  var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', H: 'Loja aberta hoje até 19h. Pelo site, os pedidos saem a partir de 05/01', B: 'A loja descansa até 04/01. O site não ganhou folga e os pedidos saem a partir de 05/01' };
   function poe(e, t){ if (e && e.textContent !== t) e.textContent = t; }
   function vai(){
     var f = window.cwRecesso(); if (!f) return;
@@ -2586,7 +2586,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (!/^\/links\/?$/.test(location.pathname)) return;
   function ajusta(){
     var s = document.querySelector('.cwl .sub'), r = window.cwRecesso && window.cwRecesso();
-    if (s && (r === 'B' || r === 'H') && !s.cwR) { s.cwR = 1; s.textContent = 'Loja em recesso até 04/01. O site está aberto e os pedidos saem a partir de 05/01.'; }
+    if (s && (r === 'B' || r === 'H') && !s.cwR) { s.cwR = 1; s.textContent = 'A loja descansa até 04/01. O site não ganhou folga e os pedidos saem a partir de 05/01.'; }
     [].forEach.call(document.querySelectorAll('.cwl a.dest'), function(a){ if (!/black/i.test(a.textContent)) return; a.href = '/ofertas'; a.textContent = '🔥 Ofertas do site'; });
   }
   ajusta(); if (document.readyState === 'loading') { var o = new MutationObserver(ajusta); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ ajusta(); o.disconnect(); }); }
