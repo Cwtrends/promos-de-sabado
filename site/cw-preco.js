@@ -2641,3 +2641,63 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function f(){ [].forEach.call(document.querySelectorAll('.cw-br small'), function(e){ if (/BRINDE/.test(e.textContent)) e.textContent = e.textContent.replace('BRINDE', 'GRÁTIS'); }); }
   f(); new MutationObserver(f).observe(document.documentElement, {childList:true, subtree:true});
 })();
+
+/* 24/12/2026: frete gratis no Parana ate 3kg (forma de envio 40). Ligada na Tray, mas o cliente so ve de 05/01 a 03/02/2027.
+   No carrinho lateral quem cuida e o gtm/frete-lateral.js; aqui, qualquer outra lista de frete da loja. */
+(function(){
+  if (window.cwFretePR) return; window.cwFretePR = 1;
+  var h = Date.now(); if (h >= 1799118000000 && h < 1801710000000) return;
+  function f(){
+    if (!document.body || !/Frete gr.tis no Paran/i.test(document.body.textContent)) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, l = [];
+    while ((n = w.nextNode())) if (/Frete gr.tis no Paran.*Olist/i.test(n.nodeValue) && !/SCRIPT|STYLE/.test(n.parentElement.tagName)) l.push(n.parentElement);
+    l.forEach(function(e){ var c = e.closest('[data-checkout-shipping-id], .cw-op, label, li, tr') || e; if (c.style.display !== 'none') c.style.display = 'none'; });
+  }
+  f(); var t = 0; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(f, 60); }).observe(document.documentElement, {childList:true, subtree:true});
+})();
+
+/* 24/12/2026: COMPRAR DE NOVO. Link ?denovo=PRODUTO.SABOR.QTD (varios separados por _) poe tudo no carrinho e ja abre o carrinho.
+   Confere estoque antes, troca pela versao com brinde quando tem, nao soma de novo se a pagina recarregar. Sem desconto. */
+(function(){
+  var m = location.search.match(/[?&]denovo=([\d._]+)/); if (!m || window.cwDeNovoOn) return; window.cwDeNovoOn = 1;
+  var its = m[1].split('_').map(function(x){ x = x.split('.'); return {p: x[0], v: x[1] && x[1] !== '0' ? x[1] : '', q: Math.min(10, Math.max(1, parseInt(x[2], 10) || 1))}; }).filter(function(x){ return x.p; }).slice(0, 10);
+  if (!its.length) return;
+  try { history.replaceState(null, '', location.pathname + location.search.replace(/([?&])denovo=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch(e){}
+  var cx = document.createElement('div');
+  cx.id = 'cw-denovo';
+  cx.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;font-family:inherit;color:#111';
+  cx.innerHTML = '<div style="max-width:340px"><div class="t" style="font-size:20px;font-weight:700;line-height:1.3">Colocando no carrinho</div><div class="s" style="font-size:15px;color:#555;margin-top:8px">É rapidinho</div><div class="b"></div></div>';
+  (document.body || document.documentElement).appendChild(cx);
+  function q(s){ return cx.querySelector(s); }
+  function sess(){ try { return cart.session() || ''; } catch(e){ var d = document.querySelector('[data-session]'); return d ? d.getAttribute('data-session') : ''; } }
+  function J(u){ return fetch(u, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }); }
+  function espera(){ return new Promise(function(ok, no){ var n = 0, t = setInterval(function(){ if (sess() && (window.cwTrocaAdd || n > 15)) { clearInterval(t); ok(sess()); } else if (++n > 60) { clearInterval(t); no(); } }, 200); }); }
+  function botao(txt, url){ return '<a href="' + url + '" style="display:block;margin-top:14px;padding:14px 18px;border-radius:8px;background:#111;color:#fff;font-weight:700;font-size:16px;text-decoration:none">' + txt + '</a>'; }
+  var tem = [], falta = [];
+  function pronto(){ var s = sess(); return '/checkout/cart?session_id=' + encodeURIComponent(s) + '&store_id=920697'; }
+  function um(i, s, car){
+    return J('/web_api/products/' + i.p).then(function(r){
+      var P = r && r.Product; if (!P) throw 0;
+      i.n = P.name; i.u = (P.url && (P.url.https || P.url)) || '/'; i.u = String(i.u).replace(/^https?:\/\/[^\/]+/, '') || '/';
+      if (String(P.available) !== '1') { falta.push(i); return; }
+      if (car.some(function(c){ return String(c.product_id) === i.p && (!i.v || String(c.variant_id) === i.v); })) { tem.push(i); return; }
+      var a = i.v && window.cwTrocaAdd ? window.cwTrocaAdd(i.p, i.v, i.q).catch(function(){ return false; }) : Promise.resolve(false);
+      return a.then(function(ok){
+        if (ok) { tem.push(i); return; }
+        return fetch('/web_api/cart/', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({Cart: {session_id: s, product_id: i.p, quantity: String(i.q), variant_id: i.v || '0'}})}).then(function(x){ if (x.ok) tem.push(i); else falta.push(i); });
+      });
+    }).catch(function(){ falta.push(i); });
+  }
+  espera().then(function(s){
+    return J('/web_api/carts/' + encodeURIComponent(s) + '?n=' + Date.now()).catch(function(){ return []; }).then(function(l){
+      var car = (Array.isArray(l) ? l : []).map(function(x){ return x.Cart || {}; });
+      return its.reduce(function(p, i){ return p.then(function(){ return um(i, s, car); }); }, Promise.resolve());
+    });
+  }).then(function(){
+    try { (window.dataLayer = window.dataLayer || []).push({event: 'cw_comprar_de_novo', itens: tem.length, faltou: falta.length}); } catch(e){}
+    if (!falta.length) { location.href = pronto(); return; }
+    var f = falta[0], nome = String(f.n || 'Esse produto').replace(/[<>&]/g, '');
+    if (tem.length) { q('.t').textContent = nome + ' acabou'; q('.s').textContent = 'O resto do pedido já está no carrinho.'; q('.b').innerHTML = botao('Ver o carrinho', pronto()) + botao('Ver outros sabores', f.u || '/'); }
+    else { q('.t').textContent = f.n ? nome + (f.v ? ' está sem esse sabor agora' : ' acabou') : 'Não achamos esse produto'; q('.s').textContent = f.n ? 'Dá uma olhada no que tem agora.' : ''; q('.b').innerHTML = botao(f.n && f.v ? 'Ver outros sabores' : 'Ver a loja', f.n && f.v ? f.u : '/'); }
+  }).catch(function(){ cx.remove(); });
+})();
