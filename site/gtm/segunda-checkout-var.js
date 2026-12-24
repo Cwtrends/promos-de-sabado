@@ -195,7 +195,45 @@ try { (function(){
     });
     [].forEach.call(document.querySelectorAll('#cw-prazo div'), function(e){ if (!e.children.length && /vale o prazo do frete que voc. escolheu\.$/.test(e.textContent)) e.textContent = 'Outras cidades: vale o prazo do frete que você escolheu, contado a partir de 05/01.'; });
   }
-  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { recesso(); } catch(e){} try { linhas(); } catch(e){} try { credito(); } catch(e){} try { carrinho(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
+  /* 24/12 (Juliano): a oferta "Leva junto" do checkout. A Tray escolhe so pelo valor do carrinho; aqui a gente escolhe pelo que a pessoa ja leva:
+     nunca oferece a mesma categoria do carrinho e, se a Tray mandar mais de uma, mostra so a primeira que combina. Preco em destaque = Pix. */
+  try { var c4 = document.createElement('style'); c4.textContent = '#order-bump-widget .ob-card__price>:not(.cw-obp){display:none!important}#order-bump-widget .ob-card.cw-obn,#order-bump-widget.cw-obv{display:none!important}.cw-obp b{color:#1a7f1a;font-size:18px}.cw-obp small{color:#666;font-size:12px;margin-left:6px}.cw-frb{margin:0 0 12px;padding:10px 12px;border:1px solid #cdeccd;background:#f3fbf3;border-radius:8px;font-size:13px;line-height:1.4;color:#1a7f1a;font-weight:700}.cw-frd{display:block;font-size:12px;font-weight:700;color:#1a7f1a;margin-top:3px}'; (document.head || document.documentElement).appendChild(c4); } catch(e){}
+  var OG = null, OK0 = '';
+  function oferta(){
+    var w = document.getElementById('order-bump-widget'); if (!w || !CART.length) return;
+    [].forEach.call(w.querySelectorAll('.ob-card__price'), function(p){
+      var a = num((p.querySelector('.ob-card__price-bump') || {}).textContent), o = num((p.querySelector('.ob-card__price-original') || {}).textContent); if (!a) return;
+      var h = '<b>' + brl(Math.round(a * 94) / 100) + ' no Pix</b><small>' + brl(a) + ' no cartão</small>' + (o > a ? '<small><s>' + brl(Math.round(o * 94) / 100) + '</s></small>' : ''), v = p.querySelector('.cw-obp');
+      if (!v) { v = document.createElement('span'); v.className = 'cw-obp'; p.appendChild(v); } if (v.getAttribute('data-h') !== h) { v.setAttribute('data-h', h); v.innerHTML = h; }
+    });
+    var k = CART.map(function(x){ return x.Cart.product_id; }).sort().join();
+    if (OK0 !== k) { OK0 = k; OG = null; Promise.all(CART.map(function(x){ return fetch('/web_api/products/' + x.Cart.product_id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return {n: x.Cart.product_name, g: grupos((d.Product || {}).category_id, x.Cart.product_name)}; }).catch(function(){ return {n: x.Cart.product_name, g: grupos(0, x.Cart.product_name)}; }); })).then(function(l){ if (OK0 === k) { OG = l; oferta(); } }); }
+    if (!OG) { w.classList.add('cw-obv'); return; }
+    var ja = 0, sp = function(t){ return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    [].forEach.call(w.querySelectorAll('.ob-card'), function(c){
+      var n = sp((c.querySelector('.ob-card__product') || {}).textContent), dentro = OG.some(function(x){ return n && sp(x.n).indexOf(n) === 0; }), g = grupos(0, n);
+      var ok = dentro || (!ja && !OG.some(function(x){ return x.g.some(function(y){ return g.indexOf(y) >= 0; }); })); if (ok && !dentro) ja = 1;
+      c.classList.toggle('cw-obn', !ok); if (ok) c.setAttribute('data-cwok', '1'); else c.removeAttribute('data-cwok');
+    });
+    w.classList.toggle('cw-obv', !w.querySelector('[data-cwok]'));
+  }
+  /* 24/12 (Juliano): deixar claro no checkout o frete gratis ate 3kg no Parana e, acima disso, que a loja paga R$ 20,00 e o cliente so a diferenca */
+  function freteSul(){
+    var cs = [].slice.call(document.querySelectorAll('.ch-shipping-card')); if (!cs.length) return;
+    var nm = function(c){ return c.getAttribute('data-checkout-shipping-name') || ''; }, bx = document.querySelector('.cw-frb'), S = 0;
+    CART.forEach(function(x){ S += (+x.Cart.price || 0) * (+x.Cart.quantity || 0); });
+    var uf = (((document.querySelector('.ch-address-card-selected') || {}).textContent || '').match(/\/(PR|SC|RS)\b/) || [])[1];
+    var doug = cs.some(function(c){ return /mesmo dia/i.test(nm(c)); }), g40 = document.documentElement.classList.contains('cw-fpr') && cs.some(function(c){ return c.getAttribute('data-checkout-shipping-id') === '40'; });
+    var t = doug || !uf || S < 319.02 ? '' : g40 ? 'Frete grátis no Paraná, seu pedido tem até 3kg.' : (uf === 'PR' && document.documentElement.classList.contains('cw-fpr') ? 'Seu pedido passou de 3kg. ' : '') + 'A gente paga R$ 20,00 do frete e você paga só a diferença.';
+    if (!t) { if (bx) bx.remove(); } else { if (!bx) { bx = document.createElement('div'); bx.className = 'cw-frb'; } var pai = cs[0].parentNode; if (bx.parentNode !== pai) pai.insertBefore(bx, cs[0]); poe(bx, t); }
+    cs.forEach(function(c){
+      var d = c.querySelector('.cw-frd'), v = 0; if (!t || !/Correios|SEDEX|PAC|Olist Envios|Jadlog|J&T|Loggi/i.test(nm(c))) { if (d) d.remove(); return; }
+      [].forEach.call(c.querySelectorAll('*'), function(e){ if (!v && !e.children.length && !e.classList.contains('cw-frd') && /^\s*R\$\s*[\d.]+,\d{2}\s*$/.test(e.textContent)) v = num(e.textContent); }); if (!v) return;
+      if (!d) { d = document.createElement('span'); d.className = 'cw-frd'; var r = c.querySelector('.cw-rec'); (r ? r.parentNode : c).appendChild(d); }
+      poe(d, v > 20 ? 'Você paga ' + brl(v - 20) + ' (a gente paga R$ 20,00)' : 'Sai grátis pra você');
+    });
+  }
+  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { recesso(); } catch(e){} try { linhas(); } catch(e){} try { credito(); } catch(e){} try { carrinho(); } catch(e){} try { oferta(); freteSul(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
   setInterval(function(){ confere(); esconde(); try { recesso(); cupom(); pix(); combina(); combinaCat(); credito(); } catch(e){} try { carrinho(); } catch(e){} }, 800);
   esconde(); confere();
 })(); } catch (e) {}
