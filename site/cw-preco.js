@@ -39,6 +39,23 @@
     }
   } catch (e) {}
 })();
+/* 24/12/2026 (ok do Juliano 09h54): página de marca saía no Google sem o nome da marca (" em Curitiba Suplementos com...", "Todos os produtos"). O nome vem da descrição da própria página ("Marca X"), então vale pra marca nova também. */
+(function(){
+  if (window.cwMarcaOn) return; window.cwMarcaOn = 1;
+  try {
+    var d = document.querySelector('meta[name="description"]'), m = d && /^\s*Marca\s+(.+?)\s*$/.exec(d.content || '');
+    if (!m || !/^\s*em Curitiba/.test(document.title)) return;
+    var n = m[1].replace(/\.$/, ''), t = n + ' em Curitiba com Entrega no Mesmo Dia',
+      x = 'Compre ' + n + ' em Curitiba com entrega no mesmo dia ou retire na loja, na Av. Anita Garibaldi, 1874, no Boa Vista, pelo mesmo preço do site.';
+    document.title = t; d.content = x;
+    [['og:title', t], ['og:description', x]].forEach(function(o){ var e = document.querySelector('meta[property="' + o[0] + '"]'); if (e) e.content = o[1]; });
+    var h = function(){
+      var e = document.querySelector('h1.catalog-name'); if (e && /^\s*Todos os produtos\s*$/.test(e.textContent)) e.textContent = n;
+      [].forEach.call(document.querySelectorAll('.breadcrumb [itemprop="name"]'), function(b){ if (/^\s*P.gina de busca\s*$/.test(b.textContent)) b.textContent = n; });
+    };
+    h(); document.addEventListener('DOMContentLoaded', h);
+  } catch (e) {}
+})();
 /* 23/12/2026: link de produto zerado cai na categoria (Tray > Redirecionamento de URLs, 302) com ?cwid=ID. Se o produto já voltou, abre o produto. O "?volta=1" faz o desvio da Tray não pegar. */
 (function(){
   try {
