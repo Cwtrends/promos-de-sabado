@@ -71,7 +71,9 @@ try { (function(){
   function temSabor(p){ return !(p.Variant || []).length ? Promise.resolve(true) : fetch('/web_api/products/variants?product_id=' + p.id + '&limit=50', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return (d.Variants || []).some(function(v){ return String((v.Variant || v).available) === '1'; }); }).catch(function(){ return false; }); }
   function lista(c){ return fetch('/web_api/products?category_id=' + c + '&available=1&limit=50', {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return (d.Products || []).map(function(x){ return x.Product; }).filter(function(p){ return String(p.available) === '1' && String(p.available_for_purchase) !== '0' && String(p.is_kit) !== '1' && !/sach[e\u00ea]|caixa|display|validade curta|promo de s/i.test(p.name); }); }).catch(function(){ return []; }); }
   function combinaCat(){
-    var box = document.querySelector('.cwl6r'); if (!box || tem || !CART.length) return;
+    var box = document.querySelector('.cwl6r'), lp = document.querySelector('.ch-cart .ch-product-list-container');
+    if (!box && lp && CART.length) { box = document.createElement('div'); box.className = 'cwl6r'; box.innerHTML = '<h3>Combina com seu pedido</h3><div class="cwl6r-g"></div>'; if (tem) box.style.display = 'none'; lp.parentNode.insertBefore(box, lp.nextSibling); }
+    if (!box || tem || !CART.length) return;
     var chave = CART.map(function(x){ return x.Cart.product_id; }).sort().join(); if (box.getAttribute('data-cwcat') === chave) return;
     box.setAttribute('data-cwcat', chave); box.style.visibility = 'hidden';
     Promise.all(CART.map(function(x){ return fetch('/web_api/products/' + x.Cart.product_id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return grupos((d.Product || {}).category_id, x.Cart.product_name); }).catch(function(){ return grupos(0, x.Cart.product_name); }); })).then(function(l){
@@ -85,6 +87,21 @@ try { (function(){
       box.style.visibility = ''; if (!ps.length) box.style.display = 'none';
     }).catch(function(){ box.style.visibility = ''; });
   }
+  /* 24/12 (Juliano: "preço em evidência sempre o Pix"): o resumo do carrinho mostrava o total do cartao e ainda chamava de Pix. */
+  try { var c3 = document.createElement('style'); c3.textContent = '.cwtc-h{display:none!important}.cwtc-t{display:block;text-align:right;font-size:22px;font-weight:800;color:#1a7f1a;line-height:1.2}.cwtc-t small{font-size:14px;font-weight:700}.cwtc-s{display:block;text-align:right;font-size:13px;color:#555}.cwtc-p{font-weight:700;color:#1a7f1a}'; (document.head || document.documentElement).appendChild(c3); } catch(e){}
+  function so(e){ return [].map.call(e.childNodes, function(n){ return n.nodeType === 3 ? n.nodeValue : ''; }).join(''); }
+  function troca(e, c, h){ var td = e.parentElement, v = td.querySelector('.' + c); if (!e.classList.contains('cwtc-h')) e.classList.add('cwtc-h'); if (!v) { v = document.createElement('span'); v.className = c; td.appendChild(v); } if (v.innerHTML !== h) v.innerHTML = h; }
+  function carrinho(){
+    var T = document.querySelector('.ch-cart-summary'), tp = T && T.querySelector('.ch-cart-total-price'); if (!tp) return;
+    var ps = [].slice.call(T.querySelectorAll('p')), pb = ps.filter(function(p){ return /com desconto/i.test(so(p)); })[0], K = num(so(tp)), X = pb ? num(so(pb)) : 0; if (!K || !X || X >= K) return;
+    var pc = ps.filter(function(p){ return /sem juros/i.test(so(p)); })[0], n = pc && so(pc).match(/(\d+)x/);
+    troca(tp, 'cwtc-t', brl(X) + ' <small>no Pix' + (tem ? ' ou crédito à vista' : '') + '</small>');
+    ps.forEach(function(p){ if (p !== pb) p.classList.add('cwtc-h'); }); troca(pb, 'cwtc-s', 'ou ' + brl(K) + ' no cartão em até ' + (n ? n[1] : 6) + 'x sem juros');
+    var sn = T.querySelector('.ch-cart-subtotal-name'), tr = sn && sn.closest('tr'), u = tr && tr.cells[tr.cells.length - 1], S = 0; if (!u || u.contains(sn)) return;
+    [].forEach.call(u.querySelectorAll('span'), function(e){ if (!S && !e.closest('.cw-ov') && !e.classList.contains('cwtc-p')) S = num(so(e)); }); if (!S) return;
+    [].forEach.call(u.children, function(e){ if (!e.classList.contains('cwtc-p')) e.classList.add('cwtc-h'); });
+    var v = u.querySelector('.cwtc-p'), t = brl(Math.round(S * 94) / 100) + ' no Pix'; if (!v) { v = document.createElement('span'); v.className = 'cwtc-p'; u.appendChild(v); } if (v.textContent !== t) v.textContent = t;
+  }
   function cartao(p){
         var cart = +p.promotional_price > 0 && +p.promotional_price < +p.price ? +p.promotional_price : +p.price, pv = Math.round(cart * 0.94 * 100) / 100;
         var img = ((p.ProductImage || [])[0] || {}).https || '', url = (p.url || {}).https || '#', nome = String(p.name || '').replace(/\s*\|\s*Promo de S.{1,2}bado\s*$/i, '');
@@ -97,7 +114,7 @@ try { (function(){
     promos().then(function(l){
       var g = box.querySelector('.cwl6r-g'); if (!g) return;
       var esc4 = l.filter(function(p){ return !noCart[String(p.id)]; }).map(function(p){ return [Math.random(), p]; }).sort(function(a, b){ return a[0] - b[0]; }).map(function(x){ return x[1]; }).slice(0, 4); if (!esc4.length) return;
-      g.innerHTML = esc4.map(cartao).join('');
+      g.innerHTML = esc4.map(cartao).join(''); box.style.display = '';
     });
   }
   /* 18/12 19h20: com promo no carrinho, "no Pix" vira "no Pix ou crédito à vista" (os 31 produtos têm 6% no cartão em 1x).
@@ -158,6 +175,7 @@ try { (function(){
   /* 23/12 · recesso até 05/01: Correios e Olist contavam o prazo a partir de hoje (pedido 61646). Mostra que sai em 05/01. Apagar depois de 05/01. */
   function recesso(){
     if (Date.now() >= Date.UTC(2027, 0, 5, 3)) return;
+    [].forEach.call(document.querySelectorAll('.ch-cart-shipping .ch-shipping-info-pre-line'), function(e){ var m = !e.children.length && e.textContent.match(/^\s*Entrega estimada em at. (\d+) dias? .teis/i); if (m) e.textContent = 'Sai em 05/01, depois do recesso da loja. Chega em até ' + m[1] + ' dias úteis a partir daí.'; });
     [].forEach.call(document.querySelectorAll('.ch-shipping-card'), function(c){
       if (!/Correios|SEDEX|PAC|Olist|Jadlog|Loggi/i.test(c.getAttribute('data-checkout-shipping-name') || '')) return;
       [].forEach.call(c.querySelectorAll('*'), function(e){
@@ -173,8 +191,8 @@ try { (function(){
     });
     [].forEach.call(document.querySelectorAll('#cw-prazo div'), function(e){ if (!e.children.length && /vale o prazo do frete que voc. escolheu\.$/.test(e.textContent)) e.textContent = 'Outras cidades: vale o prazo do frete que você escolheu, contado a partir de 05/01.'; });
   }
-  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { recesso(); } catch(e){} try { linhas(); } catch(e){} try { credito(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
-  setInterval(function(){ confere(); esconde(); try { recesso(); cupom(); pix(); combina(); combinaCat(); credito(); } catch(e){} }, 800);
+  var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { recesso(); } catch(e){} try { linhas(); } catch(e){} try { credito(); } catch(e){} try { carrinho(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
+  setInterval(function(){ confere(); esconde(); try { recesso(); cupom(); pix(); combina(); combinaCat(); credito(); } catch(e){} try { carrinho(); } catch(e){} }, 800);
   esconde(); confere();
 })(); } catch (e) {}
 return "ok";
