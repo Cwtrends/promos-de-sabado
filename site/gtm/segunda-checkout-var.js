@@ -1,10 +1,12 @@
 function () {
+/* 24/12: frete gratis PR (forma 40) so aparece de 05/01 a 03/02/2027 */
+try{(function(){var h=Date.now();if(h>=1799118e6&&h<180171e7){document.documentElement.classList.add("cw-fpr");return}setInterval(function(){if(!document.body||!/Frete gr.tis no Paran/.test(document.body.textContent))return;var w=document.createTreeWalker(document.body,4),n,l=[];while(n=w.nextNode())/Frete gr.tis no Paran.*Olist/.test(n.nodeValue)&&!/SCRIPT|STYLE/.test(n.parentElement.tagName)&&l.push(n.parentElement);l.forEach(function(e){(e.closest("[data-checkout-shipping-id],label,li,tr")||e).style.display="none"})},600)})()}catch(e){}
 /* 12/12/2026 · "Entrega na segunda-feira (promo de sábado)" só aparece se o carrinho tiver produto da promo de sábado.
    Roda pelo GTM porque o checkout não carrega o cw-preco.js. Sem resposta do carrinho, a opção fica escondida. */
 try { (function(){
   if (window.cwSegOn) return; window.cwSegOn = 1;
   /* 18/12: a entrega na segunda (forma 38) nasce escondida por CSS e só aparece com a classe cw-seg-sim, que entra quando o carrinho tem promo */
-  try { var cs = document.createElement('style'); cs.textContent = 'html:not(.cw-seg-sim) [data-checkout-shipping-id="38"]{display:none!important}footer.footer .footer-content{display:none!important}footer.footer{background:0 0!important;border:0!important}'; (document.head || document.documentElement).appendChild(cs); } catch(e){}
+  try { var cs = document.createElement('style'); cs.textContent = 'html:not(.cw-seg-sim) [data-checkout-shipping-id="38"]{display:none!important}footer.footer .footer-content{display:none!important}footer.footer{background:0 0!important;border:0!important}html:not(.cw-fpr) [data-checkout-shipping-id="40"]{display:none!important}'; (document.head || document.documentElement).appendChild(cs); } catch(e){}
   var IDS = ',6620,6622,6624,6626,6628,6630,6632,6634,6636,6638,6640,6642,6644,6646,6648,6650,6652,6654,6656,6658,6660,6662,6664,6666,6668,6670,6672,6674,6676,';
   var tem = false, ult = 0, CART = [];
   function eP(x){ return IDS.indexOf(',' + x.Cart.product_id + ',') >= 0 || /\|\s*Promo de S.{1,2}bado/i.test(x.Cart.product_name || ''); }

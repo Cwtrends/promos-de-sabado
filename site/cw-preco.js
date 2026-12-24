@@ -2695,7 +2695,17 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     });
   }).then(function(){
     try { (window.dataLayer = window.dataLayer || []).push({event: 'cw_comprar_de_novo', itens: tem.length, faltou: falta.length}); } catch(e){}
-    if (!falta.length) { location.href = pronto(); return; }
+    if (!falta.length) {
+      var ab = [].filter.call(document.querySelectorAll('a.cart-toggle:not([href])'), function(e){ var r = e.getBoundingClientRect(); return e.offsetParent && r.width > 0 && r.right > 0 && r.left < innerWidth; })[0];
+      if (!ab || !document.querySelector('.plugoo-cart-preview-sidebar')) { location.href = pronto(); return; }
+      ab.click();
+      var n = 0, t = setInterval(function(){
+        var sb = document.querySelector('.plugoo-cart-preview-sidebar'), r = sb && sb.getBoundingClientRect(), ok = sb && r.width > 0 && r.left < innerWidth - 40 && r.right > 40 && /R\$/.test(sb.textContent) && sb.querySelector('img');
+        if (ok && n > 2) { clearInterval(t); cx.style.transition = 'opacity .25s'; cx.style.opacity = '0'; setTimeout(function(){ cx.remove(); }, 260); }
+        else if (++n > 25) { clearInterval(t); location.href = pronto(); }
+      }, 200);
+      return;
+    }
     var f = falta[0], nome = String(f.n || 'Esse produto').replace(/[<>&]/g, '');
     if (tem.length) { q('.t').textContent = nome + ' acabou'; q('.s').textContent = 'O resto do pedido já está no carrinho.'; q('.b').innerHTML = botao('Ver o carrinho', pronto()) + botao('Ver outros sabores', f.u || '/'); }
     else { q('.t').textContent = f.n ? nome + (f.v ? ' está sem esse sabor agora' : ' acabou') : 'Não achamos esse produto'; q('.s').textContent = f.n ? 'Dá uma olhada no que tem agora.' : ''; q('.b').innerHTML = botao(f.n && f.v ? 'Ver outros sabores' : 'Ver a loja', f.n && f.v ? f.u : '/'); }
