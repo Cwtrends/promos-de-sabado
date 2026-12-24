@@ -92,7 +92,7 @@ try { (function(){
   function so(e){ return [].map.call(e.childNodes, function(n){ return n.nodeType === 3 ? n.nodeValue : ''; }).join(''); }
   function troca(e, c, h){ var td = e.parentElement, v = td.querySelector('.' + c); if (!e.classList.contains('cwtc-h')) e.classList.add('cwtc-h'); if (!v) { v = document.createElement('span'); v.className = c; td.appendChild(v); } if (v.innerHTML !== h) v.innerHTML = h; }
   function carrinho(){
-    var T = document.querySelector('.ch-cart-summary'), tp = T && T.querySelector('.ch-cart-total-price'); if (!tp) return;
+    var T = document.querySelector('.ch-cart-summary'), tp = T && T.querySelector('strong.ch-cart-total-price'); if (!tp) return;
     var ps = [].slice.call(T.querySelectorAll('p')), pb = ps.filter(function(p){ return /com desconto/i.test(so(p)); })[0], K = num(so(tp)), X = pb ? num(so(pb)) : 0; if (!K || !X || X >= K) return;
     var pc = ps.filter(function(p){ return /sem juros/i.test(so(p)); })[0], n = pc && so(pc).match(/(\d+)x/);
     troca(tp, 'cwtc-t', brl(X) + ' <small>no Pix' + (tem ? ' ou crédito à vista' : '') + '</small>');
@@ -173,15 +173,16 @@ try { (function(){
     });
   }
   /* 23/12 · recesso até 05/01: Correios e Olist contavam o prazo a partir de hoje (pedido 61646). Mostra que sai em 05/01. Apagar depois de 05/01. */
+  function uteis(p){ var d = 0, a = new Date(), f = new Date(+p[3], p[2] - 1, +p[1]); a.setHours(0, 0, 0, 0); while (a < f && d < 60) { a.setDate(a.getDate() + 1); if (a.getDay() % 6 && !/^(25\/12|1\/1)$/.test(a.getDate() + '/' + (a.getMonth() + 1))) d++; } return d; }
   function recesso(){
     if (Date.now() >= Date.UTC(2027, 0, 5, 3)) return;
-    [].forEach.call(document.querySelectorAll('.ch-cart-shipping .ch-shipping-info-pre-line'), function(e){ var m = !e.children.length && e.textContent.match(/^\s*Entrega estimada em at. (\d+) dias? .teis/i); if (m) e.textContent = 'Sai em 05/01, depois do recesso da loja. Chega em até ' + m[1] + ' dias úteis a partir daí.'; });
+    [].forEach.call(document.querySelectorAll('.ch-cart-shipping .ch-cart-shipping-delivery *'), function(e){ if (e.children.length) return; var x = e.textContent, m = x.match(/^\s*Entrega estimada em at. (\d+) dias? .teis/i), p = x.match(/^\s*Previsto para (\d\d)\/(\d\d)\/(\d{4})/i), d = m ? +m[1] : p ? uteis(p) : 0; if (d) e.textContent = 'Sai em 05/01, depois do recesso da loja. Chega em até ' + d + (d > 1 ? ' dias úteis' : ' dia útil') + ' a partir daí.'; });
     [].forEach.call(document.querySelectorAll('.ch-shipping-card'), function(c){
       if (!/Correios|SEDEX|PAC|Olist|Jadlog|Loggi/i.test(c.getAttribute('data-checkout-shipping-name') || '')) return;
       [].forEach.call(c.querySelectorAll('*'), function(e){
         if (e.children.length || e.className === 'cw-rec') return;
         var t = e.textContent, m = t.match(/em at. (\d+) dias? .teis/i), p = t.match(/Previsto para (\d\d)\/(\d\d)\/(\d{4})/i), d = m ? +m[1] : 0;
-        if (p) { var a = new Date(), f = new Date(+p[3], p[2] - 1, +p[1]); a.setHours(0, 0, 0, 0); while (a < f && d < 60) { a.setDate(a.getDate() + 1); if (a.getDay() % 6 && !/^(25\/12|1\/1)$/.test(a.getDate() + '/' + (a.getMonth() + 1))) d++; } }
+        if (p) d = uteis(p);
         if (!d) return;
         var n = e.nextElementSibling, x = 'Sai em 05/01, depois do recesso da loja. Chega em até ' + d + (d > 1 ? ' dias úteis' : ' dia útil') + ' a partir daí.';
         if (!n || n.className !== 'cw-rec') { n = document.createElement(e.tagName); n.className = 'cw-rec'; e.parentNode.insertBefore(n, e.nextSibling); }
