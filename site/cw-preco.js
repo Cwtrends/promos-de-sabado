@@ -747,7 +747,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
         var b = c.querySelector('.cwod-l b'); if (b && /Economiza\s/.test(b.textContent)) { var m = b.textContent.replace(/\./g,'').match(/(\d+),(\d{2})/); if (m) { var v = +(m[1]+'.'+m[2]); var cc = Math.round(v*100) % 100; if (cc !== 0 && cc !== 90) v = Math.floor(v - 0.9 + 1e-9) + 0.9; b.textContent = 'Economize R$ ' + v.toFixed(2).replace('.', ','); } }
         leve3(c); return;
       }
-      var l = c.querySelector('.cwod-l'), n = l && l.textContent.match(/^\s*\+\s*(\d+)\s/);
+      var l = c.querySelector('.cwod-l'), n = l && l.textContent.match(/^\s*(?:\+|Ganhe)\s*(\d+)\s/);
       if (n && +n[1] > 1) brindes(c.querySelector('.cwod-br img'), +n[1]);
     });
     [].forEach.call(document.querySelectorAll('.cw-br'), function(b){
@@ -1095,6 +1095,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    + '.cwod-c.cwB .cwB-it{font-size:11px;color:#555;line-height:1.35;min-height:30px;margin-top:2px}'
    + '.cwod-c.cwB .cwB-it div{white-space:normal;line-height:1.3}'
    + '.cwod-c.cwB:not(.cwBk):not(.cwvc) .cwod-l.br{white-space:normal!important;height:auto!important;max-height:30px;overflow:hidden;line-height:1.35!important;font-size:11px}'
+   + '.cwod-c.cwB .cwod-br{overflow:visible!important;bottom:12px!important;right:6px!important}.cwod-c.cwB .cwod-br img{border-radius:50%}.cwod-br .cwB-gt{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#3ED90C;color:#111;font:800 9.5px/1.2 Montserrat,Arial,sans-serif;padding:2px 7px;border-radius:9px;white-space:nowrap}'
    + '.cwod-c.cwB .cwB-g{font-size:11.5px;font-weight:600;color:#555;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
    + '@media(max-width:600px){.cwod-c.cwB .cwod-im{aspect-ratio:1/0.82}.cwod-c.cwB .cwB-it{font-size:10.5px}}'
    + '.cwod-c.cwB .cwB-eco{font-size:11px;font-weight:700;color:#1B5E20;margin-top:1px;white-space:nowrap}'
@@ -1144,9 +1145,21 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (l.length > 2) l = [l[0], l.slice(1).join(' · ')];
     return l;
   }
+  /* 24/12 (Juliano escolheu a opcao A): etiqueta GRATIS no circulo e "Ganhe 1 ..." embaixo */
+  function gratis(c){
+    if (c.classList.contains('cwkit')) return;
+    var b = c.querySelector('.cwod-br'), l = c.querySelector('.cwod-l.br');
+    if (b && !b.querySelector('.cwB-gt')) { var t = document.createElement('i'); t.className = 'cwB-gt'; t.textContent = 'GRÁTIS'; b.appendChild(t); }
+    if (l && /^\s*\+\s*\S/.test(l.textContent) && !/de presente/i.test(l.textContent)) {
+      var x = l.textContent.replace(/^\s*\+\s*/, '').trim(), g = (c.querySelector('.cwB-g') || {}).textContent || '', m = g.split(' · ').pop().trim();
+      if (m && x.length > m.length + 4 && x.slice(-m.length).toLowerCase() === m.toLowerCase()) x = x.slice(0, -m.length).trim();
+      l.textContent = 'Ganhe ' + (/^\d/.test(x) ? '' : '1 ') + x;
+    }
+  }
   function trata(c){
-    if (c.getAttribute('data-cwb')) return; c.setAttribute('data-cwb', '1'); c.classList.add('cwB');
+    if (c.getAttribute('data-cwb')) { gratis(c); return; } c.setAttribute('data-cwb', '1'); c.classList.add('cwB');
     var n = c.querySelector('.cwod-n'); if (n && !n.getAttribute('data-cwnome')) { n.setAttribute('data-cwnome', n.textContent.trim()); n.setAttribute('title', n.textContent.trim()); var cheioN = n.textContent; n.textContent = curto(cheioN); medida(c, n, cheioN); }
+    gratis(c);
     var px = c.querySelector('.cwod-px'), pix = num(px && px.textContent);
     var eco = c.querySelector('.cwod-eco'), ev = eco ? num(eco.textContent) : 0;
     /* Economize é Pix com Pix: preço cheio do cartão x 0,94 menos o Pix */
@@ -2563,7 +2576,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
         return conta().then(function(n){
           if (n <= antes || !window.cwAvisoCarrinho) throw 0;
           numero(n); solta();
-          window.cwAvisoCarrinho(nome + (comBrinde && br ? ' ' + br.textContent.trim() : ''), q, im ? im.currentSrc || im.src : '');
+          window.cwAvisoCarrinho(nome + (comBrinde && br ? ' ' + br.textContent.trim().replace(/^Ganhe\s+(1\s+)?/, '+ ') : ''), q, im ? im.currentSrc || im.src : '');
         });
       });
     }).catch(function(){
@@ -2603,4 +2616,11 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     setTimeout(function(){ vai('/checkout/cart' + q); }, 6000);
     fetch('/checkout/cart' + q, {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(function(){ vai('/checkout' + q); }).catch(function(){ vai('/checkout/cart' + q); });
   }, true);
+})();
+
+/* 24/12/2026: nas listas, vitrines e busca a etiqueta do circulo diz GRATIS (antes BRINDE), igual a faixa da home */
+(function(){
+  if (window.cwGratisOn) return; window.cwGratisOn = 1;
+  function f(){ [].forEach.call(document.querySelectorAll('.cw-br small'), function(e){ if (/BRINDE/.test(e.textContent)) e.textContent = e.textContent.replace('BRINDE', 'GRÁTIS'); }); }
+  f(); new MutationObserver(f).observe(document.documentElement, {childList:true, subtree:true});
 })();
