@@ -95,8 +95,9 @@ try { (function(){
     var tp = document.querySelector('strong.ch-cart-total-price'), T = tp && (tp.closest('.ch-cart-summary-container') || tp.closest('table')); if (!tp) return;
     var ps = [].slice.call(T.querySelectorAll('p')), pb = ps.filter(function(p){ return /com desconto/i.test(so(p)); })[0], K = num(so(tp)), X = pb ? num(so(pb)) : 0; if (!K || !X || X >= K) return;
     var pc = ps.filter(function(p){ return /sem juros/i.test(so(p)); })[0], n = pc && so(pc).match(/(\d+)x/);
-    troca(tp, 'cwtc-t', brl(X) + ' <small>no Pix' + (tem ? ' ou crédito à vista' : '') + '</small>');
+    troca(tp, 'cwtc-t', brl(X) + ' no Pix' + (tem ? ' ou crédito à vista' : ''));
     ps.forEach(function(p){ if (p !== pb) p.classList.add('cwtc-h'); }); troca(pb, 'cwtc-s', 'ou ' + brl(K) + ' no cartão em até ' + (n ? n[1] : 6) + 'x sem juros');
+    [].forEach.call(T.querySelectorAll('tr'), function(l){ if (!/^\s*(Cupom|Desconto)/i.test(l.textContent)) return; [].forEach.call(l.querySelectorAll('td span, td strong, td b'), function(e){ var c = !e.children.length && !/^cwtc/.test(e.className) && /^\s*-?\s*R\$\s*[\d.]+,\d{2}\s*$/.test(e.textContent) ? num(e.textContent) : 0; if (c) troca(e, 'cwtc-p', '- ' + brl(Math.round(c * 94) / 100) + ' no Pix'); }); });
     var sn = T.querySelector('.ch-cart-subtotal-name'), tr = sn && sn.closest('tr'), u = tr && tr.cells[tr.cells.length - 1], S = 0; if (!u || u.contains(sn)) return;
     [].forEach.call(u.querySelectorAll('span'), function(e){ if (!S && !e.closest('.cw-ov') && !e.classList.contains('cwtc-p')) S = num(so(e)); }); if (!S) return;
     [].forEach.call(u.children, function(e){ if (!e.classList.contains('cwtc-p')) e.classList.add('cwtc-h'); });
