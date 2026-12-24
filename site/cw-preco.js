@@ -2711,11 +2711,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       var P = r && r.Product; if (!P) throw 0;
       i.n = P.name; i.u = (P.url && (P.url.https || P.url)) || '/'; i.u = String(i.u).replace(/^https?:\/\/[^\/]+/, '') || '/';
       if (String(P.available) !== '1') { falta.push(i); return; }
+      if (!i.v && String(P.has_variation) === '1') { i.pag = 1; falta.push(i); return; }
       if (car.some(function(c){ return String(c.product_id) === i.p && (!i.v || String(c.variant_id) === i.v); })) { tem.push(i); return; }
       var a = i.v && window.cwTrocaAdd ? window.cwTrocaAdd(i.p, i.v, i.q).catch(function(){ return false; }) : Promise.resolve(false);
       return a.then(function(ok){
         if (ok) { tem.push(i); return; }
-        return fetch('/web_api/cart/', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({Cart: {session_id: s, product_id: i.p, quantity: String(i.q), variant_id: i.v || '0'}})}).then(function(x){ if (x.ok) tem.push(i); else falta.push(i); });
+        return fetch('/web_api/cart/', {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body: JSON.stringify({Cart: {session_id: s, product_id: i.p, quantity: String(i.q), variant_id: i.v || '0'}})}).then(function(x){ if (x.ok) tem.push(i); else { i.pag = 1; falta.push(i); } });
       });
     }).catch(function(){ falta.push(i); });
   }
@@ -2737,6 +2738,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       }, 200);
       return;
     }
+    /* kit ou produto que precisa escolher sabor: abre a pagina dele, sem dizer que acabou */
+    if (!tem.length && falta.every(function(i){ return i.pag && i.u; })) { location.href = falta[0].u; return; }
     var f = falta[0], nome = String(f.n || 'Esse produto').replace(/[<>&]/g, '');
     if (tem.length) { q('.t').textContent = nome + ' acabou'; q('.s').textContent = 'O resto do pedido já está no carrinho.'; q('.b').innerHTML = botao('Ver o carrinho', pronto()) + botao('Ver outros sabores', f.u || '/'); }
     else { q('.t').textContent = f.n ? nome + (f.v ? ' está sem esse sabor agora' : ' acabou') : 'Não achamos esse produto'; q('.s').textContent = f.n ? 'Dá uma olhada no que tem agora.' : ''; q('.b').innerHTML = botao(f.n && f.v ? 'Ver outros sabores' : 'Ver a loja', f.n && f.v ? f.u : '/'); }
