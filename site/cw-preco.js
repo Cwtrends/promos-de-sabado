@@ -2752,3 +2752,47 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     else { q('.t').textContent = f.n ? nome + (f.v ? ' está sem esse sabor agora' : ' acabou') : 'Não achamos esse produto'; q('.s').textContent = f.n ? 'Dá uma olhada no que tem agora.' : ''; q('.b').innerHTML = botao(f.n && f.v ? 'Ver outros sabores' : 'Ver a loja', f.n && f.v ? f.u : '/'); }
   }).catch(function(){ cx.remove(); });
 })();
+
+/* 24/12/2026: botao COMPRAR DE NOVO em Minha conta > Meus pedidos. Le nome, sabor e quantidade do pedido na tela, acha o produto e usa o link ?denovo. */
+(function(){
+  if (!/^\/my-account/.test(location.pathname) || window.cwDeNovoMC) return; window.cwDeNovoMC = 1;
+  var N = function(t){ return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+  function J(u){ return fetch(u, {credentials:'same-origin'}).then(function(r){ return r.json(); }); }
+  function item(s){
+    var a = s.querySelector('.app__order-products__product-name'), v = s.querySelector('.app__order-products__product-variation'), q = s.querySelector('.app__order-products__product-quantity');
+    var nome = a ? a.textContent.replace(/\s+/g, ' ').trim() : '', sab = v ? N(v.textContent.replace(/^[^:]*:/, '')) : '', qt = parseInt(q && q.textContent, 10) || 1;
+    if (!nome || /(^|\n)\s*Brinde\s*($|\n)/i.test(s.innerText) || /R\$\s*0,0[01](?!\d)/.test(s.innerText)) return Promise.resolve(null);
+    return J('/web_api/products?limit=20&name=' + encodeURIComponent(nome)).then(function(r){
+      var p = (r.Products || []).map(function(x){ return x.Product; }).filter(function(x){ return N(x.name) === N(nome); }).sort(function(x, y){ return (+y.available) - (+x.available); })[0]; if (!p) return {falta: nome};
+      if (!sab) return {l: p.id + '.0.' + qt};
+      return J('/web_api/products/variants?product_id=' + p.id + '&limit=50').then(function(d){
+        var z = (d.Variants || []).map(function(x){ return x.Variant || x; }).filter(function(x){ return [].concat(x.Sku || []).some(function(k){ return N(k.value) === sab; }); })[0];
+        return {l: p.id + '.' + (z ? z.id : 0) + '.' + qt};
+      });
+    }).catch(function(){ return {falta: nome}; });
+  }
+  function vai(b){
+    if (b.disabled) return; b.disabled = true; b.textContent = 'Colocando no carrinho';
+    Promise.all([].map.call(document.querySelectorAll('.app__order-products__product'), item)).then(function(l){
+      l = l.filter(Boolean); var ok = l.filter(function(x){ return x.l; }).map(function(x){ return x.l; });
+      if (ok.length) { location.href = '/?denovo=' + ok.join('_'); return; }
+      b.textContent = 'Esse pedido não tem produto à venda agora';
+    });
+  }
+  var css = 'display:inline-block;border:0;border-radius:4px;background:#111;color:#fff;font-weight:700;font-size:13px;line-height:1.2;padding:9px 14px;cursor:pointer;text-decoration:none;font-family:inherit';
+  function tela(){
+    if (!/^\/my-account\/orders/.test(location.pathname)) return;
+    var h = document.querySelector('.app__order-products__header'), sec = h && h.parentElement;
+    if (sec && document.querySelector('.app__order-products__product') && !document.getElementById('cw-dn')) {
+      var b = document.createElement('button'); b.id = 'cw-dn'; b.type = 'button'; b.textContent = 'Comprar de novo'; b.style.cssText = css + ';font-size:15px;padding:13px 22px;margin:14px 0 4px';
+      b.onclick = function(){ vai(b); }; sec.appendChild(b);
+      if (location.hash === '#denovo') { try { history.replaceState(history.state, '', location.pathname); } catch(e){} vai(b); }
+    }
+    [].forEach.call(document.querySelectorAll('.app__order-list__order'), function(o){
+      if (o.querySelector('.cw-dnl')) return;
+      var a = [].filter.call(o.querySelectorAll('a[href*="/my-account/orders/"]'), function(x){ return /Ver detalhes/i.test(x.textContent); })[0]; if (!a) return;
+      var c = document.createElement('a'); c.className = 'cw-dnl'; c.href = a.getAttribute('href').split('#')[0] + '#denovo'; c.textContent = 'Comprar de novo'; c.style.cssText = css + ';margin-right:8px'; a.parentNode.insertBefore(c, a);
+    });
+  }
+  tela(); setInterval(tela, 700);
+})();
