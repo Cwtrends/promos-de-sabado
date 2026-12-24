@@ -92,7 +92,7 @@ try { (function(){
   function so(e){ return [].map.call(e.childNodes, function(n){ return n.nodeType === 3 ? n.nodeValue : ''; }).join(''); }
   function troca(e, c, h){ var td = e.parentElement, v = td.querySelector('.' + c); if (!e.classList.contains('cwtc-h')) e.classList.add('cwtc-h'); if (!v) { v = document.createElement('span'); v.className = c; td.appendChild(v); } if (v.innerHTML !== h) v.innerHTML = h; }
   function carrinho(){
-    var T = document.querySelector('.ch-cart-summary'), tp = T && T.querySelector('strong.ch-cart-total-price'); if (!tp) return;
+    var tp = document.querySelector('strong.ch-cart-total-price'), T = tp && (tp.closest('.ch-cart-summary-container') || tp.closest('table')); if (!tp) return;
     var ps = [].slice.call(T.querySelectorAll('p')), pb = ps.filter(function(p){ return /com desconto/i.test(so(p)); })[0], K = num(so(tp)), X = pb ? num(so(pb)) : 0; if (!K || !X || X >= K) return;
     var pc = ps.filter(function(p){ return /sem juros/i.test(so(p)); })[0], n = pc && so(pc).match(/(\d+)x/);
     troca(tp, 'cwtc-t', brl(X) + ' <small>no Pix' + (tem ? ' ou crédito à vista' : '') + '</small>');
