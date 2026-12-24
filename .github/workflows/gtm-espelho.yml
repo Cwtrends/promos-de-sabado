@@ -22,3 +22,16 @@ jobs:
           git config user.email "cw-espelho@users.noreply.github.com"
           git add site/gtm/espelho.js
           git diff --cached --quiet || (git commit -m "Espelho do GTM atualizado" && git push)
+      - name: Copia pro checkout (branch checkout, lida pelo jsDelivr)
+        run: |
+          git fetch -q --depth=1 origin checkout
+          git worktree add -B checkout /tmp/ck origin/checkout
+          cp /tmp/gtm.js /tmp/ck/gtm.js
+          cd /tmp/ck
+          git add gtm.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Copia do GTM atualizada"
+            git push origin HEAD:checkout
+            sleep 5
+            curl -s "https://purge.jsdelivr.net/gh/Cwtrends/promos-de-sabado@checkout/gtm.js" || true
+          fi
