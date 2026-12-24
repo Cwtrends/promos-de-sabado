@@ -44,7 +44,7 @@
   if (window.cwMarcaOn) return; window.cwMarcaOn = 1;
   try {
     var d = document.querySelector('meta[name="description"]'), m = d && /^\s*Marca\s+(.+?)\s*$/.exec(d.content || '');
-    if (!m || !/^\s*em Curitiba/.test(document.title)) return;
+    if (!m || !/^\s*(Marca .+ )?em Curitiba/.test(document.title)) return;
     var n = m[1].replace(/\.$/, ''), t = n + ' em Curitiba com Entrega no Mesmo Dia',
       x = 'Compre ' + n + ' em Curitiba com entrega no mesmo dia ou retire na loja, na Av. Anita Garibaldi, 1874, no Boa Vista, pelo mesmo preço do site.';
     document.title = t; d.content = x;
