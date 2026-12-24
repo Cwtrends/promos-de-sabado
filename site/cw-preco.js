@@ -87,6 +87,13 @@
     h(); document.addEventListener('DOMContentLoaded', h);
   } catch (e) {}
 })();
+/* 24/12/2026: tabela dentro do post do blog saía com as colunas grudadas. */
+(function(){
+  if (!/^\/blog\//.test(location.pathname) || document.getElementById('cw-tab-blog')) return;
+  var e = document.createElement('style'); e.id = 'cw-tab-blog';
+  e.textContent = '.cwb table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:15px;line-height:1.35}.cwb th,.cwb td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid #dcdcdc;vertical-align:top}.cwb th{font-size:13px;color:#555;font-weight:700}@media(max-width:700px){.cwb table{font-size:13px}.cwb th{font-size:12px}.cwb th,.cwb td{padding:9px 8px 9px 0}}';
+  document.head.appendChild(e);
+})();
 /* 23/12/2026: link de produto zerado cai na categoria (Tray > Redirecionamento de URLs, 302) com ?cwid=ID. Se o produto já voltou, abre o produto. O "?volta=1" faz o desvio da Tray não pegar. */
 (function(){
   try {
