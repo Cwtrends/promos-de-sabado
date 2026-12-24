@@ -209,8 +209,8 @@ try { (function(){
     var k = CART.map(function(x){ return x.Cart.product_id; }).sort().join();
     if (OK0 !== k) { OK0 = k; OG = null; Promise.all(CART.map(function(x){ return fetch('/web_api/products/' + x.Cart.product_id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ return {n: x.Cart.product_name, g: grupos((d.Product || {}).category_id, x.Cart.product_name)}; }).catch(function(){ return {n: x.Cart.product_name, g: grupos(0, x.Cart.product_name)}; }); })).then(function(l){ if (OK0 === k) { OG = l; oferta(); } }); }
     if (!OG) { w.classList.add('cw-obv'); return; }
-    var ja = 0, sp = function(t){ return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
-    [].forEach.call(w.querySelectorAll('.ob-card'), function(c){
+    var ja = w.querySelector('.ob-card--added') ? 1 : 0, sp = function(t){ return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
+    [].slice.call(w.querySelectorAll('.ob-card')).sort(function(a, b){ return /creat/i.test(b.textContent) - /creat/i.test(a.textContent); }).forEach(function(c){
       var n = sp((c.querySelector('.ob-card__product') || {}).textContent), dentro = c.classList.contains('ob-card--added'), g = grupos(0, n);
       var ok = dentro || (!ja && !OG.some(function(x){ return x.g.some(function(y){ return g.indexOf(y) >= 0; }); })); if (ok && !dentro) ja = 1;
       c.classList.toggle('cw-obn', !ok); if (ok) c.setAttribute('data-cwok', '1'); else c.removeAttribute('data-cwok');
