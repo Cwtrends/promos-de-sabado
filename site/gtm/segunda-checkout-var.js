@@ -197,7 +197,7 @@ try { (function(){
   }
   /* 24/12 (Juliano): a oferta "Leva junto" do checkout. A Tray escolhe so pelo valor do carrinho; aqui a gente escolhe pelo que a pessoa ja leva:
      nunca oferece a mesma categoria do carrinho e, se a Tray mandar mais de uma, mostra so a primeira que combina. Preco em destaque = Pix. */
-  try { var c4 = document.createElement('style'); c4.textContent = '#order-bump-widget .ob-card__price>:not(.cw-obp){display:none!important}#order-bump-widget .ob-card.cw-obn,#order-bump-widget.cw-obv{display:none!important}.cw-obp b{color:#1a7f1a;font-size:18px}.cw-obp small{color:#666;font-size:12px;margin-left:6px}.cw-frb{margin:0 0 12px;padding:10px 12px;border:1px solid #cdeccd;background:#f3fbf3;border-radius:8px;font-size:13px;line-height:1.4;color:#1a7f1a;font-weight:700}.cw-frd{display:block;font-size:12px;font-weight:700;color:#1a7f1a;margin-top:3px}'; (document.head || document.documentElement).appendChild(c4); } catch(e){}
+  try { var c4 = document.createElement('style'); c4.textContent = '#order-bump-widget .ob-card__price>:not(.cw-obp){display:none!important}#order-bump-widget .cw-obn,#order-bump-widget.cw-obv,.ob-carousel__nav,.ob-carousel__dots{display:none!important}.ob-carousel__slide{flex:1 0 100%!important}.cw-obp b{color:#1a7f1a;font-size:18px}.cw-obp small{color:#666;font-size:12px;margin-left:6px}.cw-frb{margin:0 0 12px;padding:10px 12px;border:1px solid #cdeccd;background:#f3fbf3;border-radius:8px;font-size:13px;line-height:1.4;color:#1a7f1a;font-weight:700}.cw-frd{display:block;font-size:12px;font-weight:700;color:#1a7f1a;margin-top:3px}'; (document.head || document.documentElement).appendChild(c4); } catch(e){}
   var OG = null, OK0 = '';
   function oferta(){
     var w = document.getElementById('order-bump-widget'); if (!w || !CART.length) return;
@@ -213,7 +213,7 @@ try { (function(){
     [].slice.call(w.querySelectorAll('.ob-card')).sort(function(a, b){ return /creat/i.test(b.textContent) - /creat/i.test(a.textContent); }).forEach(function(c){
       var n = sp((c.querySelector('.ob-card__product') || {}).textContent), dentro = c.classList.contains('ob-card--added'), g = grupos(0, n);
       var ok = dentro || (!ja && !OG.some(function(x){ return x.g.some(function(y){ return g.indexOf(y) >= 0; }); })); if (ok && !dentro) ja = 1;
-      c.classList.toggle('cw-obn', !ok); if (ok) c.setAttribute('data-cwok', '1'); else c.removeAttribute('data-cwok');
+      (c.closest('li') || c).classList.toggle('cw-obn', !ok); if (ok) c.setAttribute('data-cwok', '1'); else c.removeAttribute('data-cwok');
     });
     w.classList.toggle('cw-obv', !w.querySelector('[data-cwok]'));
   }
