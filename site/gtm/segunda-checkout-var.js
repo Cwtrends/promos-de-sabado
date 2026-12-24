@@ -211,7 +211,7 @@ try { (function(){
     if (!OG) { w.classList.add('cw-obv'); return; }
     var ja = 0, sp = function(t){ return String(t || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
     [].forEach.call(w.querySelectorAll('.ob-card'), function(c){
-      var n = sp((c.querySelector('.ob-card__product') || {}).textContent), dentro = !c.classList.contains('ob-card--available'), g = grupos(0, n);
+      var n = sp((c.querySelector('.ob-card__product') || {}).textContent), dentro = c.classList.contains('ob-card--added'), g = grupos(0, n);
       var ok = dentro || (!ja && !OG.some(function(x){ return x.g.some(function(y){ return g.indexOf(y) >= 0; }); })); if (ok && !dentro) ja = 1;
       c.classList.toggle('cw-obn', !ok); if (ok) c.setAttribute('data-cwok', '1'); else c.removeAttribute('data-cwok');
     });
@@ -234,7 +234,7 @@ try { (function(){
     });
   }
   var crT = 0; try { new MutationObserver(function(){ if (crT) return; crT = requestAnimationFrame(function(){ crT = 0; try { recesso(); } catch(e){} try { linhas(); } catch(e){} try { credito(); } catch(e){} try { carrinho(); } catch(e){} try { oferta(); freteSul(); } catch(e){} }); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true}); } catch(e){}
-  setInterval(function(){ confere(); esconde(); try { recesso(); cupom(); pix(); combina(); combinaCat(); credito(); } catch(e){} try { carrinho(); } catch(e){} }, 800);
+  setInterval(function(){ confere(); esconde(); try { recesso(); cupom(); pix(); combina(); combinaCat(); credito(); oferta(); freteSul(); } catch(e){} try { carrinho(); } catch(e){} }, 800);
   esconde(); confere();
 })(); } catch (e) {}
 return "ok";
