@@ -2511,3 +2511,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   ajusta(); if (document.readyState === 'loading') { var o = new MutationObserver(ajusta); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ ajusta(); o.disconnect(); }); }
 })();
+
+/* 23/12: /contato dizia "Sábado: 10h às 14h" no meio da página. O certo é 9h às 15h (texto mora no cadastro da Tray). */
+(function(){
+  if (!/^\/contato\/?$/.test(location.pathname)) return;
+  function f(){ [].forEach.call(document.querySelectorAll('.board p'), function(p){ if (/10h às 14h/.test(p.textContent)) p.textContent = p.textContent.replace('10h às 14h', '09h às 15h'); }); }
+  f(); document.addEventListener('DOMContentLoaded', f);
+})();
