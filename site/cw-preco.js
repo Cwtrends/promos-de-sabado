@@ -159,7 +159,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   s.textContent = P + semSabor + ' .actions{min-height:92px;display:flex!important;flex-direction:column;justify-content:flex-end}' + P + semSabor + ' .actions>*{flex:none!important;width:100%}' + P + ' .cw-nmt{font-weight:700}' + '@media(max-width:768px){' + P + semSabor + ' .actions{min-height:96px}}'
     + (cg.length ? cg.map(function(i){ return 'div.product[data-ga4-id="' + (+i || 0) + '"] .actions'; }).join(',') + '{min-height:0!important}' : '')
     + P + ':has(.actions) .product-price{position:relative;padding-bottom:33px!important}' + P + ' .cwp-cbx{position:absolute;left:0;right:0;bottom:0}'
-    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{height:315px;box-sizing:border-box;justify-content:flex-start!important}.cwod-in .cwod-g>.cwod-c{margin:0!important}@media(min-width:901px){.cwod-in .cwod-g>.cwod-c,.cwod.cwfx i{flex:0 0 calc((100% - 60px)/6)!important;min-width:0!important;width:auto!important;max-width:none!important}}@media(max-width:768px){.cwod-in .cwod-g{height:274px}}html.cw-esp .product-form,html.cw-esp .product-tabs{opacity:0}.product-form,.product-tabs{transition:opacity .2s}#form_comprar:not(.is-kit) .rebuilded-price:has(.new-price-avista){min-height:60px}#cw-2f{font-size:13px;line-height:18px;color:#555;margin:0 0 2px}#cw-2f b{color:#111}html.cwfx-sem #idestrelastop{position:absolute!important}#cw-cb.cwfx-cb{display:block!important;margin:6px 0 12px}#cw-cb.cwfx-cb span{display:inline-block;font-size:12px;color:#0A9A00;background:#F1FBF0;border-radius:20px;padding:3px 10px}#cw-cb.cwfx-cb .cw-cb-prazo{font-size:11px;color:#888;margin:4px 0 0 4px;line-height:1.3}.cwfx-est{height:20px;margin:6px 0 4px}.product-form:has(#idestrelastop) .cwfx-est,.product-form:has(#cwav-prod) .cwfx-av{display:none}.cwfx-av{height:31px}@media(max-width:480px){.cwfx-av{height:55px}}.cwp-esp .actions>.product-button{opacity:0!important}.cwfx~*{opacity:0!important}.cwod.cwfx{background:#0c0c0c;height:385px;padding:14px 0;margin:10px 0 22px;box-sizing:border-box;overflow:hidden}.cwfx>div{max-width:1220px;margin:0 auto;padding:0 20px}.cwfx b{display:block;color:#fff;font-size:19px;font-weight:800;line-height:32px;margin-bottom:12px}.cwfx p{display:flex;gap:12px;margin:0}.cwfx i{flex:0 0 calc((100% - 60px) / 6);min-width:170px;height:309px;border-radius:10px;background:linear-gradient(#f4f4f4,#f4f4f4) 50% 22px/62% 118px no-repeat,linear-gradient(#efefef,#efefef) 10px 170px/80% 12px no-repeat,linear-gradient(#efefef,#efefef) 10px 236px/52% 16px no-repeat,linear-gradient(#e6e6e6,#e6e6e6) 50% 266px/calc(100% - 20px) 32px no-repeat,#fff}@media(max-width:768px){.cwfx b{width:104px;height:32px;border-radius:16px;background:#fff;color:transparent}.cwod.cwfx{height:344px}.cwfx>div{padding:0 14px}.cwfx i{min-width:0;flex:0 0 144px;height:268px;background-position:50% 18px,10px 130px,10px 190px,50% 226px}}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
+    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{height:333px;box-sizing:border-box;justify-content:flex-start!important}.cwod-in .cwod-g>.cwod-c{margin:0!important}@media(min-width:901px){.cwod-in .cwod-g>.cwod-c,.cwod.cwfx i{flex:0 0 calc((100% - 60px)/6)!important;min-width:0!important;width:auto!important;max-width:none!important}}@media(max-width:768px){.cwod-in .cwod-g{height:292px}}html.cw-esp .product-form,html.cw-esp .product-tabs{opacity:0}.product-form,.product-tabs{transition:opacity .2s}#form_comprar:not(.is-kit) .rebuilded-price:has(.new-price-avista){min-height:60px}#cw-2f{font-size:13px;line-height:18px;color:#555;margin:0 0 2px}#cw-2f b{color:#111}html.cwfx-sem #idestrelastop{position:absolute!important}#cw-cb.cwfx-cb{display:block!important;margin:6px 0 12px}#cw-cb.cwfx-cb span{display:inline-block;font-size:12px;color:#0A9A00;background:#F1FBF0;border-radius:20px;padding:3px 10px}#cw-cb.cwfx-cb .cw-cb-prazo{font-size:11px;color:#888;margin:4px 0 0 4px;line-height:1.3}.cwfx-est{height:20px;margin:6px 0 4px}.product-form:has(#idestrelastop) .cwfx-est,.product-form:has(#cwav-prod) .cwfx-av{display:none}.cwfx-av{height:31px}@media(max-width:480px){.cwfx-av{height:55px}}.cwp-esp .actions>.product-button{opacity:0!important}.cwfx~*{opacity:0!important}.cwod.cwfx{background:#0c0c0c;height:403px;padding:14px 0;margin:10px 0 22px;box-sizing:border-box;overflow:hidden}.cwfx>div{max-width:1220px;margin:0 auto;padding:0 20px}.cwfx b{display:block;color:#fff;font-size:19px;font-weight:800;line-height:32px;margin-bottom:12px}.cwfx p{display:flex;gap:12px;margin:0}.cwfx i{flex:0 0 calc((100% - 60px) / 6);min-width:170px;height:327px;border-radius:10px;background:linear-gradient(#f4f4f4,#f4f4f4) 50% 22px/62% 118px no-repeat,linear-gradient(#efefef,#efefef) 10px 170px/80% 12px no-repeat,linear-gradient(#efefef,#efefef) 10px 254px/52% 16px no-repeat,linear-gradient(#e6e6e6,#e6e6e6) 50% 284px/calc(100% - 20px) 32px no-repeat,#fff}@media(max-width:768px){.cwfx b{width:104px;height:32px;border-radius:16px;background:#fff;color:transparent}.cwod.cwfx{height:362px}.cwfx>div{padding:0 14px}.cwfx i{min-width:0;flex:0 0 144px;height:286px;background-position:50% 18px,10px 130px,10px 208px,50% 244px}}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
   if (/^\/?(index\.php)?$/.test(location.pathname)) s.textContent += 'main.site-main>#banner-brands,main.site-main>#box-video,main.site-main>.section-avaliacoes,main.site-main>.container:has(.banners-grid)~.container:has(.banners-grid){display:none!important}';
   /* 23/12 18h30: visual da caixinha de sabor e do cashback, igual ao do cw-melhorias.js (mudou lá, muda aqui) */
   s.textContent += ''
@@ -1094,6 +1094,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    + '.cwod-c.cwB .cwod-n{display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;white-space:normal!important;overflow:hidden!important;line-height:1.25!important;height:2.5em!important;min-height:2.5em!important;max-height:2.5em!important}'
    + '.cwod-c.cwB .cwB-it{font-size:11px;color:#555;line-height:1.35;min-height:30px;margin-top:2px}'
    + '.cwod-c.cwB .cwB-it div{white-space:normal;line-height:1.3}'
+   + '.cwod-c.cwB:not(.cwBk):not(.cwvc) .cwod-l.br{white-space:normal!important;height:auto!important;max-height:30px;overflow:hidden;line-height:1.35!important;font-size:11px}'
+   + '.cwod-c.cwB .cwB-g{font-size:11.5px;font-weight:600;color:#555;line-height:1.3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
    + '@media(max-width:600px){.cwod-c.cwB .cwod-im{aspect-ratio:1/0.82}.cwod-c.cwB .cwB-it{font-size:10.5px}}'
    + '.cwod-c.cwB .cwB-eco{font-size:11px;font-weight:700;color:#1B5E20;margin-top:1px;white-space:nowrap}'
    + '.cwod-c.cwB.cwBk .cwod-l,.cwod-c.cwB.cwvc .cwod-l{display:none!important}'
@@ -1106,6 +1108,15 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
   function curto(n){ return String(n || '').replace(/^\s*kit\s+/i, '').replace(/\s*\(?\d+([.,]\d+)?\s?(g|kg|ml|caps|c[aá]psulas|doses)\)?(?=\s|$|\+)/gi, '').replace(/\s{2,}/g, ' ').replace(/\s+\+\s+/g, ' + ').trim(); }
   function nz(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/^kit\s+/,'').replace(/[^a-z0-9]+/g,' ').trim(); }
+  /* 24/12 (Juliano: "nomes incompletos, principalmente a quantidade"): marca e peso saem do fim do nome e ganham linha propria, "318g . Adaptogen" */
+  function medida(c, n, cheio){
+    if (c.classList.contains('cwkit') || c.querySelector('.cwB-g') || /kits-e-combos/i.test(n.getAttribute('href') || '')) return;
+    var q = (cheio.match(/\(([^)]*\d[^)]*)\)/) || [])[1] || (cheio.match(/\b\d+(?:[.,]\d+)?\s?(?:g|kg|ml)\b/i) || [])[0] || '', m = (cheio.match(/\s-\s([^-]+)$/) || [])[1] || '';
+    var t = cheio.replace(/\s-\s[^-]+$/, '').replace(/\s*\([^)]*\d[^)]*\)/, ''); if (c.classList.contains('cwvc')) t = t.replace(/\s*Validade Curta/i, '');
+    if (!q && !m) return;
+    n.textContent = curto(t); n.setAttribute('title', cheio.trim());
+    var d = document.createElement('div'); d.className = 'cwB-g'; d.textContent = [q, m.trim()].filter(Boolean).join(' · '); n.parentNode.insertBefore(d, n.nextSibling);
+  }
   var planoP = null;
   function plano(){
     if (planoP) return planoP;
@@ -1135,7 +1146,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function trata(c){
     if (c.getAttribute('data-cwb')) return; c.setAttribute('data-cwb', '1'); c.classList.add('cwB');
-    var n = c.querySelector('.cwod-n'); if (n && !n.getAttribute('data-cwnome')) { n.setAttribute('data-cwnome', n.textContent.trim()); n.setAttribute('title', n.textContent.trim()); n.textContent = curto(n.textContent); }
+    var n = c.querySelector('.cwod-n'); if (n && !n.getAttribute('data-cwnome')) { n.setAttribute('data-cwnome', n.textContent.trim()); n.setAttribute('title', n.textContent.trim()); var cheioN = n.textContent; n.textContent = curto(cheioN); medida(c, n, cheioN); }
     var px = c.querySelector('.cwod-px'), pix = num(px && px.textContent);
     var eco = c.querySelector('.cwod-eco'), ev = eco ? num(eco.textContent) : 0;
     /* Economize é Pix com Pix: preço cheio do cartão x 0,94 menos o Pix */
@@ -1143,7 +1154,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (Math.abs(ev - Math.round(ev)) < 0.03) ev = Math.round(ev); /* 23/12: 49,99 vira 50 (centavo de arredondamento do Pix) */
     if (px && !c.querySelector('.cwB-eco') && !c.classList.contains('cwam')) { var e = document.createElement('div'); e.className = 'cwB-eco'; e.textContent = ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; px.parentNode.insertBefore(e, px.nextSibling); }
     /* sem linha de itens nem brinde: reserva o espaço pra o preço ficar na mesma altura em todos os cards */
-    if (n && !c.querySelector('.cwB-it') && !((c.querySelector('.cwod-l') || {}).textContent || '').trim()) { var it0 = document.createElement('div'); it0.className = 'cwB-it'; n.parentNode.insertBefore(it0, n.nextSibling); }
+    if (n && !c.querySelector('.cwB-it') && !((c.querySelector('.cwod-l') || {}).textContent || '').trim()) { var it0 = document.createElement('div'); it0.className = 'cwB-it'; var g0 = c.querySelector('.cwB-g') || n; g0.parentNode.insertBefore(it0, g0.nextSibling); }
     var img = c.querySelector('img.cwod-f');
     if (img && window.cwTrim) { var corta = function(){ var u = img.currentSrc || img.src; if (!u || /^data:/.test(u) || /\/empty\.png/.test(u) || img.getAttribute('data-cwtrim') === u) return; window.cwTrim(u).then(function(d){ if (d && (img.currentSrc || img.src) === u) { img.setAttribute('data-cwtrim', d); img.src = d; } }); }; if (img.complete) corta(); img.addEventListener('load', corta); }
     var hk = (n && n.getAttribute('href')) || '', bt = c.querySelector('.cwod-b');
@@ -2566,4 +2577,30 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   };
   /* voltar do carrinho mostrava 0 */
   window.addEventListener('pageshow', function(e){ if (e.persisted) { ocupado = 0; conta().then(numero); } });
+})();
+
+/* 24/12/2026 (video do Juliano): no celular "Ver carrinho" caia no carrinho cru da Tray, porque o 1o link de carrinho da pagina mora no menu escondido.
+   Agora abre sempre o carrinho da loja (Pix grande e brinde). E quando o navegador barra o GTM (aba privada do iPhone, bloqueador), o Finalizar
+   passa pelo carrinho da Tray por baixo (o brinde por valor entra ali) e ja abre o pagamento, sem mostrar a pagina crua. */
+(function(){
+  if (window.cwVerCarOn || /^\/checkout/.test(location.pathname)) return; window.cwVerCarOn = 1;
+  function visivel(e){ if (!e || !e.offsetParent) return false; var r = e.getBoundingClientRect(); return r.width > 0 && r.right > 0 && r.left < innerWidth; }
+  var indo = 0;
+  window.addEventListener('pageshow', function(e){ if (e.persisted) indo = 0; });
+  window.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href], .botao-prosseguir-compra'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var h = a.getAttribute('href') || '';
+    if (a.classList.contains('cart-toggle') && /redirect_cart_service/.test(h)) {
+      var o = [].filter.call(document.querySelectorAll('a.cart-toggle:not([href])'), visivel)[0];
+      if (o && document.querySelector('.plugoo-cart-preview-sidebar')) { e.preventDefault(); e.stopImmediatePropagation(); o.click(); }
+      return;
+    }
+    if (!window.cwE1 || !(/\/checkout\/cart\?|redirect_cart_service/.test(h) || a.classList.contains('botao-prosseguir-compra'))) return;
+    var s = ''; try { s = cart.session(); } catch(x){} if (!s) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (indo) return; indo = 1;
+    a.style.opacity = '.6'; if (/finalizar/i.test(a.textContent) && !a.children.length) a.textContent = 'Abrindo o pagamento...';
+    var q = '?session_id=' + encodeURIComponent(s) + '&store_id=920697', foi = 0, vai = function(u){ if (foi) return; foi = 1; location.href = u; };
+    setTimeout(function(){ vai('/checkout/cart' + q); }, 6000);
+    fetch('/checkout/cart' + q, {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(function(){ vai('/checkout' + q); }).catch(function(){ vai('/checkout/cart' + q); });
+  }, true);
 })();
