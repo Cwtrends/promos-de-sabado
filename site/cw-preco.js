@@ -2498,7 +2498,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   try { var m = /[?&]previa=([01])/.exec(location.search); if (m) { if (m[1] === '1') localStorage.setItem('cwPrevia', '1'); else localStorage.removeItem('cwPrevia'); }
     window.cwPrevTudo = localStorage.getItem('cwPrevia') === '1'; } catch (e) {}
   if (/^\/(checkout|admin)/.test(location.pathname) || /[?&]pedidoscw/.test(location.search)) return;
-  var s = document.createElement('script'); s.src = 'https://cwtrends.github.io/promos-de-sabado/site/cw-melhorias.js?v=' + Math.floor(Date.now() / 6e4); document.head.appendChild(s);
+  var s = document.createElement('script'); s.src = 'https://cwtrends.github.io/promos-de-sabado/site/cw-melhorias.js?v=' + Math.floor(Date.now() / 6e5); document.head.appendChild(s);
 })();
 
 /* 23/12 (Juliano, bio do recesso): página /links, que abre pelo link da bio. No recesso não promete entrega no dia; o botão da Black Week (acabou) vira Ofertas. */
