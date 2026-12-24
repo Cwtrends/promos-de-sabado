@@ -6,6 +6,37 @@
   poe(); document.addEventListener('DOMContentLoaded', poe); setTimeout(poe, 1500); setTimeout(poe, 5000);
 })();
 
+/* 24/12/2026 (ok do Juliano 09h54): descobrir qual script dá erro no iPhone. O Safari só diz "Script error.". Aqui a gente anota, no Clarity (etiqueta cwerro), o arquivo e a mensagem. Só em iPhone, no máximo 3 por página, sem dado do cliente. APAGAR quando achar a causa. */
+(function(){
+  if (window.cwErroOn || !/iPhone|iPad/.test(navigator.userAgent)) return; window.cwErroOn = 1;
+  var n = 0, visto = {};
+  var curto = function(u){ return String(u || '').split('?')[0].replace(/^https?:\/\//, '').slice(-90); };
+  var grava = function(tipo, txt){
+    try {
+      var k = (tipo + ' | ' + txt).slice(0, 240); if (visto[k] || n >= 3) return; visto[k] = 1; n++;
+      var t = 0, vai = function(){ if (typeof window.clarity === 'function') return window.clarity('set', 'cwerro', k); if (t++ < 20) st(vai, 1000); }; vai();
+    } catch (e) {}
+  };
+  var st = window.setTimeout.bind(window);
+  window.addEventListener('error', function(e){
+    if (!e || !(e instanceof ErrorEvent)) return;
+    var c = document.currentScript, seg = Math.round((window.performance && performance.now() || 0) / 1000);
+    if (e.filename && e.message && !/^Script error/.test(e.message)) return grava('direto', curto(e.filename) + ':' + e.lineno + ' ' + e.message);
+    grava('mudo', (c ? 'ao carregar ' + (curto(c.src) || 'script na pagina') : 'depois de carregado') + ' ' + document.readyState + ' ' + (seg < 5 ? '0a5s' : seg < 20 ? '5a20s' : 'mais20s'));
+  }, true);
+  var det = function(e){ var p = e && e.stack ? String(e.stack).split('\n').filter(function(l){ return /https?:/.test(l); })[0] || '' : ''; grava('causa', String(e && e.message || e).slice(0, 110) + ' @ ' + curto((/https?:[^\s)]+/.exec(p) || [''])[0].replace(/\?[^:]*(?=:\d)/, ''))); };
+  var poe = function(){ ['setTimeout', 'setInterval', 'requestAnimationFrame'].forEach(function(nome){
+    var o = window[nome]; if (typeof o !== 'function' || o.cwErro) return;
+    window[nome] = function(f){
+      if (typeof f !== 'function') return o.apply(window, arguments);
+      var a = [].slice.call(arguments); a[0] = function(){ try { return f.apply(this, arguments); } catch (e) { det(e); throw e; } };
+      return o.apply(window, a);
+    };
+    window[nome].cwErro = 1;
+  }); };
+  /* a página troca o setTimeout nos primeiros 5s, então recoloca depois */
+  poe(); [1500, 5200, 9000].forEach(function(t){ st(poe, t); });
+})();
 /* 22/12/2026 · RECESSO 24/12 a 04/01, tudo pelo relógio de Brasília. A = até 23/12 12h (última entrega). H = 23/12 12h às 19h (loja física aberta, ok do Juliano 23/12 12h17). B = de 23/12 19h até 05/01 00h. Fora disso não faz nada.
    Prévia: abrir qualquer página com ?cwrec=a ou ?cwrec=b (vale só naquela aba). Pode apagar depois de 05/01/2027. */
 (function(){
