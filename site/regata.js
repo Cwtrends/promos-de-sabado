@@ -1,9 +1,9 @@
 /* 26/12/2026 (Juliano 18h09 e 18h18): compra a partir de R$ 399,90, no Pix ou no cartão, ganha a regata No More Treino Fofo. Vale no site inteiro.
-   Brinde = produto 6786 (R$ 0,01, tamanhos com o SKU da regata 2812, baixa no Tiny pelo pedido). O tamanho é escolhido aqui no carrinho.
+   Brinde = produto 6788 (R$ 0,01, tamanhos com o SKU da regata 2812, baixa no Tiny pelo pedido). SEM FOTO no cadastro de propósito: com foto a Tray manda pro Google e pro Meta a R$ 0,01. O tamanho é escolhido aqui no carrinho.
    Conta o valor no cartão (o do web_api), que é o maior dos dois: assim ninguém que leu "Pix ou cartão" fica sem. Acaba sozinho em 05/01/2027 00h. */
 (function(){
   if (window.cwRegata || /^\/(checkout|admin)/.test(location.pathname) || /[?&]pedidoscw/.test(location.search)) return; window.cwRegata = 1;
-  var D = document, W = window, G = '6786', MIN = 399.9, FIM = Date.parse('2027-01-05T00:00:00-03:00');
+  var D = document, W = window, G = '6788', MIN = 399.9, FIM = Date.parse('2027-01-05T00:00:00-03:00');
   var FOTO = 'https://images.tcdn.com.br/img/img_prod/920697/regata_longline_no_more_treino_fofo_on_off_cwtre_1_20261119222319_1c12619c73ef.jpg';
   var ORDEM = ['P', 'M', 'G', 'G (camiseta)', 'GG', 'XG'], MED = { P: '51 x 70 cm', M: '54 x 74 cm', G: '56 x 76 cm', GG: '63 x 82 cm', XG: '65 x 84 cm' };
   /* a página do brinde e os cards dele não aparecem pra ninguém */
@@ -51,8 +51,15 @@
     if (!s.ok) { var f = MIN - s.t; return '<div class="cwrg-l">' + im + '<div><b class="t">Faltam ' + R(f) + ' pra ganhar esta regata</b><span class="s">Compra a partir de R$ 399,90, no Pix ou no cartão</span><div class="cwrg-b"><i style="width:' + Math.max(4, Math.min(100, s.t / MIN * 100)).toFixed(0) + '%"></i></div></div></div>'; }
     if (s.b.length && !abre) return '<div class="cwrg-l">' + im + '<div><b class="t">A sua regata vai no pedido</b><span class="s">Tamanho <b>' + nomeItem(s.b[0]) + '</b></span><button type="button" class="cwrg-x">Trocar o tamanho</button></div></div>';
     return '<div class="cwrg-l">' + im + '<div><b class="t">Você ganhou a regata</b><span class="s">Escolha o seu tamanho</span></div></div>' + bts(s) + med(s); }
-  function desenha(){ var al = [], l = D.querySelector('.plugoo-cart-preview-sidebar .list'), m = D.querySelector('.modal.cart-preview.in .cart-preview-list') || D.querySelector('.modal.cart-preview.in .modal-body'); if (l) al.push([l.parentNode, l.nextSibling]); if (m) al.push([m, null]);
+  function desenha(){ foto(); var al = [], l = D.querySelector('.plugoo-cart-preview-sidebar .list'), m = D.querySelector('.modal.cart-preview.in .cart-preview-list') || D.querySelector('.modal.cart-preview.in .modal-body'); if (l) al.push([l.parentNode, l.nextSibling]); if (m) al.push([m, null]);
     al.forEach(function(x){ var b = x[0].querySelector(':scope>.cwrg'), v = S && S.n && vivo() && (S.tams.length || S.b.length); if (!v) { if (b) b.remove(); return; } var h = html(S); if (!b) { b = D.createElement('div'); b.className = 'cwrg'; x[0].insertBefore(b, x[1]); } if (b.getAttribute('data-h') !== h) { b.setAttribute('data-h', h); b.innerHTML = h; } }); }
+  /* o cadastro não tem foto (ver o topo): a miniatura do carrinho é posta aqui */
+  /* sem foto no cadastro, a lista do carrinho da Tray quebra (procura a miniatura): aqui ela recebe a foto antes de montar */
+  function remenda(){ var c = W.cart; if (!c || !c.forProduct || c.cwRg) return !!(c && c.cwRg); var o = c.forProduct, u = { http: FOTO, https: FOTO }; c.cwRg = 1;
+    c.forProduct = function(l){ try { (Array.isArray(l) ? l : []).forEach(function(x){ var i = x && x.Cart; if (i && String(i.product_id) === G && !(i.product_image && i.product_image.thumbs)) i.product_image = { http: FOTO, https: FOTO, thumbs: { 30: u, 90: u, 180: u } }; }); } catch (e) {} return o.apply(this, arguments); };
+    carr().then(function(l){ if (l.some(function(i){ return String(i.product_id) === G; })) c.listProduct(); }).catch(function(){}); return true; }
+  if (!remenda()) var rT = setInterval(function(){ if (remenda()) clearInterval(rT); }, 100);
+  function foto(){ [].forEach.call(D.querySelectorAll('.plugoo-cart-preview-sidebar .cart-preview-item, .modal.cart-preview.in .cart-preview-item'), function(i){ if (!i.querySelector('[data-id="' + G + '"],[data-product-id="' + G + '"]')) return; var im = i.querySelector('img'), a = i.querySelector('.cartpreview-image a, .cart-preview-item-image, .image'); if (im) { if (im.getAttribute('src') !== FOTO) { im.setAttribute('src', FOTO); im.removeAttribute('srcset'); } } else if (a) a.insertAdjacentHTML('afterbegin', '<img alt="" src="' + FOTO + '">'); }); }
   var roda = 0, denovo = 0;
   function confere(){ if (roda || ocup) { denovo = 1; return; } roda = 1;
     le().then(function(s){ if (s.b.length && (!s.ok || s.b.length > 1 || +s.b[0].quantity > 1)) { var v = s.ok ? String(s.b[0].variant_id) : ''; ocup = 1; return tira(s.b).then(function(){ return v ? poe(v) : 0; }).then(function(){ ocup = 0; return le(); }, function(){ ocup = 0; }).then(tela); } }).then(function(){ desenha(); }).catch(function(){}).then(function(){ roda = 0; if (denovo) { denovo = 0; setTimeout(confere, 400); } }); }
@@ -72,7 +79,7 @@
   }, true);
   var tm = 0; function logo(){ clearTimeout(tm); tm = setTimeout(confere, 350); }
   function ini(){ confere(); var q = D.querySelector('.plugoo-cart-preview-sidebar'), k = ''; function chave(){ var a = q ? [].map.call(q.querySelectorAll('.cart-preview-item'), function(i){ return i.textContent.replace(/\s+/g, ''); }).join('|') : '', m = D.querySelector('.modal.cart-preview.in'); return a + '#' + (m ? [].map.call(m.querySelectorAll('.cart-preview-item, .cart-preview-item-name'), function(i){ return i.textContent.replace(/\s+/g, ''); }).join('|') + '!' : ''); }
-    setInterval(function(){ if (!q) q = D.querySelector('.plugoo-cart-preview-sidebar'); var n = chave(); if (n !== k) { k = n; logo(); } else if (S && S.n && ((q && q.querySelector('.list') && !q.querySelector('.cwrg')) || (D.querySelector('.modal.cart-preview.in .cart-preview-list, .modal.cart-preview.in .modal-body') && !D.querySelector('.modal.cart-preview.in .cwrg')))) desenha(); }, 500); }
+    setInterval(function(){ if (!q) q = D.querySelector('.plugoo-cart-preview-sidebar'); foto(); var n = chave(); if (n !== k) { k = n; logo(); } else if (S && S.n && ((q && q.querySelector('.list') && !q.querySelector('.cwrg')) || (D.querySelector('.modal.cart-preview.in .cart-preview-list, .modal.cart-preview.in .modal-body') && !D.querySelector('.modal.cart-preview.in .cwrg')))) desenha(); }, 500); }
   W.cwRegataEstado = function(){ return S; };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ini); else ini();
 })();
