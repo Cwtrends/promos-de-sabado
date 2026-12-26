@@ -2099,7 +2099,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    e por isso esconde a tarja de brinde dele. O brinde certo é o kit 6678 (2 Liquidz). Aqui tira o 1905 dessa regra. */
 (function(){
   if (window.cwFixBrKit) return; window.cwFixBrKit = 1;
-  var CERTO = {'1905': 6678};
+  var CERTO = {'1905': 6678, '6188': 6580}; /* 26/12: Massa Nitro agora ganha a Maltodextrina Body Action (kit 6580); a tag 77 do GTM ainda aponta pro 6508 */
   function limpa(){
     var s = document.getElementById('cw-br-kit-off'); if (!s || s.getAttribute('data-cw-fix')) return;
     s.setAttribute('data-cw-fix','1');
