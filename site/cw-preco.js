@@ -12,11 +12,17 @@
   if (window.cwRecesso) return;
   var forca = ''; try { var q = /[?&]cwrec=([abhn])/i.exec(location.search); if (q) sessionStorage.setItem('cwrec', q[1].toUpperCase()); forca = sessionStorage.getItem('cwrec') || ''; } catch (e) {}
   window.cwRecesso = function(){ if (forca) return forca === 'N' ? '' : forca; var t = Date.now(); return t < Date.UTC(2026, 11, 23, 15) ? 'A' : t < Date.UTC(2026, 11, 23, 22) ? 'H' : t < Date.UTC(2027, 0, 5, 3) ? 'B' : ''; };
-  var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', H: 'Loja aberta hoje até 19h. Pelo site, os pedidos saem a partir de 05/01', B: 'A loja descansa até 04/01. O site não ganhou folga e os pedidos saem a partir de 05/01' };
+  var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', H: 'Loja aberta hoje até 19h. Pelo site, os pedidos saem a partir de 05/01', B: '' };
+  /* 26/12 (Juliano 18h18): 2 assuntos, 2 mensagens que se alternam, em amarelo. Some com o recesso em 05/01. */
+  var DUAS = ['Compre a partir de R$ 399,90, no Pix ou no cartão, e ganhe uma regata', 'Loja em recesso até 04/01. Os pedidos saem a partir de 05/01'], vez = 0;
   function poe(e, t){ if (e && e.textContent !== t) e.textContent = t; }
+  function faixa(){ var a = document.querySelector('.top-header a'); if (!a) return; if (/^\/(promos|checkout)/.test(location.pathname)) return;
+    if (!a.getAttribute('data-cwduas')) { a.setAttribute('data-cwduas', '1'); var st = document.createElement('style'); var T = 'html header.header .top-header.cwduas.cwduas'; a.parentNode.className += ' cwduas'; st.textContent = T + '{background:#FFD84A!important;height:auto!important;white-space:normal!important;text-align:center!important}' + T + ' a{color:#111!important;font-weight:700!important;transition:opacity .25s;animation:none!important;white-space:normal!important;padding:6px 12px!important}' + T + ' a::after,' + T + ' a::before{content:none!important}@media(max-width:767px){' + T + ' a{display:flex!important;align-items:center;justify-content:center;width:100%!important;box-sizing:border-box!important;min-height:44px!important;font-size:12px!important;line-height:1.3!important}}'; document.head.appendChild(st);
+      setInterval(function(){ if (window.cwRecesso() !== 'B') return; a.style.opacity = 0; setTimeout(function(){ vez = 1 - vez; faixa(); a.style.opacity = 1; }, 250); }, 5000); }
+    poe(a, DUAS[vez]); if (a.getAttribute('href') !== '/ofertas') a.setAttribute('href', '/ofertas'); }
   function vai(){
     var f = window.cwRecesso(); if (!f) return;
-    poe(document.querySelector('.top-header a'), TOPO[f]);
+    if (f === 'B') faixa(); else poe(document.querySelector('.top-header a'), TOPO[f]);
     if (f === 'A') return;
     [].forEach.call(document.querySelectorAll('.cwb-i b, .benefits-title, .cwb-in b'), function(b){ if (/^\s*Entrega (no mesmo dia|hoje)/i.test(b.textContent) || b.getAttribute('data-cwrec')) { b.setAttribute('data-cwrec', '1'); poe(b, 'Envio a partir de 05/01'); var p = b.parentNode, m = p && p.querySelector('small, .benefits-subtitle'); poe(m, f === 'H' ? 'Loja aberta hoje até 19h' : 'Loja em recesso de 24/12 a 04/01'); } });
     [].forEach.call(document.querySelectorAll('#noticia_dados p'), function(p){ if (/^\s*Pediu até 12h/.test(p.textContent)) p.textContent = 'De 24/12 a 04/01 a loja está em recesso. Os pedidos feitos agora saem a partir de 05/01.'; });
@@ -2123,9 +2129,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    até 19h de 23/12 "A loja só descansa depois das 19h"; depois disso o do recesso. Apagar este bloco em 05/01. */
 (function(){
   var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
-  var A = Date.now(), F = Date.parse('2026-12-23T19:00:00-03:00'), V = Date.parse('2027-01-05T00:00:00-03:00'); if (A >= V) return;
-  var nome = A >= F ? 'recesso' : 'hoje19', RX = /(amigo_kit|amigosecreto|natal7_provocacao|verao_juice|hoje19|recesso)_(desk|mob)_\w+\.jpg/;
-  function troca(){ [].forEach.call(document.querySelectorAll('.banner-home img'), function(i){ var s = i.getAttribute('src') || '', m = s.match(RX); if (!m || m[1] === nome) return; i.setAttribute('src', s.replace(RX, nome + '_$2_2312.jpg')); i.removeAttribute('srcset'); var a = i.closest('a'); if (a) a.href = '/ofertas'; }); }
+  var A = Date.now(), V = Date.parse('2027-01-05T00:00:00-03:00'); if (A >= V) return;
+  /* 26/12 (Juliano 18h17): banner da praia com a regata. A Tray não deixa trocar banner pela API, então a imagem vem do nosso repositório. */
+  var RX = /(amigo_kit|amigosecreto|natal7_provocacao|verao_juice|hoje19|recesso)_(desk|mob)_\w+\.jpg/, NOVO = 'https://cwtrends.github.io/promos-de-sabado/site/banners/praia399_';
+  function troca(){ [].forEach.call(document.querySelectorAll('.banner-home img'), function(i){ var s = i.getAttribute('src') || '', m = s.match(RX); if (!m) return; i.setAttribute('src', NOVO + m[2] + '_2612.jpg'); i.setAttribute('alt', 'Compre a partir de R$ 399,90 e ganhe uma regata'); i.removeAttribute('srcset'); var a = i.closest('a'); if (a) a.href = '/ofertas'; }); }
   troca(); if (document.readyState === 'loading') { var o = new MutationObserver(troca); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ troca(); o.disconnect(); }); }
 })();
 
@@ -2555,7 +2562,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (!/^\/links\/?$/.test(location.pathname)) return;
   function ajusta(){
     var s = document.querySelector('.cwl .sub'), r = window.cwRecesso && window.cwRecesso();
-    if (s && (r === 'B' || r === 'H') && !s.cwR) { s.cwR = 1; s.textContent = 'A loja descansa até 04/01. O site não ganhou folga e os pedidos saem a partir de 05/01.'; }
+    if (s && (r === 'B' || r === 'H') && !s.cwR) { s.cwR = 1; s.textContent = 'Loja em recesso até 04/01. Os pedidos do site saem a partir de 05/01.'; }
     [].forEach.call(document.querySelectorAll('.cwl a.dest'), function(a){ if (!/black/i.test(a.textContent)) return; a.href = '/ofertas'; a.textContent = '🔥 Ofertas do site'; });
   }
   ajusta(); if (document.readyState === 'loading') { var o = new MutationObserver(ajusta); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ ajusta(); o.disconnect(); }); }
@@ -2633,6 +2640,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       return;
     }
     if (!window.cwE1 || !(/\/checkout\/cart\?|redirect_cart_service/.test(h) || a.classList.contains('botao-prosseguir-compra'))) return;
+    if (window.cwRgBarra && window.cwRgBarra(a, e)) return; /* 26/12: regata sem tamanho escolhido */
     var s = ''; try { s = cart.session(); } catch(x){} if (!s) return;
     e.preventDefault(); e.stopImmediatePropagation(); if (indo) return; indo = 1;
     a.style.opacity = '.6'; if (/finalizar/i.test(a.textContent) && !a.children.length) a.textContent = 'Abrindo o pagamento...';
@@ -2765,3 +2773,6 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   tela(); setInterval(tela, 700);
 })();
+
+/* 26/12/2026: regata de brinde a partir de R$ 399,90 (site/regata.js). Apagar depois de 05/01. */
+(function(){ if (window.cwRegata || Date.now() >= Date.parse('2027-01-06T00:00:00-03:00') || /^\/(checkout|admin)/.test(location.pathname)) return; var j = document.createElement('script'); j.async = true; j.src = 'https://cwtrends.github.io/promos-de-sabado/site/regata.js?v=' + Math.floor(Date.now() / 6e5); j.onerror = function(){ var k = document.createElement('script'); k.src = 'https://cdn.jsdelivr.net/gh/Cwtrends/promos-de-sabado@main/site/regata.js'; document.head.appendChild(k); }; (document.head || document.documentElement).appendChild(j); })();
