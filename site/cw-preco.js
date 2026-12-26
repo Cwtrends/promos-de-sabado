@@ -2776,3 +2776,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 
 /* 26/12/2026: regata de brinde a partir de R$ 399,90 (site/regata.js). Apagar depois de 05/01. */
 (function(){ if (window.cwRegata || Date.now() >= Date.parse('2027-01-06T00:00:00-03:00') || /^\/(checkout|admin)/.test(location.pathname)) return; var j = document.createElement('script'); j.async = true; j.src = 'https://cwtrends.github.io/promos-de-sabado/site/regata.js?v=' + Math.floor(Date.now() / 6e5); j.onerror = function(){ var k = document.createElement('script'); k.src = 'https://cdn.jsdelivr.net/gh/Cwtrends/promos-de-sabado@main/site/regata.js'; document.head.appendChild(k); }; (document.head || document.documentElement).appendChild(j); })();
+
+/* 26/12/2026 (Juliano 20h11): regra de troca de brinde na página Política de Trocas. A página da Tray não muda pela API, então o trecho entra por aqui, antes de "Reembolso de Valores". */
+(function(){
+  if (!/^\/politica-de-trocas/.test(location.pathname)) return;
+  function poe(){
+    var d = document.querySelector('.is-custom-page .board_htm'); if (!d || document.getElementById('cw-troca-brinde')) return;
+    var h = [].filter.call(d.querySelectorAll('h3'), function(x){ return /Reembolso de Valores/i.test(x.textContent); })[0];
+    var b = document.createElement('div'); b.id = 'cw-troca-brinde'; b.style.marginBottom = '18px';
+    b.innerHTML = '<h3><strong>Troca de Brindes</strong></h3>' +
+      '<p>Camiseta, regata e outros brindes com tamanho vão no tamanho que você escolheu na compra. Se quiser trocar o tamanho, a troca é presencial, na loja da Av. Anita Garibaldi, 1874, em Curitiba, com a peça sem uso e conforme os tamanhos disponíveis no dia. A peça passa por análise antes da troca.</p>' +
+      '<p>Se preferir trocar por envio, o frete de ida e o de volta são por sua conta.</p>' +
+      '<p>Brinde com defeito, ou enviado em tamanho diferente do que você escolheu, a gente resolve e o frete é por nossa conta.</p>' +
+      '<p>Se você desistir da compra dentro dos 7 dias, o brinde volta junto com o produto.</p>';
+    if (h) d.insertBefore(b, h); else d.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); poe();
+})();

@@ -46,7 +46,7 @@
   function nome(id){ var x = (TAM || []).filter(function(v){ return v.id === String(id); })[0]; return x ? x.n : ''; }
   function nomeItem(i){ return nome(i.variant_id) || (String(i.product_name || '').match(/Tamanho<\/strong>\s*([^<]+)/i) || [])[1] || ''; }
   function bts(s){ var a = s.b[0] ? String(s.b[0].variant_id) : ''; return '<div class="cwrg-t">' + s.tams.map(function(v){ return '<button type="button" data-v="' + v.id + '"' + (v.id === a ? ' class="on"' : '') + '>' + v.n + '</button>'; }).join('') + '</div>'; }
-  function med(s){ return '<span class="cwrg-m">' + s.tams.map(function(v){ return MED[v.n] ? '<b>' + v.n + '</b> ' + MED[v.n] : ''; }).filter(Boolean).join(' · ') + '. Largura x altura.</span>'; }
+  function med(s){ return '<span class="cwrg-m">' + s.tams.map(function(v){ return MED[v.n] ? '<b>' + v.n + '</b> ' + MED[v.n] : ''; }).filter(Boolean).join(' · ') + '. Largura x altura.<br>Se errar o tamanho, a troca do brinde é presencial, na loja em Curitiba. Pra trocar por envio, o frete de ida e volta é por sua conta.</span>'; }
   function html(s){ var im = '<img alt="Regata No More Treino Fofo" src="' + FOTO + '">';
     if (!s.ok) { var f = MIN - s.t; return '<div class="cwrg-l">' + im + '<div><b class="t">Faltam ' + R(f) + ' pra ganhar esta regata</b><span class="s">Nas compras a partir de R$ 399,90</span><div class="cwrg-b"><i style="width:' + Math.max(4, Math.min(100, s.t / MIN * 100)).toFixed(0) + '%"></i></div></div></div>'; }
     if (s.b.length && !abre) return '<div class="cwrg-l">' + im + '<div><b class="t">A sua regata vai no pedido</b><span class="s">Tamanho <b>' + nomeItem(s.b[0]) + '</b></span><button type="button" class="cwrg-x">Trocar o tamanho</button></div></div>';
