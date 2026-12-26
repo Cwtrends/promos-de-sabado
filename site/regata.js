@@ -68,6 +68,7 @@
     D.body.appendChild(p);
     p.addEventListener('click', function(e){ e.stopPropagation(); var b = e.target.closest('button'); if (e.target === p) { p.remove(); return; } if (!b) return; if (b.className === 'cwrg-x') { try { sessionStorage.setItem('cwRgNao', '1'); } catch (x) {} p.remove(); segue(); return; }
       [].forEach.call(p.querySelectorAll('.cwrg-t button'), function(x){ x.disabled = true; }); b.classList.add('on'); escolhe(b.getAttribute('data-v')).then(function(){ p.remove(); segue(); }, function(){ p.remove(); if (S && S.ok && S.tams.length) popup(segue); }); }); }
+  W.cwRgLe = function(){ return le(); }; /* o Comprar agora lê de novo antes de seguir */
   var livre = 0, SEL = '.plugoo-cart-preview-sidebar .cart-preview-footer-actions a, .botao-prosseguir-compra, a[href*="redirect_cart_service"], a[href*="/checkout/cart"]';
   /* foi finalizar sem escolher o tamanho: pergunta antes de abrir o pagamento. O cw-preco.js (cwVerCar) chama esta mesma função */
   W.cwRgBarra = function(f, e){ if (livre || !f || /cart-toggle/.test(f.className)) return false; var nao = 0; try { nao = sessionStorage.getItem('cwRgNao'); } catch (x) {}
