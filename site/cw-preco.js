@@ -2664,7 +2664,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     function solta(){ ocupado = 0; if (b) { b.textContent = t; b.disabled = false; } var j = c && c.querySelector('.cwod-p'); if (j) j.remove(); f.remove(); }
     conta().then(function(antes){
       a0 = antes; if (antes < 0) throw 0;
-      return (!kit && v && window.cwTrocaAdd ? window.cwTrocaAdd(id, v, q) : Promise.resolve(false)).catch(function(){ return false; }).then(function(ok){
+      return (!kit && v && window.cwTam ? window.cwTam(id) : Promise.resolve(null)).catch(function(){ return null; }).then(function(t){
+        return t ? tamanho(t, v, q, nome) : (!kit && v && window.cwTrocaAdd ? window.cwTrocaAdd(id, v, q) : false);
+      }).catch(function(e){ if (e === 'fechou') throw e; return false; }).then(function(ok){
         if (ok) return true;
         return fetch(url, {method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/x-www-form-urlencoded; charset=UTF-8'}, body:fd.toString()}).then(function(){ return false; });
       }).then(function(comBrinde){
@@ -2674,8 +2676,27 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
           window.cwAvisoCarrinho(nome + (comBrinde && br ? ' ' + br.textContent.trim().replace(/^Ganhe\s+(1\s+)?/, '+ ') : ''), q, im ? im.currentSrc || im.src : '');
         });
       });
-    }).catch(function(){
+    }).catch(function(e){
+      if (e === 'fechou') return solta();
       conta().then(function(n){ ocupado = 0; if (b) { b.textContent = t; b.disabled = false; } if (a0 >= 0 && n > a0) location.href = '/loja/carrinho.php?loja=920697'; else nativo.call(f); });
+    });
+  }
+  /* 27/12 (ok do Juliano 1h33): brinde com camiseta comprado pela faixa ia com M sem perguntar. Agora abre a escolha do tamanho antes do carrinho */
+  function tamanho(t, v, q, nome){
+    return new Promise(function(ok, nao){
+      var D = document, w = D.createElement('div'); w.className = 'cwtf';
+      w.innerHTML = '<div class="cwtf-c" role="dialog" aria-modal="true" aria-label="Escolher o tamanho"><button type="button" class="cwtf-x" aria-label="Fechar">×</button><div class="cwtf-n"></div><div class="cwtf-t"></div><button type="button" class="cwtf-b">Pôr no carrinho</button></div>';
+      if (!D.getElementById('cwtf-css')) { var st = D.createElement('style'); st.id = 'cwtf-css'; st.textContent = '.cwtf{position:fixed;left:0;top:0;right:0;bottom:0;z-index:100001;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;font-family:Montserrat,Arial,sans-serif}.cwtf-c{position:relative;background:#fff;color:#111;width:100%;max-width:440px;box-sizing:border-box;border-radius:16px 16px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto}.cwtf-n{font-weight:800;font-size:16px;line-height:1.3;margin:0 40px 14px 0}.cwtf-x{position:absolute;right:10px;top:10px;width:36px;height:36px;border:0;border-radius:50%;background:#f1f1f1;color:#111;font-size:22px;line-height:1;cursor:pointer;padding:0}.cwtf-b{display:block;width:100%;height:50px;margin:14px 0 0;border:0;border-radius:8px;background:#3ED90C;color:#111;font:800 15px Montserrat,Arial,sans-serif;cursor:pointer}.cwtf-b[disabled]{opacity:.6}@media(min-width:600px){.cwtf{align-items:center}.cwtf-c{border-radius:16px}}'; D.head.appendChild(st); }
+      w.querySelector('.cwtf-n').textContent = nome; w.querySelector('.cwtf-t').appendChild(t.el); t.qtd(q); D.body.appendChild(w);
+      var b = w.querySelector('.cwtf-b'), foi = 0;
+      function sai(){ w.remove(); D.removeEventListener('keydown', esc); }
+      function fecha(){ if (foi) return; sai(); nao('fechou'); }
+      function esc(e){ if (e.key === 'Escape') fecha(); }
+      D.addEventListener('keydown', esc); w.querySelector('.cwtf-x').onclick = fecha; w.onclick = function(e){ if (e.target === w) fecha(); };
+      b.onclick = function(){
+        if (foi || t.falta()) return; foi = 1; b.disabled = true; b.textContent = 'Pondo no carrinho...';
+        t.poe(v).then(function(y){ if (y === true) { sai(); return ok(true); } foi = 0; b.disabled = false; b.textContent = 'Pôr no carrinho'; }, function(){ sai(); ok(false); });
+      };
     });
   }
   HTMLFormElement.prototype.submit = function(){
@@ -2998,4 +3019,25 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function roda(){ ordena(); corrige(); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', roda); else roda();
+})();
+
+/* 27/12/2026 (prévia aprovada pelo Juliano 1h33): quem vem do anúncio via o brinde só 2 telas abaixo. No celular, uma faixa com o brinde fica colada em cima da barra de compra
+   até o quadro do brinde aparecer na tela. Copia o #cwtk-aviso: sem quadro (cupom, brinde sem estoque), sem faixa. Tocar leva até o quadro. */
+(function(){
+  if (window.cwBrTopoOn || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwBrTopoOn = 1;
+  var D = document, f = null, st = D.createElement('style');
+  st.textContent = '.cwbt{display:none}@media(max-width:768px){.cwbt{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:auto;margin:-9px -14px 9px;padding:7px 14px;background:#F1FBF0;border:0;border-bottom:1px solid #d6efd2;font:600 13px/1.25 Montserrat,Arial,sans-serif;color:#111;text-align:left;cursor:pointer}.cwbt[hidden]{display:none}.cwbt img{width:40px!important;height:40px!important;object-fit:contain;box-sizing:border-box;background:#fff;border:2px solid #3ED90C;border-radius:50%;flex:none;display:block!important}.cwbt b{color:#15803d;font-weight:800}}';
+  D.head.appendChild(st);
+  function ve(){
+    var a = D.getElementById('cwtk-aviso'), p = D.querySelector('.cwp-f');
+    if (!a || !p || !a.offsetParent) { if (f) f.hidden = true; return; }
+    var nome = ((a.querySelector('b') || {}).textContent || '').trim(), im = a.querySelector('img'); if (!nome) return;
+    if (!f) { f = D.createElement('div'); f.className = 'cwbt'; f.setAttribute('role', 'button'); f.onclick = function(){ var x = D.getElementById('cwtk-aviso'); if (x) x.scrollIntoView({block: 'center', behavior: 'smooth'}); }; }
+    if (f.cwN !== nome) { f.cwN = nome; f.textContent = ''; if (im) { var i = D.createElement('img'); i.alt = ''; i.src = im.currentSrc || im.src; f.appendChild(i); } var s = D.createElement('span'), b = D.createElement('b'); s.textContent = 'Comprando esse, ganhe '; b.textContent = nome; s.appendChild(b); f.appendChild(s); }
+    if (f.parentNode !== p) p.insertBefore(f, p.firstChild);
+    f.hidden = a.getBoundingClientRect().top < innerHeight - 90;
+  }
+  var t = 0; function logo(){ if (t) return; t = requestAnimationFrame(function(){ t = 0; ve(); }); }
+  function liga(){ if (!D.getElementById('form_comprar')) return; ve(); addEventListener('scroll', logo, {passive: true}); addEventListener('resize', logo); new MutationObserver(logo).observe(D.body, {childList: true, subtree: true}); }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', liga); else liga();
 })();
