@@ -3053,3 +3053,23 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function liga(){ if (!D.getElementById('form_comprar')) return; ve(); addEventListener('scroll', logo, {passive: true}); addEventListener('resize', logo); new MutationObserver(logo).observe(D.body, {childList: true, subtree: true}); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', liga); else liga();
 })();
+
+/* 27/12/2026 (Juliano 10h59 e 11h18): escolheu o sabor na lista ou na janela de sabor, a foto troca e o link do card abre naquele sabor. */
+(function(){
+  var W = window, D = document; if (W.cwSaborOn || /^\/(checkout|admin)/.test(location.pathname)) return; W.cwSaborOn = 1;
+  var FT = {};
+  function foto(v){ return FT[v] || (FT[v] = fetch('/web_api/products/variants/' + v, { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){ d = d.Variant || d; var i = (d.VariantImage || [])[0]; return i ? { g: i.https || '', p: (i.thumbs && i.thumbs[180] && i.thumbs[180].https) || i.https || '' } : null; }).catch(function(){ delete FT[v]; return null; })); }
+  /* só troca depois que a foto nova baixou; se a pessoa mudar de novo no meio, vale a última */
+  function poe(im, v, tam){ if (!im) return; if (!im.cwO) im.cwO = im.currentSrc || im.src; im.cwV = v; if (!v) { im.src = im.cwO; return; }
+    foto(v).then(function(f){ if (im.cwV !== v) return; var u = f && f[tam]; if (!u) { im.src = im.cwO; return; } var x = new Image(); x.onload = function(){ if (im.cwV === v) { im.removeAttribute('srcset'); im.src = u; } }; x.src = u; }); }
+  /* ---- card ---- */
+  function links(c, v){ [].forEach.call(c.querySelectorAll('a.space-image, a.product-info, a.product-button'), function(a){ try { var u = new URL(a.href); if (v) u.searchParams.set('variant_id', v); else u.searchParams.delete('variant_id'); a.href = u.href; } catch (e) {} }); }
+  function card(se){ var c = se.closest('div.product'); if (!c) return; poe(c.querySelector('.image img'), se.value, 'g'); links(c, se.value); }
+  D.addEventListener('change', function(e){ var s = e.target; if (s && s.matches && s.matches('.cwp-c select')) { s.cwMao = 1; card(s); } }, true);
+  /* comprou pela lista: a caixinha volta pra "Escolha o sabor" e a foto volta junto */
+  D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.cwp-c .cwp-add'), s = b && b.closest('.cwp-c').querySelector('select'); if (!s || !s.value) return; var k = 0, t = setInterval(function(){ if (!s.value) { clearInterval(t); card(s); } else if (++k > 40) clearInterval(t); }, 250); }, true);
+  /* ---- janela de sabor ---- */
+  D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#cwq .cwq-s button[data-v]'); if (!b || b.classList.contains('cwq-im')) return; var v = String(b.getAttribute('data-v')).split('-')[0], j = b.closest('#cwq'); if (!/^\d+$/.test(v) || j.querySelectorAll('.cwq-s').length > 1) return;
+    poe(j.querySelector('.cwq-top img'), v, 'p'); var a = j.querySelector('a.cwq-v'); if (a) try { var u = new URL(a.href); u.searchParams.set('variant_id', v); a.href = u.href; } catch (x) {} });
+
+})();
