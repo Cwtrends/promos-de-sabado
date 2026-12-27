@@ -59,10 +59,9 @@ async function caminho(b, cel) {
 
     R.etapa = 'abrir a tela do checkout';
     if (!process.env.CW_SEM_TELA) {
-      const ini = alvo.nome.split(' ').slice(0, 2).join(' ').toLowerCase();
-      await p.waitForFunction(() => { const i = [...document.querySelectorAll('input')].some(x => x.offsetParent && /mail/i.test([x.type, x.name, x.id, x.placeholder].join(' '))); return i && /R\$\s*\d/.test(document.body.innerText); }, null, { timeout: 45000 });
+      /* tela de identificação: campo de e-mail e botão Continuar. Ela não mostra produto nem preço; esses já foram conferidos no carrinho. */
+      await p.waitForFunction(() => { const v = x => x.offsetWidth > 40; return [...document.querySelectorAll('input')].some(x => v(x) && /mail|cpf/i.test([x.type, x.name, x.id, x.placeholder, x.getAttribute('aria-label')].join(' '))) && [...document.querySelectorAll('button,a,input[type=submit]')].some(x => v(x) && /^\s*continuar\s*$/i.test(x.textContent || x.value || '')); }, null, { timeout: 45000 });
       R.tempos.tela = seg(t);
-      const tx = (await p.evaluate(() => document.body.innerText)).toLowerCase(); if (!tx.includes(ini)) R.avisos.push('nome do produto não apareceu na tela do checkout');
     }
     await p.waitForTimeout(1500); await p.screenshot({ path: path.join(PASTA, 'ultima-' + R.aparelho + '.jpg'), type: 'jpeg', quality: 55 }).catch(() => {});
     for (const k in LIM) if (R.tempos[k] > LIM[k]) R.avisos.push('lento em ' + k + ': ' + R.tempos[k] + ' s (limite ' + LIM[k] + ' s)');
