@@ -2671,18 +2671,27 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function lista(s){ return fetch('/web_api/carts/' + s, {credentials:'same-origin', cache:'no-store'}).then(function(r){ return r.json(); }).then(function(l){ if (!Array.isArray(l) || !l.length) throw 0; return l; }); }
   /* mesma conta da variável "CW passa carrinho var" do GTM: itens pagos, em ordem */
   function conta(l){ return l.map(function(x){ return x.Cart; }).filter(function(c){ return parseFloat(c.price) > 0; }).map(function(c){ return c.product_id + '_' + (c.variant_id || '') + 'x' + c.quantity; }).sort().join('|'); }
+  /* 26/12 22h50: o brinde por valor da Tray sempre teve mínimo acima de R$ 199,00 no cartão (hoje R$ 399,90). Abaixo disso não precisa abrir o carrinho dela, que custa 0,8 s e às vezes 3 s.
+     CRIOU BRINDE POR VALOR COM MÍNIMO MENOR? Baixar este número, senão o brinde não entra. */
+  var MIN_BRINDE = 199;
+  function total(l){ return l.reduce(function(a, x){ return a + (parseFloat(x.Cart.price) || 0) * (+x.Cart.quantity || 0); }, 0); }
+  /* 26/12: a tela do pagamento é igual pra todo carrinho, então o navegador já baixa antes do clique (Chrome e Android; no iPhone não existe esse recurso e nada muda). Só o HTML: não roda nada, não conta visita. */
+  var pcT = 0, pcE = null;
+  window.cwPreCk = function(){ var s = ses(); if (!s || Date.now() - pcT < 200000 || !window.HTMLScriptElement || !HTMLScriptElement.supports || !HTMLScriptElement.supports('speculationrules')) return; pcT = Date.now(); if (pcE) pcE.remove(); pcE = document.createElement('script'); pcE.type = 'speculationrules'; pcE.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: ['/checkout' + qs(s)], eagerness: 'immediate' }] }); document.head.appendChild(pcE); };
+  ['pointerover', 'pointerdown', 'touchstart'].forEach(function(e){ window.addEventListener(e, function(x){ var t = x.target; if (t && t.closest && t.closest('#button-buy, .cwja, .cwp-b, .cwja-a, #cwav, .plugoo-cart-preview-sidebar, .modal.cart-preview, .cwp-add, .lista_radios, .product-variants')) window.cwPreCk(); }, { passive: true, capture: true }); });
   /* abre o carrinho da Tray por baixo (é ali que o servidor põe o brinde por valor) e avisa o checkout que esse carrinho já passou */
   function prepara(){
     var s = ses(), t0 = ult; if (!s) return Promise.reject(0);
     return lista(s).then(function(l){
-      var k = s + '#' + conta(l); if (PRE && PRE.k === k) { PRE.t = t0; return PRE.p; }
+      var k = s + '#' + conta(l); window.cwPreCk(); if (total(l) < MIN_BRINDE) { try { sessionStorage.setItem('cwCartSeen', conta(l)); } catch (x) {} PRE = { k: k, t: t0, ok: Date.now(), p: Promise.resolve(1) }; return PRE.p; }
+      if (PRE && PRE.k === k) { PRE.t = t0; return PRE.p; }
       var o = { k: k, t: t0 };
       o.p = fetch('/checkout/cart' + qs(s), {credentials:'same-origin', cache:'no-store'}).then(function(r){ if (!r.ok) throw 0; return r.text(); }).then(function(){ if (PRE === o) try { sessionStorage.setItem('cwCartSeen', conta(l)); } catch (x) {} o.ok = Date.now(); return 1; });
       PRE = o; o.p.catch(function(){ if (PRE === o) PRE = null; }); return o.p;
     });
   }
   /* usado pelo Comprar agora: conta do carrinho e ida direta pro pagamento */
-  window.cwPagar = { conta: function(){ var s = ses(); return s ? lista(s).then(conta).catch(function(){ return ''; }) : Promise.resolve(''); },
+  window.cwPagar = { prepara: function(){ prepara().catch(function(){}); }, conta: function(){ var s = ses(); return s ? lista(s).then(conta).catch(function(){ return ''; }) : Promise.resolve(''); },
     ir: function(){ var s = ses(), q = qs(s), foi = 0, vai = function(u){ if (foi) return; foi = 1; location.href = u; }; setTimeout(function(){ vai('/checkout/cart' + q); }, 6000); prepara().then(function(){ return cupom(s); }).then(function(){ vai('/checkout' + q); }).catch(function(){ vai('/checkout/cart' + q); }); } };
   /* cupom que veio no link (?cupom=) ou já aceito nesse carrinho: a janela do carrinho aplica; quem vai direto pro pagamento aplica aqui */
   function cupom(s){
@@ -2896,14 +2905,18 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function compra(v){
     var b = D.querySelector('#button-buy'), t = v.textContent; if (!b) return; if (!window.cwPagar) return b.click();
-    var T = Date.now(), ini, ant = null; v.disabled = true; v.textContent = 'Abrindo...';
+    var T = Date.now(), ini, ant = null; if (window.cwPreCk) window.cwPreCk(); v.disabled = true; v.textContent = 'Abrindo...';
     function fim(){ v.disabled = false; v.textContent = t; }
+    /* produto sem brinde e sem troca: a 1ª mudança do carrinho já é a final */
+    var pid = (D.querySelector('#form_comprar [name="product_id"], #product_id') || {}).value || (((D.querySelector('#form_comprar') || {}).action || '').match(/IdProd=(\d+)/) || [])[1] || '', cg = []; try { cg = JSON.parse(localStorage.getItem('cwCgIds') || '[]'); } catch (x) {}
+    var direto = !!pid && cg.length > 0 && cg.map(String).concat(window.cwBrV || []).indexOf(String(pid)) < 0 && !D.querySelector('#cwtk-aviso, #form_comprar.is-kit');
     /* espera o carrinho mudar e parar de mudar (a troca pelo item com brinde acontece aqui) */
     function olha(){ window.cwPagar.conta().then(function(k){
-      if (k && k !== ini && k === ant) return segue(v, fim);
-      ant = k; if (Date.now() - T > (k === ini ? 9000 : 15000)) return fim(); setTimeout(olha, k !== ini ? 350 : 500);
+      if (k && k !== ini && (k === ant || direto)) return segue(v, fim);
+      if (k && k !== ini && k !== ant) window.cwPagar.prepara(); /* adianta enquanto confere se parou de mudar */
+      ant = k; if (Date.now() - T > (k === ini ? 9000 : 15000)) return fim(); setTimeout(olha, k !== ini ? 300 : 150);
     }); }
-    window.cwPagar.conta().then(function(k){ ini = k; b.click(); setTimeout(olha, 600);
+    window.cwPagar.conta().then(function(k){ ini = k; b.click(); setTimeout(olha, 200);
       /* falta escolher algo (tamanho da camiseta, por exemplo): sobe até a escolha e solta o botão */
       setTimeout(function(){ var e = D.querySelector('.cwtam-erro, #span_erro_carrinho'); if (v.disabled && e && e.offsetParent && e.textContent.trim() && getComputedStyle(e).display !== 'none') { T = 0; e.scrollIntoView({block: 'center'}); } }, 1500); });
   }
