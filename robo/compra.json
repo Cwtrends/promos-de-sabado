@@ -1,6 +1,6 @@
 {
  "ultima": {
-  "quando": "2026-12-26 23:14:45",
+  "quando": "2026-12-26 23:26:39",
   "ok": true,
   "testes": [
    {
@@ -8,15 +8,16 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 2.7,
-     "busca": 1.1,
-     "aviso": 2.5,
-     "checkout": 0.9,
-     "tela": 6.1
+     "home": 1.6,
+     "busca": 0.6,
+     "aviso": 2.4,
+     "checkout": 0.7,
+     "tela": 5
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
     "preco": 49.9,
+    "resumo": "R$ 49,90",
     "carrinho_limpo": true
    },
    {
@@ -24,31 +25,83 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 1,
-     "busca": 0.9,
-     "checkout": 4.8,
-     "tela": 10.7
+     "home": 1.3,
+     "busca": 2.1,
+     "checkout": 3,
+     "tela": 8
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
     "preco": 49.9,
+    "resumo": "R$ 49,90",
     "carrinho_limpo": true
    }
   ],
   "servidor": {
    "checkout": {
-    "mediana_ms": 697,
-    "pior_ms": 3333,
-    "acima_de_2s": "1 de 20"
+    "mediana_ms": 846,
+    "pior_ms": 4152,
+    "acima_de_2s": "4 de 20"
    },
    "loja": {
-    "mediana_ms": 420,
-    "pior_ms": 598,
+    "mediana_ms": 535,
+    "pior_ms": 838,
     "acima_de_2s": "0 de 20"
    }
   }
  },
  "historico": [
+  {
+   "quando": "2026-12-26 23:26:39",
+   "ok": true,
+   "testes": [
+    {
+     "aparelho": "celular",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 1.6,
+      "busca": 0.6,
+      "aviso": 2.4,
+      "checkout": 0.7,
+      "tela": 5
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "resumo": "R$ 49,90",
+     "carrinho_limpo": true
+    },
+    {
+     "aparelho": "computador",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 1.3,
+      "busca": 2.1,
+      "checkout": 3,
+      "tela": 8
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "resumo": "R$ 49,90",
+     "carrinho_limpo": true
+    }
+   ],
+   "servidor": {
+    "checkout": {
+     "mediana_ms": 846,
+     "pior_ms": 4152,
+     "acima_de_2s": "4 de 20"
+    },
+    "loja": {
+     "mediana_ms": 535,
+     "pior_ms": 838,
+     "acima_de_2s": "0 de 20"
+    }
+   }
+  },
   {
    "quando": "2026-12-26 23:14:45",
    "ok": true,
