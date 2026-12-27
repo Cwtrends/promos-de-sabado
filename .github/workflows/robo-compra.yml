@@ -4,7 +4,7 @@ on:
     - cron: '23 10 * * *'
   workflow_dispatch:
   push:
-    paths: ['robo/compra.js']
+    paths: ['robo/compra.js', '.github/workflows/robo-compra.yml']
 permissions:
   contents: write
 concurrency: robo-compra
@@ -14,12 +14,14 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Instala o navegador
+      - name: Prepara (usa o Chrome que ja vem no servidor)
         run: |
-          npm init -y >/dev/null
-          npm i --no-save playwright@1.56
-          npx playwright install --with-deps chromium
+          mkdir -p /tmp/r && cd /tmp/r && npm init -y >/dev/null && npm i --no-audit --no-fund playwright-core
+          google-chrome --version
       - name: Faz a compra até o checkout
+        env:
+          NODE_PATH: /tmp/r/node_modules
+          CW_CHROME: /usr/bin/google-chrome
         run: node robo/compra.js
       - name: Grava o resultado
         run: |

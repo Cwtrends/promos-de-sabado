@@ -1,6 +1,7 @@
 /* Robô de compra da CW (26/12/2026, ok do Juliano). Todo dia faz o caminho do cliente até o checkout, no celular e no computador, e PARA antes de se identificar.
    Nunca preenche dados, nunca fecha pedido, limpa o carrinho no fim. Grava robo/compra.json. Não conta no GA4, Meta nem TikTok (as medições ficam barradas). */
-const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+let PW; try { PW = require('playwright-core'); } catch (e) { PW = require('playwright'); }
+const { chromium } = PW, fs = require('fs'), path = require('path');
 const LOJA = 'https://www.cwtrends.com.br', PASTA = __dirname, PALAVRA = 'creatina';
 const LIM = { home: 8, busca: 12, aviso: 8, checkout: 15, tela: 25 };
 const MEDE = /google-analytics\.com|analytics\.google\.com|googleadservices|doubleclick\.net|facebook\.(com|net)|analytics\.tiktok|clarity\.ms|metricool|pageviews\.tray|bat\.bing/;
