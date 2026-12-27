@@ -2892,6 +2892,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (v) { v.style.display = ''; return; }
     var cx = b.closest('#product-form-box') || b.parentNode; v = D.createElement('button'); v.type = 'button'; v.className = 'cwja'; v.textContent = 'Comprar agora'; cx.parentNode.insertBefore(v, cx.nextSibling);
     v.onclick = function(){ compra(v); };
+    /* 26/12: os avisos (devolução, recesso) entravam entre os 2 botões e o Comprar agora descia na hora do clique. Fica sempre colado no Comprar. */
+    if (!cx.getAttribute('data-cwja')) { cx.setAttribute('data-cwja', '1'); new MutationObserver(function(){ var b2 = D.querySelector('.cwja'); if (b2 && cx.nextElementSibling !== b2) cx.parentNode.insertBefore(b2, cx.nextSibling); }).observe(cx.parentNode, { childList: true }); }
   }
   /* carrinho pronto: confere a regata e abre o pagamento */
   function segue(v, fim){
@@ -2908,7 +2910,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var T = Date.now(), ini, ant = null; if (window.cwPreCk) window.cwPreCk(); v.disabled = true; v.textContent = 'Abrindo...';
     function fim(){ v.disabled = false; v.textContent = t; }
     /* produto sem brinde e sem troca: a 1ª mudança do carrinho já é a final */
-    var pid = (D.querySelector('#form_comprar [name="product_id"], #product_id') || {}).value || (((D.querySelector('#form_comprar') || {}).action || '').match(/IdProd=(\d+)/) || [])[1] || '', cg = []; try { cg = JSON.parse(localStorage.getItem('cwCgIds') || '[]'); } catch (x) {}
+    var pid = (D.querySelector('#form_comprar [name="product_id"], #product_id, input[name="ProductComment[product_id]"]') || {}).value || (((D.querySelector('#form_comprar') || {}).action || '').match(/IdProd=(\d+)/) || [])[1] || '', cg = []; try { cg = JSON.parse(localStorage.getItem('cwCgIds') || '[]'); } catch (x) {}
     var direto = !!pid && cg.length > 0 && cg.map(String).concat(window.cwBrV || []).indexOf(String(pid)) < 0 && !D.querySelector('#cwtk-aviso, #form_comprar.is-kit');
     /* espera o carrinho mudar e parar de mudar (a troca pelo item com brinde acontece aqui) */
     function olha(){ window.cwPagar.conta().then(function(k){
@@ -2930,7 +2932,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   /* listagem, busca e home: o aviso "Foi pro carrinho" ganha o botão que vai direto pro pagamento */
   function aviso(){ var f = window.cwAvisoCarrinho; if (!f || f.cwja) return; var n = function(){ var r = f.apply(this, arguments); try { var x = D.querySelector('#cwav .cwav-b'); if (x && !x.querySelector('.cwja-a') && window.cwPagar) { var g = D.createElement('button'); g.type = 'button'; g.className = 'cwja-a'; g.textContent = 'Ir pro pagamento'; g.onclick = function(){ segue(g, function(){ g.disabled = false; g.textContent = 'Ir pro pagamento'; }); }; x.insertBefore(g, x.firstChild); } } catch (e) {} return r; }; n.cwja = 1; window.cwAvisoCarrinho = n; }
   setInterval(function(){ barra(); aviso(); }, 500); barra(); aviso();
-  ja(); setInterval(ja, 1000);
+  ja(); if (window.cwCedo) cwCedo(ja); setInterval(ja, 1000);
 
   /* busca */
   if (!/\/loja\/busca\.php/.test(location.pathname)) return;
