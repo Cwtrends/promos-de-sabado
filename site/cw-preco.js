@@ -2077,8 +2077,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    Some o "de R$" nativo da Tray (preco cheio no cartao), o riscado vira "Separados R$ X" no Pix,
    a % da foto passa a ser a economia real no Pix, e os campos de sabor ganham nome. */
 (function(){
-  if (!document.querySelector('#form_comprar.is-kit') && !/\/kits?-/.test(location.pathname)) {
-    var t0 = 0, w0 = setInterval(function(){ if (document.querySelector('#form_comprar.is-kit')) { clearInterval(w0); vai(); } else if (++t0 > 40) clearInterval(w0); }, 250);
+  /* 27/12: endereço com /kits-e-combos/ entrava direto no vai() antes de o formulário existir e desistia: ficava -21% e "de R$ 510,40". Agora sempre espera. */
+  if (!document.querySelector('#form_comprar.is-kit li.tray-kit-item')) {
+    var t0 = 0, w0 = setInterval(function(){ if (document.querySelector('#form_comprar.is-kit') && document.readyState !== 'loading') { clearInterval(w0); vai(); } else if (++t0 > 300) clearInterval(w0); }, 50);
   } else vai();
   function num(t){ t = String(t||'').replace(/[^\d,]/g,'').replace(',', '.'); return +t || 0; }
   function vai(){
@@ -3054,22 +3055,86 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', liga); else liga();
 })();
 
-/* 27/12/2026 (Juliano 10h59 e 11h18): escolheu o sabor na lista ou na janela de sabor, a foto troca e o link do card abre naquele sabor. */
+/* 27/12/2026 (Juliano 10h59 e auditoria): o sabor escolhido acompanha o cliente.
+   1) lista, busca e janela de sabor: escolheu o sabor, a foto troca e o link do card já abre naquele sabor. 2) busca com o sabor escrito ("whey dux chocolate") já marca o sabor no card e na página.
+   3) Ver kit leva o sabor escolhido pro 1º item que aceita; o que falta fica pedindo escolha. 4) kit sem todos os sabores: o Comprar agora leva até o que falta, sem ficar em "Abrindo...". */
 (function(){
   var W = window, D = document; if (W.cwSaborOn || /^\/(checkout|admin)/.test(location.pathname)) return; W.cwSaborOn = 1;
-  var FT = {};
+  var FT = {}, INI = (location.search.match(/[?&]variant_id=(\d+)/) || [])[1] || '';
+  function n(s){ return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function pal(s){ return n(s).split(' ').filter(function(w){ return w && !/^(de|do|da|e|com|sabor)$/.test(w); }); }
   function foto(v){ return FT[v] || (FT[v] = fetch('/web_api/products/variants/' + v, { credentials: 'same-origin' }).then(function(r){ return r.json(); }).then(function(d){ d = d.Variant || d; var i = (d.VariantImage || [])[0]; return i ? { g: i.https || '', p: (i.thumbs && i.thumbs[180] && i.thumbs[180].https) || i.https || '' } : null; }).catch(function(){ delete FT[v]; return null; })); }
   /* só troca depois que a foto nova baixou; se a pessoa mudar de novo no meio, vale a última */
   function poe(im, v, tam){ if (!im) return; if (!im.cwO) im.cwO = im.currentSrc || im.src; im.cwV = v; if (!v) { im.src = im.cwO; return; }
     foto(v).then(function(f){ if (im.cwV !== v) return; var u = f && f[tam]; if (!u) { im.src = im.cwO; return; } var x = new Image(); x.onload = function(){ if (im.cwV === v) { im.removeAttribute('srcset'); im.src = u; } }; x.src = u; }); }
+  /* qual opção o texto da busca aponta: tem que ser uma só */
+  function acha(ops, q, nome){
+    var nm = pal(nome), s = pal(q).filter(function(w){ return nm.indexOf(w) < 0; }); if (!s.length) return null;
+    var l = ops.map(function(o){ return { o: o, w: pal(o.t) }; }).filter(function(x){ return x.w.length; });
+    var a = l.filter(function(x){ return x.w.every(function(w){ return s.indexOf(w) >= 0; }); }), m = Math.max.apply(null, a.map(function(x){ return x.w.length; }).concat(0)); a = a.filter(function(x){ return x.w.length === m; });
+    if (a.length === 1) return a[0].o; if (a.length) return null;
+    var c = s.filter(function(w){ return l.some(function(x){ return x.w.indexOf(w) >= 0; }); }); if (!c.length) return null;
+    a = l.filter(function(x){ return c.every(function(w){ return x.w.indexOf(w) >= 0; }); }); return a.length === 1 ? a[0].o : null;
+  }
+  function busca(u){ try { u = new URL(u, location.href); return u.host === location.host && /\/loja\/busca\.php/.test(u.pathname) ? u.searchParams.get('palavra_busca') || '' : ''; } catch (e) { return ''; } }
+
   /* ---- card ---- */
   function links(c, v){ [].forEach.call(c.querySelectorAll('a.space-image, a.product-info, a.product-button'), function(a){ try { var u = new URL(a.href); if (v) u.searchParams.set('variant_id', v); else u.searchParams.delete('variant_id'); a.href = u.href; } catch (e) {} }); }
   function card(se){ var c = se.closest('div.product'); if (!c) return; poe(c.querySelector('.image img'), se.value, 'g'); links(c, se.value); }
   D.addEventListener('change', function(e){ var s = e.target; if (s && s.matches && s.matches('.cwp-c select')) { s.cwMao = 1; card(s); } }, true);
   /* comprou pela lista: a caixinha volta pra "Escolha o sabor" e a foto volta junto */
   D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('.cwp-c .cwp-add'), s = b && b.closest('.cwp-c').querySelector('select'); if (!s || !s.value) return; var k = 0, t = setInterval(function(){ if (!s.value) { clearInterval(t); card(s); } else if (++k > 40) clearInterval(t); }, 250); }, true);
+  var Q = busca(location.href);
+  if (Q) { var vz = 0, iv = setInterval(function(){ [].forEach.call(D.querySelectorAll('.showcase-catalog .cwp-c:not(.ph) select'), function(s){ if (s.cwQ) return; s.cwQ = 1; if (s.value || s.cwMao) return;
+      var c = s.closest('div.product'), o = acha([].filter.call(s.options, function(x){ return x.value; }).map(function(x){ return { v: x.value, t: x.text.split(' · ')[0] }; }), Q, c && c.getAttribute('data-ga4-name')); if (o) { s.value = o.v; card(s); } }); if (++vz > 120) clearInterval(iv); }, 250); }
+
   /* ---- janela de sabor ---- */
   D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#cwq .cwq-s button[data-v]'); if (!b || b.classList.contains('cwq-im')) return; var v = String(b.getAttribute('data-v')).split('-')[0], j = b.closest('#cwq'); if (!/^\d+$/.test(v) || j.querySelectorAll('.cwq-s').length > 1) return;
     poe(j.querySelector('.cwq-top img'), v, 'p'); var a = j.querySelector('a.cwq-v'); if (a) try { var u = new URL(a.href); u.searchParams.set('variant_id', v); a.href = u.href; } catch (x) {} });
 
+  /* ---- página do produto e do kit ---- */
+  function op(r){ return r.closest('label') || r.parentNode; }
+  function liga(){
+    var f = D.getElementById('form_comprar'); if (!f) return;
+    if (/\bis-kit\b/.test(f.className) || f.querySelector('.tray-kit-item')) return kit(f);
+    var rs = [].slice.call(f.querySelectorAll('input[type=radio][name^=radioVariant]')); if (rs.length < 2) return;
+    var esc = rs.some(function(r){ return r.value === INI; }) ? INI : '';
+    if (!esc) { var o = acha(rs.filter(function(r){ return !r.disabled; }).map(function(r){ return { r: r, t: op(r).textContent }; }), busca(D.referrer), (D.querySelector('h1') || {}).textContent); if (o && !o.r.checked) { op(o.r).click(); } if (o) esc = o.r.value; }
+    f.addEventListener('change', function(e){ if (e.isTrusted && /^radioVariant/.test(e.target.name || '')) { esc = e.target.value; leva(); } }, true);
+    f.addEventListener('click', function(e){ if (e.isTrusted && e.target.closest('.lista_radios li')) setTimeout(function(){ var r = f.querySelector('input[type=radio][name^=radioVariant]:checked'); if (r) { esc = r.value; leva(); } }, 60); }, true);
+    function leva(){ if (/^\d+$/.test(esc)) [].forEach.call(D.querySelectorAll('#cwkp a.cwkp-b'), function(a){ var h = a.href.split('#')[0] + '#cwv=' + esc; if (a.href !== h) a.href = h; }); }
+    var k = 0, t = setInterval(function(){ leva(); if (++k > 40) clearInterval(t); }, 400);
+  }
+  function grupos(f){ return [].filter.call(f.querySelectorAll('li.tray-kit-item [data-id="menuVars"]'), function(g){ return g.querySelector('input[type=radio]'); }); }
+  function kit(f){
+    var st = D.createElement('style'); st.textContent = '.cwsb-av{margin:6px 0 2px;font-size:13px;line-height:1.35;color:#8a4b00}.cwsb-ok{margin:6px 0 2px;font-size:13px;line-height:1.35;color:#14640a;font-weight:600}@keyframes cwsb{0%,100%{box-shadow:0 0 0 0 rgba(61,220,16,0)}50%{box-shadow:0 0 0 5px rgba(61,220,16,.55)}}.cwsb-p{animation:cwsb .6s 3;border-radius:8px}'; D.head.appendChild(st);
+    function pend(){ return grupos(f).filter(function(g){ return !g.querySelector('input[type=radio]:checked'); }); }
+    var v = (location.hash.match(/[#&]cwv=(\d+)/) || [])[1];
+    if (v) { var g = grupos(f), r = null; g.some(function(x){ return r = [].filter.call(x.querySelectorAll('input[type=radio]'), function(i){ return i.value.split('-')[0] === v && !i.disabled; })[0]; });
+      if (r) { var gr = r.closest('[data-id="menuVars"]'); if (!gr.querySelector('input[type=radio]:checked')) op(r).click(); }
+      else if (g.length) fetch('/web_api/products/variants/' + v).then(function(x){ return x.json(); }).then(function(d){ var s = (((d.Variant || {}).Sku || [])[0] || {}).value; if (!s) return; var m = D.createElement('div'); m.className = 'cwsb-av'; m.textContent = s + ' não entra nesse kit. Escolha um dos sabores abaixo.'; g[0].insertBefore(m, g[0].firstChild); }).catch(function(){}); }
+    function vai(e){ var p = pend(); if (!p.length) return; e.preventDefault(); e.stopImmediatePropagation(); p[0].scrollIntoView({ block: 'center', behavior: 'smooth' }); p[0].classList.remove('cwsb-p'); void p[0].offsetWidth; p[0].classList.add('cwsb-p'); }
+    W.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('.cwja, .cwp-b button')) vai(e); }, true);
+    /* a barra fixa diz o que falta */
+    function barra(){ var p = pend(), gs = grupos(f), t = ''; if (p.length) t = gs.length > 1 && p.length === 1 ? 'Falta 1 sabor' : p.length > 1 ? 'Falta escolher ' + p.length + ' sabores' : 'Falta o sabor';
+      [].forEach.call(D.querySelectorAll('.cwp-f .cwja-f'), function(b){ if (b.disabled) return; var x = p.length ? (p.length === 1 && gs.length > 1 ? 'Escolher o ' + (gs.indexOf(p[0]) + 1) + 'º sabor' : p.length > 1 ? 'Escolher sabores' : 'Escolher o sabor') : 'Comprar agora'; if (b.textContent !== x) b.textContent = x; }); }
+    setInterval(barra, 300); f.addEventListener('change', function(){ setTimeout(barra, 30); }, true); barra();
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', liga); else liga();
+})();
+
+/* 27/12/2026: página "não encontramos" no celular saía com o texto cortado na esquerda e sem saída. Agora traz a busca de novo (com o que a pessoa digitou) e atalhos. */
+(function(){
+  var D = document, K = 'cwUltBusca'; if (/^\/(checkout|admin)/.test(location.pathname) || window.cwSemResOn) return; window.cwSemResOn = 1;
+  D.addEventListener('submit', function(e){ var i = e.target && e.target.querySelector && e.target.querySelector('input[name="palavra_busca"]'); if (i && i.value.trim()) try { sessionStorage.setItem(K, i.value.trim().slice(0, 80)); } catch (x) {} }, true);
+  if (!/^\/sem-resultados-na-busca\/?$/.test(location.pathname)) return;
+  function faz(){
+    var h = [].filter.call(D.querySelectorAll('h1,h2,h3,p,strong,div'), function(x){ return !x.children.length && /n[ãa]o encontramos o produto/i.test(x.textContent); })[0], pai = h && (h.closest('.page-content, .page-search, .board, section, main .container') || h.parentNode); if (!pai || D.querySelector('.cwsr')) return;
+    var q = ''; try { if (/busca|cwtrends\.com\.br/.test(D.referrer)) q = sessionStorage.getItem(K) || ''; } catch (e) {}
+    var b = D.createElement('div'); b.className = 'cwsr';
+    b.innerHTML = '<style>.cwsr{box-sizing:border-box;max-width:640px;margin:18px auto 40px;padding:0 16px;font-family:Montserrat,Arial,sans-serif;color:#111;text-align:left}.cwsr h1{font-size:22px;line-height:1.25;font-weight:800;margin:0 0 6px;color:#111}.cwsr p{font-size:15px;line-height:1.45;margin:0 0 14px;color:#444}.cwsr form{display:flex;gap:8px;margin:0 0 20px}.cwsr input{flex:1;min-width:0;height:48px;box-sizing:border-box;border:1.5px solid #111;border-radius:8px;padding:0 12px;font-size:16px;background:#fff}.cwsr button{height:48px;border:0;border-radius:8px;background:#3ddc10;color:#0b0b0b;font-weight:800;font-size:15px;padding:0 18px}.cwsr .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cwsr a{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid #d9d9d9;border-radius:8px;background:#fff;color:#111;font-weight:700;font-size:14px;text-decoration:none;text-align:center;padding:4px 8px}.cwsr a.o{grid-column:1/-1;background:#111;border-color:#111;color:#fff}</style><h1></h1><p></p><form action="/loja/busca.php" method="get"><input type="hidden" name="loja" value="920697"><input name="palavra_busca" aria-label="Buscar produto" placeholder="Ex.: whey dux"><button type="submit">Buscar</button></form><div class="g"><a class="o" href="/ofertas">Ver as ofertas de hoje</a><a href="/whey-protein">Whey</a><a href="/aminoacidos/creatina">Creatina</a><a href="/pre-treino">Pré treino</a><a href="/ofertas/kits-e-combos">Kits</a><a href="/vitaminas-e-minerais">Vitaminas</a><a href="/mais-vendidos">Mais vendidos</a></div>';
+    b.querySelector('h1').textContent = 'Não achamos esse produto'; b.querySelector('p').textContent = q ? 'Você buscou "' + q + '". Tente com menos palavras ou vá direto na categoria.' : 'Busque pelo nome ou vá direto na categoria.'; b.querySelector('input[name="palavra_busca"]').value = q;
+    pai.style.display = 'none'; pai.parentNode.insertBefore(b, pai);
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', faz); else faz();
 })();
