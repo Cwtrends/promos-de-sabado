@@ -327,6 +327,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
     if (Date.now() - pt < (window.cwEspera || (/[?&]cwcedo=0/.test(location.search) ? 600 : 120)) && location.pathname.length > 1 && !document.getElementById('form_comprar') && (!window.cwLt6 || [].slice.call(document.querySelectorAll('div.product[data-ga4-id]'), 0, 8).some(function(c){ return (window.cwBrV || []).indexOf(c.getAttribute('data-ga4-id')) >= 0 && !c.classList.contains('cw-br-on'); }))) return setTimeout(pronto, 30);
     st.id = 'cw-preco-css'; if (location.pathname.length > 1) { var h = document.documentElement; h.className = h.className.replace(/\s*cw-af(?!2)/g, ''); } }, rc = document.createElement('link'); rc.rel = 'stylesheet'; rc.href = 'https://cwtrends.github.io/promos-de-sabado/site/dados/recorte.css?v=' + Math.floor(Date.now() / 36e5); rc.onload = rc.onerror = pronto; setTimeout(pronto, 600); document.head.appendChild(rc);
   function txt(el){ return el ? el.textContent.replace(/\s+/g,' ').trim() : ''; }
+  function valorTray(){ try { var d = window.dataLayer || []; for (var i = 0; i < d.length; i++) { var x = d[i]; if (x && x[1] === 'view_item' && x[2] && x[2].items && x[2].items.length === 1) return parseFloat(x[2].items[0].price) || 0; if (x && x.priceSell && !x.length) return parseFloat(x.priceSell) || 0; } } catch (e) {} return 0; }
   function run(){
     [].forEach.call(document.querySelectorAll('.rebuilded-price'), function(b){
       var card = '', parc = txt(b.querySelector('.price-plots')) || '6x';
@@ -335,6 +336,8 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       var num = function(s){ s = String(s || '').replace(/[^\d,]/g, '').replace(',', '.'); return s ? parseFloat(s) : 0; };
       // Se a Tray mandou o cartão e ele bate com Pix ÷ 0,94 (diferença de centavos), usa o da Tray (é o que cobra no checkout).
       var v = num(txt(b.querySelector('.price-avista'))) / 0.94, tc = txt(b.querySelector('.price-card')), tv = num(tc);
+      /* 27/12: na página do produto a Tray não manda o cartão no bloco; usa o do cadastro (53,08), que é o cobrado, e não a conta (53,09) */
+      if (!tv && v && document.getElementById('form_comprar') && !b.closest('div.product[data-ga4-id]')) { var rg = valorTray(); if (rg && Math.abs(rg - v) <= 0.05) { tv = rg; tc = 'R$ ' + rg.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); } }
       if (tv && (!v || Math.abs(tv - v) <= 0.05)) card = tc;
       else if (v) card = 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
       if (!card) return;
