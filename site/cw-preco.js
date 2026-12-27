@@ -2969,6 +2969,29 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     + '@media(min-width:992px){.showcase-catalog .product .image{height:180px!important}.showcase-catalog .product .image .space-image{height:180px!important;padding:0!important;display:flex!important;align-items:center;justify-content:center}.showcase-catalog .product .image .space-image img{position:static!important;transform:none!important;width:auto!important;max-width:88%!important;height:170px!important;object-fit:contain!important;margin:0 auto!important}.showcase-catalog .product .product-info{padding-top:8px!important}.col-content .catalog-header{margin-top:-14px}.catalog-cols .breadcrumb{margin-bottom:12px!important;margin-top:-14px}}';
   D.head.appendChild(st);
   function vis(e){ return !!(e && e.offsetParent); }
+  /* 27/12: 1) na 1ª página da visita a Tray responde vários pedidos ao mesmo tempo e cada um abre um carrinho: o produto entrava num e a página olhava outro, vazio.
+     Assim que a página fica pronta, acerta qual é o carrinho que vale (1 vez por visita).
+     2) quem marca o sabor e toca em Comprar em seguida: a Tray demora pra confirmar o sabor (variant_selected).
+     O toque dado antes disso espera (no máximo 3 s) e segue sozinho. */
+  var cedoT = 0, sesOk = false, sesT = 0; try { sesOk = sessionStorage.getItem('cwSesOk') === '1'; } catch (x) {}
+  function calma(){ var n = (performance.timing || {}).domContentLoadedEventEnd; return !!n && Date.now() - n > 150 && !(window.jQuery && window.jQuery.active); }
+  function acerta(){
+    if (sesT) return; sesT = 1; function fim(){ sesOk = true; try { sessionStorage.setItem('cwSesOk', '1'); } catch (x) {} }
+    fetch('/nocache/app.php', { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(d){
+      var a = cart.session(), h = d && d.hash; if (h && /^\w{20,}$/.test(h) && a && a !== h) [].forEach.call(D.querySelectorAll('html,[data-session]'), function(e){ [].forEach.call(e.attributes, function(k){ if (k.value === a) e.setAttribute(k.name, h); }); });
+    }).catch(function(){}).then(fim);
+  }
+  if (!sesOk) { var sesI = setInterval(function(){ if (calma()) { clearInterval(sesI); acerta(); } }, 60); setTimeout(function(){ clearInterval(sesI); sesOk = true; }, 12000); }
+  function pronta(){
+    if (!sesOk || !calma()) return false;
+    var f = D.getElementById('form_comprar'), s = f && f.querySelector('[name="variant_selected"]'), a = f && f.querySelector('[name="variacao"]');
+    return !(s && a && +a.value > 0 && s.value === '0');
+  }
+  window.addEventListener('click', function(e){
+    var b = e.target && e.target.closest && e.target.closest('#button-buy'); if (!b || b.cwVai || (!cedoT && pronta())) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (cedoT) return; cedoT = Date.now();
+    (function g(){ if (!pronta() && Date.now() - cedoT < 3000) return setTimeout(g, 50); cedoT = 0; b.cwVai = 1; try { b.click(); } finally { b.cwVai = 0; } })();
+  }, true);
   function ja(){
     var b = D.querySelector('#button-buy'), v = D.querySelector('.cwja');
     if (!b || !vis(b) || b.disabled || !/comprar/i.test(b.textContent || b.value || '')) { if (v && !v.disabled) v.style.display = 'none'; return; }
