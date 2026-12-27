@@ -3215,3 +3215,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   if(!vai()){var n=0,t=setInterval(function(){if(vai()||++n>40)clearInterval(t)},100)}
 })();
+
+/* 27/12/2026 (Juliano, 16h31): sabor em inglês aparece em português, com o nome do rótulo entre parênteses. Só muda o que aparece; o cadastro na Tray, o Tiny e os kits continuam iguais.
+   Sabor novo em inglês: acrescentar aqui. Nome de fantasia que não diz o sabor (Blue Crystal, Golden Triple, Yellow Blood) fica como está até confirmar no rótulo. */
+(function(){
+  var W = window, D = document; if (W.cwSabPt || /^\/(checkout|admin)/.test(location.pathname)) return; W.cwSabPt = 1;
+  var T = { 'Apple Pie': 'Torta de Maçã', 'Caramel Smores': 'Caramelo com Marshmallow', 'Choco Truffle': 'Trufa de Chocolate', 'Chocolat Mint': 'Chocolate com Menta', 'Chocolate Mint': 'Chocolate com Menta', 'Choco Mint': 'Chocolate com Menta',
+    'Chocolate Peanut Butter': 'Chocolate com Pasta de Amendoim', 'Crazy Mango': 'Manga', 'Mango Twist': 'Manga', 'Dark Chocolate': 'Chocolate Amargo', 'Double Chocolate': 'Chocolate Duplo', 'Double Rich Chocolate': 'Chocolate Duplo', 'Double Expresso': 'Café Expresso Duplo',
+    'Dulce De Leche Cream': 'Doce de Leite Cremoso', 'Dulce De Leche Crunchy': 'Doce de Leite Crocante', 'Dulce de Leche': 'Doce de Leite', 'Freezin Cola': 'Cola', 'Fruit Punch': 'Ponche de Frutas', 'Gelato Di Latte': 'Sorvete de Leite', 'Grape': 'Uva', 'Grape Candy': 'Bala de Uva',
+    'Green Apple': 'Maçã Verde', 'Green bomb': 'Maçã Verde', 'Iced Coffee': 'Café Gelado', 'Lime': 'Limão', 'Lemon': 'Limão', 'Melon Fresh': 'Melão', 'Milk Cream': 'Leite Cremoso', 'Orange': 'Laranja', 'Orange Juice': 'Suco de Laranja', 'Redberry': 'Frutas Vermelhas', 'Red Fruits': 'Frutas Vermelhas', 'Yellow Fruits': 'Frutas Amarelas',
+    'Strawberry Banana': 'Morango com Banana', 'Strawberry Cream': 'Morango com Creme', 'Strawberry Milkshake': 'Milkshake de Morango', 'Tropical Fruit': 'Frutas Tropicais', 'Vanilla': 'Baunilha', 'Vanilla Cream': 'Baunilha Cremosa', 'Vanilla Late': 'Baunilha com Café', 'Vanilla Ice Cream': 'Sorvete de Baunilha',
+    'White Mocha': 'Café com Chocolate Branco', 'White Mocca': 'Café com Chocolate Branco', 'Whitte Mocca': 'Café com Chocolate Branco', 'Peanut Butter': 'Pasta de Amendoim', 'Salted Caramel': 'Caramelo Salgado', 'Butter Cookies': 'Biscoito Amanteigado' };
+  function vai(){ [].forEach.call(D.querySelectorAll('select option:not([data-cwt]),span[id^=label_valor]:not([data-cwt]),#cwq .cwq-s button:not([data-cwt])'), function(e){
+    e.setAttribute('data-cwt', '1'); var n = e.firstChild; while (n && !(n.nodeType === 3 && n.nodeValue.trim())) n = n.nextSibling; if (!n) return;
+    var m = n.nodeValue.replace(/\s+/g, ' ').trim().split(' · ')[0]; if (Object.prototype.hasOwnProperty.call(T, m)) n.nodeValue = n.nodeValue.replace(/\s+/g, ' ').replace(m, T[m] + ' (' + m + ')'); }); }
+  var p = 0; function agenda(){ if (p) return; p = 1; setTimeout(function(){ p = 0; try { vai(); } catch (x) {} }, 60); }
+  cwCedo(vai); D.addEventListener('DOMContentLoaded', vai); new MutationObserver(agenda).observe(D.documentElement, { childList: true, subtree: true });
+})();
