@@ -410,7 +410,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       return Promise.all(lis.map(pixItem)).then(function(v){
         if (v.some(function(x){ return !x; })) return null;
         var soma = v.reduce(function(a,b){ return a+b; }, 0);
-        var q = String(nome||'').match(/^\s*(\d+)\s/); if (lis.length === 1 && q) soma = soma * +q[1];
+        var q = String(nome||'').match(/^\s*(?:kit\s+)?(\d+)\s/i); if (lis.length === 1 && q) soma = soma * +q[1];
         try { localStorage.setItem('cweco2:' + id, JSON.stringify({v:soma, t:Date.now()})); } catch(e){}
         return soma;
       });
@@ -498,7 +498,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       return Promise.all(lis.map(pixItem)).then(function(v){
         if (v.some(function(x){ return !x; })) return null;
         var s = v.reduce(function(a,b){ return a+b; }, 0);
-        var q = String(nome||'').match(/^\s*(\d+)\s/); if (lis.length === 1 && q) s = s * +q[1];
+        var q = String(nome||'').match(/^\s*(?:kit\s+)?(\d+)\s/i); if (lis.length === 1 && q) s = s * +q[1];
         s = Math.round(s * 100) / 100;
         try { localStorage.setItem('cweco2:' + id, JSON.stringify({v:s, t:Date.now()})); } catch(e){}
         return s;
@@ -696,7 +696,8 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       a.appendChild(e); c.classList.add('cweco', 'cwav');
     });
   }
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 150); }).observe(document.documentElement, {childList:true, subtree:true});
+  /* 27/12: não espera mais a página ficar parada (qualquer coisa piscando impedia de rodar); roda no máximo a cada 0,15 s */
+  var t = 0; new MutationObserver(function(){ if (!t) t = setTimeout(function(){ t = 0; run(); }, 150); }).observe(document.documentElement, {childList:true, subtree:true});
   run();
 })();
 
@@ -819,7 +820,8 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       if (m && +m[1] > 1) brindes(b.querySelector('img'), +m[1]);
     });
   }
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(run, 150); }).observe(document.documentElement, {childList:true, subtree:true});
+  /* 27/12: não espera mais a página ficar parada (qualquer coisa piscando impedia de rodar); roda no máximo a cada 0,15 s */
+  var t = 0; new MutationObserver(function(){ if (!t) t = setTimeout(function(){ t = 0; run(); }, 150); }).observe(document.documentElement, {childList:true, subtree:true});
   run();
 })();
 
@@ -1315,6 +1317,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (window.cwCardBNOn) return; window.cwCardBNOn = 1;
   var css = ''
    + 'div.product.cwBn .cw-et-p,div.product.cwBn .product-tags,div.product.cwBn .tag-discount{display:none!important}'
+   /* 27/12: card mais curto que o vizinho espalhava a sobra e o preço descia; agora o preço fica na mesma altura e a sobra vai pra cima do botão */
+   + 'div.product.cwBn .product-info{justify-content:flex-start!important}div.product.cwBn .product-info>.product-name,div.product.cwBn .product-info>.product-price{flex-grow:0!important}'
    + 'div.product.cwBn .old-price-wrap{display:none!important}'
    + 'div.product.cwBn .image .space-image img{width:100%!important;height:100%!important;object-fit:contain!important;padding:4px}'
    + 'div.product.cwBn .cwBn-eco{font-size:12px;font-weight:700;color:#1B5E20;min-height:16px;margin-top:2px;text-align:center}'
@@ -1355,9 +1359,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (!ev) { var de = c.querySelector('.new-old-price span'); var dv = de ? (+de.getAttribute('data-cwde') || 0) : 0; if (!dv && de && !/kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { dv = num(de.textContent); if (dv) de.setAttribute('data-cwde', dv); } if (dv && pix) { ev = Math.round((Math.round(dv * 9.4) / 10 - pix) * 100) / 100; var ce = Math.round(ev * 100) % 100; if (ev > 0 && ce && ce !== 90) ev = Math.floor(ev - 0.9 + 1e-9) + 0.9; } }
     if (!ev) ev = +c.getAttribute('data-cwne') || 0;
     /* kits: a economia vem da soma dos avulsos e demora; guarda a última pra próxima página já abrir com ela */
-    var ki = c.getAttribute('data-ga4-id'), kc = KE[ki]; if (/kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { if (ev > 0.5 && pix && (!kc || kc[0] !== pix || kc[1] !== ev)) { KE[ki] = [pix, ev]; try { localStorage.setItem('cwKitEco', JSON.stringify(KE)); } catch (e) {} } else if (!ev && kc && kc[0] === pix) ev = kc[1]; }
+    var ki = c.getAttribute('data-ga4-id'), kc = KE[ki]; if (ki !== '6514' && /kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { if (ev > 0.5 && pix && (!kc || kc[0] !== pix || kc[1] !== ev)) { KE[ki] = [pix, ev]; try { localStorage.setItem('cwKitEco', JSON.stringify(KE)); } catch (e) {} } else if (!ev && kc && kc[0] === pix) ev = kc[1]; }
     var e = c.querySelector('.cwBn-eco'); if (!e) { e = document.createElement('div'); e.className = 'cwBn-eco'; av.parentNode.insertBefore(e, av.nextSibling); }
-    var tx = ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; if (e.textContent !== tx) e.textContent = tx;
+    /* 27/12: o 6514 tem frase própria (bloco cwCrush1412). Escrever o Economiza aqui fazia os dois trocarem o texto sem parar, e isso ainda segurava a conta de economia dos outros kits. */
+    var tx = ki === '6514' ? 'R$ 119,90 cada + camiseta de presente' : ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; if (e.textContent !== tx) e.textContent = tx;
     var kn = c.getAttribute('data-ga4-id');
     if (NAT[kn] && pix && !c.getAttribute('data-cwnq')) { c.setAttribute('data-cwnq', '1'); Promise.all(NAT[kn].map(avPix)).then(function(l){ var so = l.reduce(function(x, y){ return x + y; }, 0), d = Math.round((so - pix) * 100) / 100; if (l.every(Boolean) && d > 0.5) { c.setAttribute('data-cwne', d); var e2 = c.querySelector('.cwBn-eco'); if (e2) e2.textContent = 'Economiza ' + brl(d).replace(',00', ''); } }); }
     var a = c.querySelector('a.product-info, a.space-image'), h = a && a.getAttribute('href') || '';
@@ -3089,7 +3094,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       var c = s.closest('div.product'), o = acha([].filter.call(s.options, function(x){ return x.value; }).map(function(x){ return { v: x.value, t: x.text.split(' · ')[0] }; }), Q, c && c.getAttribute('data-ga4-name')); if (o) { s.value = o.v; card(s); } }); if (++vz > 120) clearInterval(iv); }, 250); }
 
   /* ---- janela de sabor ---- */
-  D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#cwq .cwq-s button[data-v]'); if (!b || b.classList.contains('cwq-im')) return; var v = String(b.getAttribute('data-v')).split('-')[0], j = b.closest('#cwq'); if (!/^\d+$/.test(v) || j.querySelectorAll('.cwq-s').length > 1) return;
+  D.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('#cwq .cwq-s button[data-v]'); if (!b) return; var v = String(b.getAttribute('data-v')).split('-')[0], j = b.closest('#cwq'); if (!/^\d+$/.test(v) || j.querySelectorAll('.cwq-s').length > 1) return;
     poe(j.querySelector('.cwq-top img'), v, 'p'); var a = j.querySelector('a.cwq-v'); if (a) try { var u = new URL(a.href); u.searchParams.set('variant_id', v); a.href = u.href; } catch (x) {} });
 
   /* ---- página do produto e do kit ---- */
@@ -3137,4 +3142,21 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     pai.style.display = 'none'; pai.parentNode.insertBefore(b, pai);
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', faz); else faz();
+})();
+
+/* 27/12/2026 (Juliano 11h30): Coqueteleira DC mostra o herói em vez da cor, na janela e na página do produto. Só muda o que aparece: o pedido, o Tiny e o estoque seguem pela cor.
+   E a foto das opções não cobre mais o nome. */
+(function(){
+  var D = document; if (window.cwHeroiOn || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwHeroiOn = 1;
+  var H = { 7196: 'Mulher-Maravilha', 7198: 'Superman', 7200: 'Batman' }, COR = { 'Vermelho': H[7196], 'Azul': H[7198], 'Preto': H[7200] };
+  var st = D.createElement('style'); st.textContent = '#cwq .cwq-s button.cwq-im img.cwfc{transform:scale(1.22)!important;clip-path:inset(9%)}#cwq .cwq-s button.cwq-im{height:auto;width:80px}.cwhe{display:block;margin-top:4px;font-size:12px;line-height:1.2;font-weight:600;color:#111;text-align:center}';
+  (D.head || D.documentElement).appendChild(st);
+  function tx(e, t){ if (e && e.textContent !== t) e.textContent = t; }
+  function ve(){
+    [].forEach.call(D.querySelectorAll('#cwq .cwq-im[data-v]'), function(b){ var n = H[String(b.getAttribute('data-v')).split('-')[0]]; if (n) tx(b.querySelector('span'), n); });
+    [].forEach.call(D.querySelectorAll('#form_comprar li[data-variant-type][data-id]'), function(l){ var n = H[String(l.getAttribute('data-id')).split('-')[0]]; if (!n) return;
+      var u = l.parentNode; if (!u.cwH) { u.cwH = 1; u.style.cssText += ';display:flex;flex-wrap:wrap;gap:12px;height:auto'; } if (!l.querySelector('.cwhe')) { l.style.cssText += ';width:auto;min-width:76px;height:auto;display:flex;flex-direction:column;align-items:center;overflow:visible'; var s = D.createElement('span'); s.className = 'cwhe'; s.textContent = n; l.appendChild(s); var i = l.querySelector('img'); if (i) { i.alt = n; i.title = n; } }
+      var cx = l.closest('.cor_variacao, .tray-kit-item') || D, h = cx.querySelector('.texto_variacao h2'), c = cx.querySelector('[id^="cor_nome"]'); if (h) tx(h, 'Escolha o herói'); if (c) { var t = c.textContent.replace(/[():\s]/g, ''); if (COR[t]) c.textContent = ' ' + COR[t]; } });
+  }
+  var t = 0; new MutationObserver(function(){ if (!t) t = setTimeout(function(){ t = 0; ve(); }, 40); }).observe(D.documentElement, { childList: true, subtree: true, characterData: true }); ve();
 })();
