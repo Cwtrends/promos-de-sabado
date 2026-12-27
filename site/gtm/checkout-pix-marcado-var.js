@@ -9,7 +9,7 @@
       var fz = [].filter.call(document.querySelectorAll("button.btn-finall"), function (x) { return x.offsetParent; })[0];
       /* so vale quando a Tray libera o Finalizar: se marcou cedo demais, desmarca e marca de novo */
       if (fz && !fz.disabled) { if (pxN && pxN < 90) { pxN = 90; if (window.dataLayer) window.dataLayer.push({ event: "cw_pix_marcado" }); } }
-      else if (r && h && h.offsetHeight > 0 && !r.disabled && !pxU && (!c || c === r) && (pxV || (pxV = Date.now())) && Date.now() - pxV > 140 && Date.now() - pxT > (/selected/.test(h.className) ? 9000 : 900)) { if (pxN >= 90 && !c) pxN = 0; if (pxN < 12) { pxN++; pxT = Date.now(); r.checked = false; r.click(); } }
+      else if (r && h && h.offsetHeight > 0 && !r.disabled && !pxU && (!c || c === r) && (pxV || (pxV = Date.now())) && Date.now() - pxV > 140 && Date.now() - pxT > (/selected/.test(h.className) ? 9000 : 900)) { if (pxN >= 90 && !c) pxN = 0; if (pxN < 12) { pxN++; pxT = Date.now(); /* 27/12: tocar na bolinha fazia a Tray pedir tudo 2 vezes; no titulo pede 1 */ (h.querySelector("h3") || r).click(); } }
       var f = document.getElementById("login-email"), b = document.getElementById("cw-mail-ok"), s = f && f.offsetParent ? sug(String(f.value || "").trim().toLowerCase()) : "";
       if (!s) { if (b) b.parentNode.removeChild(b); return; }
       if (b && b.getAttribute("data-e") === s) return; if (b) b.parentNode.removeChild(b);
