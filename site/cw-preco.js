@@ -1,3 +1,19 @@
+/* 26/12/2026: PÁGINA MAIS LEVE. 1) o mesmo pedido de produto feito várias vezes ao mesmo tempo vira um só (a home pedia as 2 listas do Compre & Ganhe 36 vezes cada).
+   2) até a página abrir, esses pedidos vão com prioridade baixa, pra foto principal passar na frente. As fotos longe da tela esperam pelo tema (loading=lazy, 26/12).
+   Carrinho nunca é guardado. Desligar pra testar: ?cwleve=0 */
+(function(){
+  var W = window, D = document; if (W.cwLeve || /[?&]cwleve=0/.test(location.search) || /^\/(checkout|admin)/.test(location.pathname)) return; W.cwLeve = 1;
+  var f0 = W.fetch, M = {}, VALE = 15000;
+  if (f0 && W.Response && Response.prototype.clone) W.fetch = function(u, o){
+    var s = typeof u === 'string' ? u : '', met = String(o && o.method || 'GET').toUpperCase(), k = s.replace(/^https?:\/\/www\.cwtrends\.com\.br/, '');
+    if (met !== 'GET' || !/^\/web_api\/products(\/\d+)?\/?(\?|$)/.test(k) || (o && (o.signal || o.cache === 'no-store' || o.cache === 'reload'))) return f0.apply(this, arguments);
+    var m = M[k]; if (m && Date.now() - m.t < VALE) return m.p.then(function(r){ return r.clone(); });
+    if (D.readyState !== 'complete') { var n = {}; for (var x in o || {}) n[x] = o[x]; n.priority = 'low'; o = n; }
+    m = M[k] = { t: Date.now(), p: f0.call(W, u, o) }; m.p.then(function(r){ if (!r.ok) delete M[k]; }, function(){ delete M[k]; });
+    return m.p.then(function(r){ return r.clone(); });
+  };
+})();
+
 /* 23/12/2026 (Juliano): miniatura própria nos favoritos dele. Só nos endereços internos: Painel, Pedidos do site e o que limpa o cache (?cwlimpa, que cai em ?x=número). O cliente continua vendo o ícone da loja. */
 (function(){
   var q = location.search, k = /[?&]pedidoscw=painel/.test(q) ? 'painel' : /[?&]pedidoscw/.test(q) ? 'pedidos' : /[?&]cwlimpa=/.test(q) || /^\?x=\d{13}$/.test(q) ? 'limpa' : ''; if (!k) return;
@@ -2132,7 +2148,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var A = Date.now(), V = Date.parse('2027-01-05T00:00:00-03:00'); if (A >= V) return;
   /* 26/12 (Juliano 18h17): banner da praia com a regata. A Tray não deixa trocar banner pela API, então a imagem vem do nosso repositório. */
   var RX = /(amigo_kit|amigosecreto|natal7_provocacao|verao_juice|hoje19|recesso)_(desk|mob)_\w+\.jpg/, NOVO = 'https://cwtrends.github.io/promos-de-sabado/site/banners/praia399_';
-  function troca(){ [].forEach.call(document.querySelectorAll('.banner-home img'), function(i){ var s = i.getAttribute('src') || '', m = s.match(RX); if (!m) return; i.setAttribute('src', NOVO + m[2] + '_2612b.jpg'); i.setAttribute('alt', 'Compre a partir de R$ 399,90 e ganhe uma regata'); i.removeAttribute('srcset'); var a = i.closest('a'); if (a) a.href = '/ofertas'; }); }
+  function troca(){ [].forEach.call(document.querySelectorAll('.banner-home img'), function(i){ var s = i.getAttribute('src') || '', m = s.match(RX); if (!m) return; i.setAttribute('src', NOVO + m[2] + '_2612c.jpg'); i.setAttribute('alt', 'Compre a partir de R$ 399,90 e ganhe uma regata'); i.removeAttribute('srcset'); var a = i.closest('a'); if (a) a.href = '/ofertas'; }); }
   troca(); if (document.readyState === 'loading') { var o = new MutationObserver(troca); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ troca(); o.disconnect(); }); }
 })();
 
