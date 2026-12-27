@@ -2632,6 +2632,17 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   ajusta(); if (document.readyState === 'loading') { var o = new MutationObserver(ajusta); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ ajusta(); o.disconnect(); }); }
 })();
 
+/* 27/12/2026: conta no Analytics qual botão da página da bio (/links) foi tocado: evento cw_bio, com o nome do botão. Só mede, não segura o clique. */
+(function(){
+  if (window.cwBioOn || !/^\/links\/?$/.test(location.pathname)) return; window.cwBioOn = 1;
+  document.addEventListener('click', function(e){
+    try {
+      var a = e.target && e.target.closest && e.target.closest('.cwl a'); if (!a || !window.dataLayerGa4) return;
+      (function(){ window.dataLayerGa4.push(arguments); })('event', 'cw_bio', { botao: a.textContent.replace(/[^A-Za-zÀ-ú0-9@ ,]/g, '').trim().slice(0, 60), transport_type: 'beacon' });
+    } catch (x) {}
+  }, true);
+})();
+
 /* 23/12: /contato dizia "Sábado: 10h às 14h" no meio da página. O certo é 9h às 15h (texto mora no cadastro da Tray). */
 (function(){
   if (!/^\/contato\/?$/.test(location.pathname)) return;
