@@ -2647,7 +2647,15 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   /* usado pelo Comprar agora: conta do carrinho e ida direta pro pagamento */
   window.cwPagar = { conta: function(){ var s = ses(); return s ? lista(s).then(conta).catch(function(){ return ''; }) : Promise.resolve(''); },
-    ir: function(){ var q = qs(ses()), foi = 0, vai = function(u){ if (foi) return; foi = 1; location.href = u; }; setTimeout(function(){ vai('/checkout/cart' + q); }, 6000); prepara().then(function(){ vai('/checkout' + q); }).catch(function(){ vai('/checkout/cart' + q); }); } };
+    ir: function(){ var s = ses(), q = qs(s), foi = 0, vai = function(u){ if (foi) return; foi = 1; location.href = u; }; setTimeout(function(){ vai('/checkout/cart' + q); }, 6000); prepara().then(function(){ return cupom(s); }).then(function(){ vai('/checkout' + q); }).catch(function(){ vai('/checkout/cart' + q); }); } };
+  /* cupom que veio no link (?cupom=) ou já aceito nesse carrinho: a janela do carrinho aplica; quem vai direto pro pagamento aplica aqui */
+  function cupom(s){
+    var L = null, O = null; try { L = JSON.parse(localStorage.getItem('cwCupomLink') || 'null'); O = JSON.parse(localStorage.getItem('cwCupomOk') || 'null'); } catch (x) {}
+    if (L && Date.now() - L.ts > 6048e5) L = null; var c = L ? L.code : O && O.s === s ? O.code : ''; if (!c || (L && L.nao === s)) return Promise.resolve();
+    var t = new Promise(function(o){ setTimeout(o, 2500); });
+    var f = fetch('/checkout/api/coupon' + qs(s), {method:'POST', credentials:'same-origin', headers:{Accept:'application/json', 'Content-Type':'application/json', Fingerprint:String(Date.now())}, body:JSON.stringify({code:c, customer_id:0})}).then(function(d){ return d.json().catch(function(){ return {}; }).then(function(j){ try { if (d.ok && j.data) { localStorage.setItem('cwCupomOk', JSON.stringify({code:c, s:s})); localStorage.removeItem('cwCupomLink'); } else if (L) { L.nao = s; localStorage.setItem('cwCupomLink', JSON.stringify(L)); } } catch (x) {} }); }).catch(function(){});
+    return Promise.race([f, t]);
+  }
   function texto(b){ var c = b.closest('.plugoo-cart-preview-sidebar, .modal.cart-preview'); if (!c) return ''; var x = c.querySelector('.cwrg'), t = c.textContent; if (x) t = t.replace(x.textContent, ''); return (t.match(/(R\$\s*[\d.,]+|\b\d{1,2}\b)/g) || []).join(' '); }
   /* carrinho aberto na tela: já deixa pronto, assim o clique não espera */
   var ult = '';
@@ -2673,8 +2681,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     a.style.opacity = '.6'; if (/finalizar/i.test(a.textContent) && !a.children.length) a.textContent = 'Abrindo o pagamento...';
     var q = qs(s), foi = 0, vai = function(u){ if (foi) return; foi = 1; location.href = u; };
     setTimeout(function(){ vai('/checkout/cart' + q); }, 6000);
-    if (PRE && PRE.ok && Date.now() - PRE.ok < 120000 && PRE.t === texto(a) && PRE.k.indexOf(s + '#') === 0) return vai('/checkout' + q);
-    prepara().then(function(){ vai('/checkout' + q); }).catch(function(){ vai('/checkout/cart' + q); });
+    if (PRE && PRE.ok && Date.now() - PRE.ok < 120000 && PRE.t === texto(a) && PRE.k.indexOf(s + '#') === 0) return void cupom(s).then(function(){ vai('/checkout' + q); });
+    prepara().then(function(){ return cupom(s); }).then(function(){ vai('/checkout' + q); }).catch(function(){ vai('/checkout/cart' + q); });
   }, true);
 })();
 
