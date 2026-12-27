@@ -3,7 +3,7 @@
 let PW; try { PW = require('playwright-core'); } catch (e) { PW = require('playwright'); }
 const { chromium } = PW, fs = require('fs'), path = require('path');
 const LOJA = 'https://www.cwtrends.com.br', PASTA = __dirname, PALAVRA = 'creatina';
-const LIM = { home: 8, busca: 12, aviso: 8, checkout: 15, tela: 25 };
+const LIM = { home: 8, busca: 12, aviso: 8, checkout: 6, tela: 12 };
 const MEDE = /google-analytics\.com|analytics\.google\.com|googleadservices|doubleclick\.net|facebook\.(com|net)|analytics\.tiktok|clarity\.ms|metricool|pageviews\.tray|bat\.bing/;
 const seg = t => +((Date.now() - t) / 1000).toFixed(1);
 const ex = process.env.CW_CHROME || undefined;
@@ -78,8 +78,10 @@ async function caminho(b, cel) {
   const b = await chromium.launch({ executablePath: ex, args: ['--no-sandbox'], proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined });
   const out = [];
   for (const cel of [true, false]) { let r = await caminho(b, cel); if (!r.ok) { const antes = r.etapa + ': ' + r.erro; await new Promise(z => setTimeout(z, 60000)); r = await caminho(b, cel); if (r.ok) r.avisos.push('falhou na 1ª tentativa (' + antes + ') e passou na 2ª'); r.tentativas = 2; } out.push(r); }
+  /* 26/12: o servidor do checkout da Tray às vezes segura a resposta uns 3 s. Mede 20 aberturas dele e 20 de outra página da loja, só leitura, pra saber de quem é a demora. */
+  const srv = {}; for (const [k, u] of [['checkout', '/checkout?store_id=920697&session_id=robo'], ['loja', '/noticias?robo=']]) { const v = []; for (let i = 0; i < 20; i++) { const t = Date.now(); try { await (await fetch(LOJA + u + i, { headers: { 'user-agent': 'Mozilla/5.0 Chrome/140 CWRobo' } })).text(); v.push(Date.now() - t); } catch (e) { v.push(30000); } await new Promise(z => setTimeout(z, 300)); } v.sort((a, b) => a - b); srv[k] = { mediana_ms: v[10], pior_ms: v[19], acima_de_2s: v.filter(x => x > 2000).length + ' de 20' }; }
   await b.close();
   const f = path.join(PASTA, 'compra.json'); let H = []; try { H = JSON.parse(fs.readFileSync(f)).historico || []; } catch (e) {}
-  const u = { quando: new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }), ok: out.every(x => x.ok), testes: out };
+  const u = { quando: new Date().toLocaleString('sv-SE', { timeZone: 'America/Sao_Paulo' }), ok: out.every(x => x.ok), testes: out, servidor: srv };
   fs.writeFileSync(f, JSON.stringify({ ultima: u, historico: [u, ...H].slice(0, 60) }, null, 1)); console.log(JSON.stringify(u, null, 1));
 })().catch(e => { console.error(e); process.exit(1); });
