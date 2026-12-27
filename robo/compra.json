@@ -1,44 +1,79 @@
 {
  "ultima": {
-  "quando": "2026-12-26 21:57:59",
-  "ok": false,
+  "quando": "2026-12-26 21:59:31",
+  "ok": true,
   "testes": [
    {
     "aparelho": "celular",
-    "ok": false,
-    "etapa": "abrir a tela do checkout",
+    "ok": true,
+    "etapa": "completo",
     "tempos": {
-     "home": 1.1,
-     "busca": 1,
+     "home": 2.5,
+     "busca": 1.9,
      "aviso": 1.9,
-     "checkout": 2.1
+     "checkout": 3.7,
+     "tela": 7.8
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
     "preco": 49.9,
-    "erro": "page.waitForFunction: Timeout 45000ms exceeded.",
-    "carrinho_limpo": true,
-    "tentativas": 2
+    "carrinho_limpo": true
    },
    {
     "aparelho": "computador",
-    "ok": false,
-    "etapa": "abrir a tela do checkout",
+    "ok": true,
+    "etapa": "completo",
     "tempos": {
      "home": 2.4,
-     "busca": 1.5,
-     "checkout": 3.7
+     "busca": 2.3,
+     "checkout": 3.4,
+     "tela": 6.4
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
     "preco": 49.9,
-    "erro": "page.waitForFunction: Timeout 45000ms exceeded.",
-    "carrinho_limpo": true,
-    "tentativas": 2
+    "carrinho_limpo": true
    }
   ]
  },
  "historico": [
+  {
+   "quando": "2026-12-26 21:59:31",
+   "ok": true,
+   "testes": [
+    {
+     "aparelho": "celular",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 2.5,
+      "busca": 1.9,
+      "aviso": 1.9,
+      "checkout": 3.7,
+      "tela": 7.8
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "carrinho_limpo": true
+    },
+    {
+     "aparelho": "computador",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 2.4,
+      "busca": 2.3,
+      "checkout": 3.4,
+      "tela": 6.4
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "carrinho_limpo": true
+    }
+   ]
+  },
   {
    "quando": "2026-12-26 21:57:59",
    "ok": false,
