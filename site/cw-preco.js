@@ -14,6 +14,24 @@
   };
 })();
 
+/* 26/12/2026 22h (Juliano: "ainda tá muito lento"): A PÁGINA APARECE ANTES. O miolo já está lido quando o rodapé entra, mas tudo esperava o fim dos 30 scripts da Tray (1 a 1,5 s a mais em branco).
+   cwLido() = o miolo já foi lido. cwCedo(f) = roda f nessa hora. As fotos da primeira tela entram direto, sem esperar o carregador do tema. Desligar pra testar: ?cwcedo=0 */
+(function(){
+  var W = window, D = document, off = /[?&]cwcedo=0/.test(location.search), fila = [], fim = 0, n = 0;
+  W.cwLido = function(){ return D.readyState !== 'loading' || (!off && !!D.querySelector('footer')); };
+  W.cwCedo = function(f){ if (fim) { try { f(); } catch (e) {} } else fila.push(f); };
+  if (/^\/(checkout|admin)/.test(location.pathname)) { W.cwFim = 1; return; }
+  if (!off) { var c = D.createElement('style'); c.textContent = 'html.cw-af2 main.site-main,html.cw-af2 footer.footer{transition:none!important}img.swiper-lazy[data-cwft]{opacity:1!important}html.cw-af body{background:#f0f0f0!important}'
+    /* nome do produto e atalhos do topo já no tamanho final: antes mudavam depois de aparecer (o visual do nome vem do GTM, regra cwl6css; se mudar lá, mudar aqui) */
+    + '.product-info>.product-name{font-size:12.5px!important;font-weight:700!important;color:#111!important;line-height:1.3!important;text-align:center!important;display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;overflow:hidden!important;min-height:2.6em}'
+    + 'html.cwtm.cw-semch main.site-main{margin-top:34px}'; (D.head || D.documentElement).appendChild(c); if (!D.getElementById('cwCh')) D.documentElement.classList.add('cw-semch'); }
+  /* a faixa de atalhos do topo (#cwCh, tema) entra depois: o lugar dela fica guardado e solta no mesmo instante. Nunca usar :has() no html aqui: o navegador recalcula a página toda (0,5 s virou 2,9 s) */
+  function atalhos(){ var h = D.querySelector('header.header'), o, fim2 = function(){ if (!D.getElementById('cwCh')) return 0; D.documentElement.classList.remove('cw-semch'); if (o) o.disconnect(); return 1; }; if (fim2()) return; if (h) { o = new MutationObserver(fim2); o.observe(h, { childList: true, subtree: true }); } setTimeout(function(){ D.documentElement.classList.remove('cw-semch'); }, 9000); }
+  W.cwCedo(atalhos);
+  function fotos(){ if (off || n > 5) return; [].forEach.call(D.querySelectorAll('.product-images .swiper-slide:first-child img.swiper-lazy[data-src], .showcase-catalog .product img.lazyload[data-src]'), function(i){ if (n > 5 || i.getAttribute('data-cwft')) return; i.setAttribute('data-cwft', '1'); n++; if (n < 3) i.setAttribute('fetchpriority', 'high'); if (!/empty/.test(i.getAttribute('data-src'))) i.src = i.getAttribute('data-src'); }); }
+  (function v(){ fotos(); if (W.cwLido()) { fim = 1; fila.forEach(function(f){ try { f(); } catch (e) {} }); W.cwFim = 1; return; } setTimeout(v, 25); })();
+})();
+
 /* 23/12/2026 (Juliano): miniatura própria nos favoritos dele. Só nos endereços internos: Painel, Pedidos do site e o que limpa o cache (?cwlimpa, que cai em ?x=número). O cliente continua vendo o ícone da loja. */
 (function(){
   var q = location.search, k = /[?&]pedidoscw=painel/.test(q) ? 'painel' : /[?&]pedidoscw/.test(q) ? 'pedidos' : /[?&]cwlimpa=/.test(q) || /^\?x=\d{13}$/.test(q) ? 'limpa' : ''; if (!k) return;
@@ -43,8 +61,8 @@
     [].forEach.call(document.querySelectorAll('.cwb-i b, .benefits-title, .cwb-in b'), function(b){ if (/^\s*Entrega (no mesmo dia|hoje)/i.test(b.textContent) || b.getAttribute('data-cwrec')) { b.setAttribute('data-cwrec', '1'); poe(b, 'Envio a partir de 05/01'); var p = b.parentNode, m = p && p.querySelector('small, .benefits-subtitle'); poe(m, f === 'H' ? 'Loja aberta hoje até 19h' : 'Loja em recesso de 24/12 a 04/01'); } });
     [].forEach.call(document.querySelectorAll('#noticia_dados p'), function(p){ if (/^\s*Pediu até 12h/.test(p.textContent)) p.textContent = 'De 24/12 a 04/01 a loja está em recesso. Os pedidos feitos agora saem a partir de 05/01.'; });
   }
-  var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(vai, 60); }).observe(document.documentElement, { childList: true, subtree: true });
-  vai(); document.addEventListener('DOMContentLoaded', vai); setInterval(vai, 30000);
+  var t; new MutationObserver(function(){ if (!document.querySelector('[data-cwduas]') && document.querySelector('.top-header a')) vai(); clearTimeout(t); t = setTimeout(vai, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+  vai(); cwCedo(vai); document.addEventListener('DOMContentLoaded', vai); setInterval(vai, 30000);
 })();
 
 /* 23/12/2026 (ok do Juliano 12h13): Google. 1) busca interna, "sem resultados" e promo de sábado do grupo ficam fora do Google; 2) texto principal da home diz "Suplementos em Curitiba". */
@@ -158,7 +176,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   if (/^\/(promos-de-sabado-do-grupo|checkout|carrinho|loja\/carrinho)/.test(location.pathname)) return;
   try { var s = document.createElement('style'); s.textContent = 'li.item:has(a[href*="/promos-de-sabado-do-grupo/"]),.swiper-slide:has(a[href*="/promos-de-sabado-do-grupo/"]),li.item:has(a[href*="/parte-do-pagamento-"]),.swiper-slide:has(a[href*="/parte-do-pagamento-"]){display:none!important}'; (document.head || document.documentElement).appendChild(s); } catch(e){}
   function some(){ [].forEach.call(document.querySelectorAll('a[href*="/promos-de-sabado-do-grupo/"],a[href*="/parte-do-pagamento-"]'), function(a){ if (a.closest('[class*="cart"],#cw-ps-volta')) return; var c = a.closest('li.item,.swiper-slide,.product,li'); if (c && c.style.display !== 'none') c.style.setProperty('display', 'none', 'important'); }); }
-  some(); try { new MutationObserver(function(){ some(); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
+  some(); try { var tq = 0; new MutationObserver(function(){ if (!tq) tq = setTimeout(function(){ tq = 0; some(); }, 120); }).observe(document.documentElement, {childList:true, subtree:true}); } catch(e){}
 })();
 /* 23/12/2026 · Resumo embaixo do nome (etiquetas + frase) em TODOS os produtos (pedido do Juliano: "por que em alguns tem e outros não?").
    Sai da própria descrição (FICHA RÁPIDA e "Pra quem é"), então produto novo já nasce com ele. Os 11 da tag "CW resumo do produto" do GTM seguem com o texto de lá. */
@@ -258,7 +276,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       setTimeout(function(){ if (d.parentNode && !window.cwMelhorias) { d.remove(); c.classList.remove('cwp-ok'); } }, 6000);
     });
   }
-  document.addEventListener('readystatechange', function(){ try { nasce(); } catch (e) {} }); document.addEventListener('DOMContentLoaded', function(){ var q = 0; new MutationObserver(function(){ if (!q) q = requestAnimationFrame(function(){ q = 0; try { nasce(); } catch (e) {} }); }).observe(document.body, {childList: true, subtree: true}); });
+  cwCedo(nasce); document.addEventListener('readystatechange', function(){ try { nasce(); } catch (e) {} }); document.addEventListener('DOMContentLoaded', function(){ var q = 0; new MutationObserver(function(){ if (!q) q = requestAnimationFrame(function(){ q = 0; try { nasce(); } catch (e) {} }); }).observe(document.body, {childList: true, subtree: true}); });
   if (document.readyState !== 'loading') try { nasce(); } catch (e) {}
   /* home: a página ficava em branco até a faixa Ofertas de hoje carregar (1,2 s a mais). Agora abre na hora com o lugar da faixa desenhado. */
   function faixa(){ var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php' || document.querySelector('.cwod')) return; var m = document.querySelector('main.site-main'), e = document.querySelector('.banners-grid'); if (!m || !e) return; while (e.parentElement && e.parentElement !== m) e = e.parentElement; if (e.parentElement !== m) return;
@@ -268,7 +286,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   function pronto(){ try { vant(); setTimeout(vant, 60); setTimeout(vant, 400); } catch (e) {} try { faixa(); } catch (e) {} }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pronto); else pronto();
   (function(){ var h = document.documentElement, t0 = 0, dep = 0, yy = null; if (!/^\/.+/.test(location.pathname)) return; h.classList.add('cw-esp');
-    (function v(){ var f = document.getElementById('form_comprar'), ja = document.readyState !== 'loading'; if (ja && !t0) t0 = Date.now(); var k = document.querySelector('#cwres, .cwdot'), l = lugar(f); if (k && l && (cg.indexOf(PID) < 0 || document.getElementById('cwtk-aviso'))) { /* com sabor, a lista de sabores muda de tamanho quando o GTM chega: espera ela parar por 0,2 s */
+    (function v(){ var f = document.getElementById('form_comprar'), ja = cwLido(); if (ja && !t0) t0 = Date.now(); var k = document.querySelector('#cwres, .cwdot'), l = lugar(f); if (k && l && (cg.indexOf(PID) < 0 || document.getElementById('cwtk-aviso'))) { /* com sabor, a lista de sabores muda de tamanho quando o GTM chega: espera ela parar por 0,2 s */
         var vb = f.querySelector('.product-variants li') || /kit/.test(f.className) ? f.querySelector('.actions') : null, y = vb ? Math.round(vb.getBoundingClientRect().top + window.pageYOffset) : 0; if (vb && !(window.google_tag_manager && window.google_tag_manager['GTM-N9P54DLJ'])) y = -Date.now(); if (y !== yy) { yy = y; dep = Date.now() + (vb ? 90 : 0); } }
       if ((ja && !f) || (dep && Date.now() - dep > 120) || (t0 && Date.now() - t0 > 1300)) return h.classList.remove('cw-esp'); setTimeout(v, 50); })(); })();
   /* página do produto: ao marcar o sabor a Tray apaga as fotos e carrega de novo. A foto de antes fica por cima até a nova chegar. */
@@ -304,10 +322,10 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   + 'div.product[data-ga4-id] .product-button{background:#111!important;color:#fff!important;border-color:#111!important;font-weight:800!important;border-radius:8px!important}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   /* 23/12: a página só aparece (classe cw-af do tema) depois que o recorte das fotos chegou, ou em 600 ms */
-  var pt = 0, pronto = function(){ if (document.readyState === 'loading') return setTimeout(pronto, 30); pt = pt || Date.now();
+  var pt = 0, pronto = function(){ if (!cwLido() || !window.cwFim) return setTimeout(pronto, 20); pt = pt || Date.now();
     /* 23/12 18h30: nas listas, espera também as peças do GTM (tamanho do nome, bolinha do brinde), até 0,6 s, pra abrir de uma vez e não mudar mais */
-    if (Date.now() - pt < 600 && location.pathname.length > 1 && !document.getElementById('form_comprar') && (!window.cwLt6 || [].slice.call(document.querySelectorAll('div.product[data-ga4-id]'), 0, 8).some(function(c){ return (window.cwBrV || []).indexOf(c.getAttribute('data-ga4-id')) >= 0 && !c.classList.contains('cw-br-on'); }))) return setTimeout(pronto, 30);
-    st.id = 'cw-preco-css'; }, rc = document.createElement('link'); rc.rel = 'stylesheet'; rc.href = 'https://cwtrends.github.io/promos-de-sabado/site/dados/recorte.css?v=' + Math.floor(Date.now() / 36e5); rc.onload = rc.onerror = pronto; setTimeout(pronto, 600); document.head.appendChild(rc);
+    if (Date.now() - pt < (window.cwEspera || (/[?&]cwcedo=0/.test(location.search) ? 600 : 120)) && location.pathname.length > 1 && !document.getElementById('form_comprar') && (!window.cwLt6 || [].slice.call(document.querySelectorAll('div.product[data-ga4-id]'), 0, 8).some(function(c){ return (window.cwBrV || []).indexOf(c.getAttribute('data-ga4-id')) >= 0 && !c.classList.contains('cw-br-on'); }))) return setTimeout(pronto, 30);
+    st.id = 'cw-preco-css'; if (location.pathname.length > 1) { var h = document.documentElement; h.className = h.className.replace(/\s*cw-af(?!2)/g, ''); } }, rc = document.createElement('link'); rc.rel = 'stylesheet'; rc.href = 'https://cwtrends.github.io/promos-de-sabado/site/dados/recorte.css?v=' + Math.floor(Date.now() / 36e5); rc.onload = rc.onerror = pronto; setTimeout(pronto, 600); document.head.appendChild(rc);
   function txt(el){ return el ? el.textContent.replace(/\s+/g,' ').trim() : ''; }
   function run(){
     [].forEach.call(document.querySelectorAll('.rebuilded-price'), function(b){
@@ -332,7 +350,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
     });
   }
   var t; function agenda(){ clearTimeout(t); t = setTimeout(run, 120); }
-  run(); document.addEventListener('DOMContentLoaded', run); window.addEventListener('load', run);
+  run(); cwCedo(run); document.addEventListener('DOMContentLoaded', run); window.addEventListener('load', run);
   new MutationObserver(agenda).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
 
@@ -833,7 +851,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
     });
   }
   function tudo(){ try { topo(); nota(); marca(); } catch(e){} }
-  tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
+  tudo(); cwCedo(tudo); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(tudo, 50); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
 
@@ -1122,7 +1140,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var t; function agenda(){ clearTimeout(t); t = setTimeout(ajusta, 150); }
   document.addEventListener('change', function(e){ if (e.target && /^radioVariant/.test(e.target.name || '')) agenda(); }, true);
-  ajusta(); document.addEventListener('DOMContentLoaded', ajusta); window.addEventListener('load', ajusta);
+  ajusta(); cwCedo(ajusta); document.addEventListener('DOMContentLoaded', ajusta); window.addEventListener('load', ajusta);
   new MutationObserver(function(){ var f = document.getElementById('form_comprar'), el = f && f.querySelector('.price-avista'); if (el && ult.split('|')[1] !== el.textContent.trim()) agenda(); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
 
@@ -1892,7 +1910,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     }).catch(function(){});
   }
   function tudo(){ try { aplica(); } catch(e){} }
-  tudo(); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
+  tudo(); cwCedo(tudo); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tudo);
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(function(){ tudo(); if (document.querySelector('#cw-frete, .cw-frete, .cw-frete-modal, .plugoo-cart-preview-sidebar')) { carrinho(); textoCarrinho(); } try { segunda(); } catch(e){} }, 120); }).observe(document.documentElement, {childList:true, subtree:true, characterData:true});
 })();
 
@@ -2208,12 +2226,13 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var TX = 'R$ 119,90 cada + camiseta de presente';
   function ehCrush(el){ var c = el.closest('[data-ga4-id="6514"], li.item, .product'); if (!c) return false; if (c.getAttribute('data-ga4-id') === '6514' || c.querySelector('[data-ga4-id="6514"]')) return true; var a = c.querySelector('a[href*="2-protein-crush-900g"]'); return !!a; }
   function roda(){
+    if (!/2-protein-crush/.test(location.pathname) && !document.querySelector('[data-ga4-id="6514"], a[href*="2-protein-crush-900g"]')) return;
     if (/2-protein-crush-900g-under-labz/.test(location.pathname)) { [].forEach.call(document.querySelectorAll('.cw-eco, .cwBn-eco, .cwB-eco'), function(e){ if (e.textContent !== TX) e.textContent = TX; }); }
     [].forEach.call(document.querySelectorAll('.cw-eco, .cwBn-eco, .cwB-eco, .cwod-eco'), function(e){ if (ehCrush(e) && e.textContent !== TX) e.textContent = TX; });
     [].forEach.call(document.querySelectorAll('[data-ga4-id="6514"] .new-old-price, [data-ga4-id="6514"] .cwod-l s'), function(s){ s.style.display = 'none'; });
   }
   roda(); var n = 0, iv = setInterval(function(){ roda(); if (++n > 40) clearInterval(iv); }, 500);
-  try { new MutationObserver(function(){ roda(); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
+  try { var tq = 0; new MutationObserver(function(){ if (!tq) tq = setTimeout(function(){ tq = 0; roda(); }, 60); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
 })();
 
 
@@ -2229,8 +2248,9 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function p2(n){ return (n < 10 ? '0' : '') + n; }
   function iso(d){ return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
   function util(d){ var w = d.getDay(); return w > 0 && w < 6 && FER.indexOf(iso(d)) < 0; }
+  var fBR;
   function agoraBR(){
-    var o = {}, f = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Sao_Paulo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'});
+    var o = {}, f = fBR = fBR || new Intl.DateTimeFormat('en-US', {timeZone: 'America/Sao_Paulo', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23'});
     f.formatToParts(new Date()).forEach(function(x){ o[x.type] = +x.value; });
     return {d: new Date(o.year, o.month - 1, o.day), h: o.hour, m: o.minute};
   }
