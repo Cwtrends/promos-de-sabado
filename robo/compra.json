@@ -1,6 +1,6 @@
 {
  "ultima": {
-  "quando": "2026-12-26 21:59:31",
+  "quando": "2026-12-26 23:14:45",
   "ok": true,
   "testes": [
    {
@@ -8,11 +8,11 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 2.5,
-     "busca": 1.9,
-     "aviso": 1.9,
-     "checkout": 3.7,
-     "tela": 7.8
+     "home": 2.7,
+     "busca": 1.1,
+     "aviso": 2.5,
+     "checkout": 0.9,
+     "tela": 6.1
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
@@ -24,19 +24,80 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 2.4,
-     "busca": 2.3,
-     "checkout": 3.4,
-     "tela": 6.4
+     "home": 1,
+     "busca": 0.9,
+     "checkout": 4.8,
+     "tela": 10.7
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
     "preco": 49.9,
     "carrinho_limpo": true
    }
-  ]
+  ],
+  "servidor": {
+   "checkout": {
+    "mediana_ms": 697,
+    "pior_ms": 3333,
+    "acima_de_2s": "1 de 20"
+   },
+   "loja": {
+    "mediana_ms": 420,
+    "pior_ms": 598,
+    "acima_de_2s": "0 de 20"
+   }
+  }
  },
  "historico": [
+  {
+   "quando": "2026-12-26 23:14:45",
+   "ok": true,
+   "testes": [
+    {
+     "aparelho": "celular",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 2.7,
+      "busca": 1.1,
+      "aviso": 2.5,
+      "checkout": 0.9,
+      "tela": 6.1
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "carrinho_limpo": true
+    },
+    {
+     "aparelho": "computador",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 1,
+      "busca": 0.9,
+      "checkout": 4.8,
+      "tela": 10.7
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "carrinho_limpo": true
+    }
+   ],
+   "servidor": {
+    "checkout": {
+     "mediana_ms": 697,
+     "pior_ms": 3333,
+     "acima_de_2s": "1 de 20"
+    },
+    "loja": {
+     "mediana_ms": 420,
+     "pior_ms": 598,
+     "acima_de_2s": "0 de 20"
+    }
+   }
+  },
   {
    "quando": "2026-12-26 21:59:31",
    "ok": true,
