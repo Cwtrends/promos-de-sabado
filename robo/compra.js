@@ -62,6 +62,10 @@ async function caminho(b, cel) {
       /* tela de identificação: campo de e-mail e botão Continuar. Ela não mostra produto nem preço; esses já foram conferidos no carrinho. */
       await p.waitForFunction(() => { const v = x => x.offsetWidth > 40; return [...document.querySelectorAll('input')].some(x => v(x) && /mail|cpf/i.test([x.type, x.name, x.id, x.placeholder, x.getAttribute('aria-label')].join(' '))) && [...document.querySelectorAll('button,a,input[type=submit]')].some(x => v(x) && /^\s*continuar\s*$/i.test(x.textContent || x.value || '')); }, null, { timeout: 45000 });
       R.tempos.tela = seg(t);
+      /* resumo do pedido em cima do e-mail (GTM versão 309): tem que mostrar o total do Pix */
+      R.resumo = await p.waitForSelector('#cw-resumo .v', { state: 'visible', timeout: 8000 }).then(h => h.innerText()).catch(() => '');
+      if (!R.resumo) R.avisos.push('o resumo do pedido não apareceu na tela do e-mail');
+      else if (Math.abs(+R.resumo.replace(/[^\d,]/g, '').replace(',', '.') - it.preco * 0.94) > 0.02) R.avisos.push('resumo do pedido mostra ' + R.resumo + ' e o Pix do carrinho dá ' + (it.preco * 0.94).toFixed(2));
     }
     await p.waitForTimeout(1500); await p.screenshot({ path: path.join(PASTA, 'ultima-' + R.aparelho + '.jpg'), type: 'jpeg', quality: 55 }).catch(() => {});
     for (const k in LIM) if (R.tempos[k] > LIM[k]) R.avisos.push('lento em ' + k + ': ' + R.tempos[k] + ' s (limite ' + LIM[k] + ' s)');
