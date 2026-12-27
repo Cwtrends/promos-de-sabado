@@ -3160,3 +3160,35 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var t = 0; new MutationObserver(function(){ if (!t) t = setTimeout(function(){ t = 0; ve(); }, 40); }).observe(D.documentElement, { childList: true, subtree: true, characterData: true }); ve();
 })();
+
+/* 27/12/2026 (ok do Juliano 12h56): loja física no topo de /contato: fachada, rota, ficha do Google, WhatsApp, horário, estacionamento, retirada e entrega. O aviso do recesso some sozinho em 05/01. */
+(function(){
+  if (window.cwCtOn || !/^\/contato\/?$/.test(location.pathname)) return; window.cwCtOn = 1;
+  var FICHA='https://www.google.com/maps?cid=11048074677645406685',
+      ROTA='https://www.google.com/maps/dir/?api=1&destination=CwTrends+Suplementos&destination_place_id=ChIJAQCMFPDl3JQR3fEKVWKlUpk',
+      WA='https://api.whatsapp.com/send?phone=5541999798599';
+  function vai(){
+    var h=document.querySelector('.box-form'); if(!h||document.querySelector('.cwct')) return !!h;
+    var rec=(window.cwCtAgora||Date.now())<Date.parse('2027-01-05T00:00:00-03:00');
+    var c=document.createElement('style'); c.textContent=
+    '.cwct{background:#fff;border-radius:12px;overflow:hidden;margin:0 0 28px;color:#111;box-shadow:0 1px 4px rgba(0,0,0,.08)}'+
+    '.cwct *{box-sizing:border-box}.cwct-f{display:block;width:100%;height:auto!important;aspect-ratio:5/4;object-fit:cover}'+
+    '.cwct-c{padding:18px 16px 16px}.cwct h2{font-size:20px;line-height:1.25;font-weight:700;margin:0 0 4px}'+
+    '.cwct p{margin:0;font-size:15px;line-height:1.45}.cwct-r{background:#f8ead9;border-radius:8px;padding:10px 12px;margin:12px 0 0!important;font-weight:600}'+
+    '.cwct-b{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}.cwct-b a{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;font-size:15px;font-weight:700;text-decoration:none;text-align:center;background:#fff;color:#111;border:1.5px solid #111}'+
+    '.cwct-b a.p{grid-column:1/-1;background:#111;color:#fff}.cwct ul{list-style:none;margin:14px 0 0;padding:0}.cwct li{padding:12px 0;border-top:1px solid #eee;font-size:15px;line-height:1.45}.cwct li b{display:block;font-size:15px;margin-bottom:2px}'+
+    '@media(min-width:900px){.cwct{display:grid;grid-template-columns:46% 54%}.cwct-f{height:100%!important;aspect-ratio:auto;object-position:18% 50%}.cwct-c{padding:26px 28px}.cwct h2{font-size:24px}}';
+    document.head.appendChild(c);
+    var d=document.createElement('section'); d.className='cwct'; d.setAttribute('aria-label','Loja física');
+    d.innerHTML='<img class="cwct-f" src="https://cwtrends.github.io/promos-de-sabado/site/fotos/fachada/fachada-contato.jpg" alt="Fachada da loja na Av. Anita Garibaldi, 1874, em Curitiba" width="1000" height="800">'+
+    '<div class="cwct-c"><h2>Av. Anita Garibaldi, 1874</h2><p>Boa Vista, Curitiba, PR. CEP 82200-540</p>'+
+    (rec?'<p class="cwct-r">A loja está em recesso e volta em 05/01, às 9h. O site segue aberto e os pedidos saem a partir desse dia.</p>':'')+
+    '<div class="cwct-b"><a class="p" href="'+ROTA+'" target="_blank" rel="noopener">Como chegar</a><a href="'+FICHA+'" target="_blank" rel="noopener">Ver no Google</a><a href="'+WA+'" target="_blank" rel="noopener">WhatsApp</a></div>'+
+    '<ul><li><b>Horário</b>Segunda a sexta das 9h às 19h. Sábado das 9h às 15h. Domingo fechado.</li>'+
+    '<li><b>Estacionamento</b>Tem estacionamento na loja.</li>'+
+    '<li><b>Compre no site e retire aqui</b>'+(rec?'A retirada volta em 05/01. ':'')+'Fica pronto em até 2 horas e você recebe um e‑mail avisando. Pode mandar buscar por aplicativo.</li>'+
+    '<li><b>Entrega</b>'+(rec?'A entrega volta em 05/01. ':'')+'Em Curitiba, pagou até 12h de segunda a sexta, chega no mesmo dia, à tarde. Frete grátis acima de R$ 189,90 no Pix.</li></ul></div>';
+    var cols=h.closest('.cols')||h; cols.parentNode.insertBefore(d,cols); return true;
+  }
+  if(!vai()){var n=0,t=setInterval(function(){if(vai()||++n>40)clearInterval(t)},100)}
+})();
