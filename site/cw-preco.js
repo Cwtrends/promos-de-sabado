@@ -2992,6 +2992,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     e.preventDefault(); e.stopImmediatePropagation(); if (cedoT) return; cedoT = Date.now();
     (function g(){ if (!pronta() && Date.now() - cedoT < 3000) return setTimeout(g, 50); cedoT = 0; b.cwVai = 1; try { b.click(); } finally { b.cwVai = 0; } })();
   }, true);
+  /* 27/12 17h30: o mesmo na lista e na busca (Comprar do tema e o nosso com caixinha de sabor): toque antes de acertar o carrinho punha o produto num carrinho e a loja mostrava outro, vazio */
+  window.addEventListener('click', function(e){
+    var b = e.target && e.target.closest && e.target.closest('form.add-to-cart,.cwp-c:not(.ph) .cwp-add'); if (!b || b.cwVai || (!b.cwEsp && sesOk && calma())) return;
+    e.preventDefault(); e.stopImmediatePropagation(); if (b.cwEsp) return; b.cwEsp = Date.now(); b.style.opacity = '.55';
+    (function g(){ if (!(sesOk && calma()) && Date.now() - b.cwEsp < 3000) return setTimeout(g, 50); b.cwEsp = 0; b.style.opacity = ''; b.cwVai = 1; try { b.click(); } finally { b.cwVai = 0; } })();
+  }, true);
   function ja(){
     var b = D.querySelector('#button-buy'), v = D.querySelector('.cwja');
     if (!b || !vis(b) || b.disabled || !/comprar/i.test(b.textContent || b.value || '')) { if (v && !v.disabled) v.style.display = 'none'; return; }
