@@ -1,4 +1,4 @@
-/* 26/12/2026: 1) resposta da Tray parada ha mais de 1,5 s (frete e formas de pagamento, so leitura): pede de novo e usa a que chegar primeiro. 2) resumo do pedido na tela do e-mail. */
+/* 26/12/2026: 1) resposta da Tray parada ha mais de 1,2 s (frete e formas de pagamento, so leitura): pede de novo e usa a que chegar primeiro. 2) resumo do pedido na tela do e-mail. */
 try { if (!window.cwRapido && location.pathname.replace(/\/+$/, "") === "/checkout") { window.cwRapido = 1;
   if (!/[?&]cwrap=0/.test(location.search)) (function () { var P = XMLHttpRequest.prototype, ab = P.open, en = P.send, hd = P.setRequestHeader, RE = /\/checkout\/api\/(shipping\/cotation|paymentsGroups)(\?|\/?$)/;
     P.open = function (m, u, a) { this.cwR = String(m).toUpperCase() === "GET" && a !== false && RE.test(String(u)) ? { u: String(u), h: {} } : null; return ab.apply(this, arguments); };
@@ -10,7 +10,7 @@ try { if (!window.cwRapido && location.pathname.replace(/\/+$/, "") === "/checko
         D("readyState", 4); D("status", 200); D("statusText", "OK"); D("response", v); if (x.responseType !== "json") D("responseText", t); D("responseURL", c.u); x.getAllResponseHeaders = function () { return "content-type: application/json\r\n"; }; x.getResponseHeader = function (k) { return /content-type/i.test(k) ? "application/json" : null; };
         ["readystatechange", "load", "loadend"].forEach(function (k, i) { if (f[i]) f[i].call(x, new ProgressEvent(k)); });
         if (window.dataLayer) window.dataLayer.push({ event: "cw_checkout_refez", cw_onde: c.u.split("?")[0].slice(-20), cw_ms: Date.now() - t0 });
-      }).catch(function () {}); }, 1500); x.addEventListener("loadend", function () { clearTimeout(c.t); }); } return en.apply(x, arguments); }; })();
+      }).catch(function () {}); }, 1200); x.addEventListener("loadend", function () { clearTimeout(c.t); }); } return en.apply(x, arguments); }; })();
   (function () { var L = null, ped = 0, S = (/[?&]session_id=(\w+)/.exec(location.search) || [])[1];
     var R = function (v) { return "R$ " + v.toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, "."); }, E = function (t) { var d = document.createElement("i"); d.textContent = t; return d.innerHTML; };
     var nome = function (x) { return String(x.product_name || "").replace(/\s*\(Ref\.[\s\S]*$/, "").replace(/<[^>]*>/g, " ").replace(/\s*\(Brinde\)/i, "").trim(); };
