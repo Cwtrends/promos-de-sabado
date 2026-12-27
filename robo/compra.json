@@ -1,0 +1,82 @@
+{
+ "ultima": {
+  "quando": "2026-12-26 21:57:59",
+  "ok": false,
+  "testes": [
+   {
+    "aparelho": "celular",
+    "ok": false,
+    "etapa": "abrir a tela do checkout",
+    "tempos": {
+     "home": 1.1,
+     "busca": 1,
+     "aviso": 1.9,
+     "checkout": 2.1
+    },
+    "avisos": [],
+    "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+    "preco": 49.9,
+    "erro": "page.waitForFunction: Timeout 45000ms exceeded.",
+    "carrinho_limpo": true,
+    "tentativas": 2
+   },
+   {
+    "aparelho": "computador",
+    "ok": false,
+    "etapa": "abrir a tela do checkout",
+    "tempos": {
+     "home": 2.4,
+     "busca": 1.5,
+     "checkout": 3.7
+    },
+    "avisos": [],
+    "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+    "preco": 49.9,
+    "erro": "page.waitForFunction: Timeout 45000ms exceeded.",
+    "carrinho_limpo": true,
+    "tentativas": 2
+   }
+  ]
+ },
+ "historico": [
+  {
+   "quando": "2026-12-26 21:57:59",
+   "ok": false,
+   "testes": [
+    {
+     "aparelho": "celular",
+     "ok": false,
+     "etapa": "abrir a tela do checkout",
+     "tempos": {
+      "home": 1.1,
+      "busca": 1,
+      "aviso": 1.9,
+      "checkout": 2.1
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "erro": "page.waitForFunction: Timeout 45000ms exceeded.",
+     "carrinho_limpo": true,
+     "tentativas": 2
+    },
+    {
+     "aparelho": "computador",
+     "ok": false,
+     "etapa": "abrir a tela do checkout",
+     "tempos": {
+      "home": 2.4,
+      "busca": 1.5,
+      "checkout": 3.7
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "erro": "page.waitForFunction: Timeout 45000ms exceeded.",
+     "carrinho_limpo": true,
+     "tentativas": 2
+    }
+   ]
+  }
+ ]
+}
