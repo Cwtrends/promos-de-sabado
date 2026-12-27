@@ -1,0 +1,24 @@
+name: Preço no Pix e foto certa pro catálogo do Meta
+on:
+  schedule:
+    - cron: '3,33 * * * *'
+  push:
+    paths: ['robos/meta_feed.py', 'robos/fotos_meta.py']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: meta-feed
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 robos/fotos_meta.py
+      - run: python3 robos/meta_feed.py
+      - name: Salva se mudou
+        run: |
+          git config user.name "cw-espelho"
+          git config user.email "cw-espelho@users.noreply.github.com"
+          git add site/dados/fotos-meta.csv site/dados/meta-feed.csv
+          git diff --cached --quiet || (git commit -qm "Catalogo do Meta: preco no Pix e fotos" && git pull --rebase -q && git push -q)
