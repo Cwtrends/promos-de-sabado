@@ -54,7 +54,8 @@ pais = {campo(i, "g:id"): campo(i, "g:gtin") for i in itens}
 antes = {}
 if os.path.exists(AQ):
     antes = {l["id"]: l["gtin"] for l in csv.DictReader(open(AQ, encoding="utf8"), delimiter="\t")}
-falta = [i for i, g in pais.items() if not vale(g)]
+# todos passam pela conferencia: codigo que o cadastro repete em mais de 1 sabor nao prova qual sabor e, entao nao vai
+falta = list(pais)
 var = {}
 for k in range(0, len(falta), 8):
     pg = 1
@@ -65,12 +66,19 @@ for k in range(0, len(falta), 8):
         if pg * 50 >= int(d["paging"]["total"]):
             break
         pg += 1
-esc = {i: g for i, g in pais.items() if vale(g)}
+esc, duvida = {i: g for i, g in pais.items() if vale(g) and not var.get(i)}, []
 for i in falta:
-    vs = [v for v in var.get(i, []) if str(v.get("available")) == "1" and vale(v.get("ean"))]
+    if not var.get(i):
+        continue
+    todos = [(v.get("ean") or "").strip() for v in var[i]]
+    vs = [v for v in var[i] if str(v.get("available")) == "1" and vale(v.get("ean")) and todos.count(v["ean"].strip()) == 1]
+    if any(todos.count(e) > 1 for e in todos if e):
+        duvida.append(i)
     if vs:
         cod = [v["ean"].strip() for v in vs]
         esc[i] = antes[i] if antes.get(i) in cod else max(vs, key=lambda v: (int(v.get("quantity_sold") or 0), -int(v["id"])))["ean"].strip()
+ruins = {e for i in duvida for e in [(v.get("ean") or "").strip() for v in var[i]] if e and [(v.get("ean") or "").strip() for v in var[i]].count(e) > 1}
+esc = {i: "" if g in ruins else g for i, g in esc.items()}
 # mesmo codigo em 2 produtos confunde o Google: fica so no primeiro (o de linha), menos no de validade curta
 usado, dup = {}, 0
 for i in sorted(esc, key=int):
@@ -85,4 +93,4 @@ with open(AQ, "w", encoding="utf8") as f:
     f.write("id\tgtin\tmin_handling_time\tmax_handling_time\n")
     for i in sorted(pais, key=int):
         f.write(f"{i}\t{esc.get(i, '')}\t{a}\t{b}\n")
-print(len(pais), "produtos,", sum(bool(x) for x in esc.values()), "com codigo (antes", sum(vale(g) for g in pais.values()), "), repetidos", dup, ", separacao", a, "a", b)
+print(len(pais), "produtos,", sum(bool(x) for x in esc.values()), "com codigo (antes", sum(vale(g) for g in pais.values()), "), repetidos", dup, ", separacao", a, "a", b, ", sabores com codigo repetido no cadastro:", duvida)
