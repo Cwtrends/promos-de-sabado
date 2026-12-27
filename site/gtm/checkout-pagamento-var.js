@@ -1,6 +1,8 @@
-/* 27/12/2026: trocar a entrega fazia a Tray desmarcar o pagamento, e o Finalizar ficava apagado sem explicar. Marca de novo a mesma forma que o cliente tinha escolhido. */
-try{if(/^\/checkout\/?$/.test(location.pathname)&&!window.cwPgM){window.cwPgM=1;(function(){var D=document,K="",A=0,N=0,V=0,T=0;
-D.addEventListener("click",function(e){var x=e.target.closest?e.target:0,g=x&&x.closest(".ch-payment-group"),i;if(g&&e.isTrusted){i=g.querySelector("input[name=payment_method_id]");K=i?i.id:"";A=0}else if(x&&x.closest(".ch-shipping-card")){A=Date.now();N=0;V=0} },true);
-setInterval(function(){try{if(!A||!K)return;if(Date.now()-A>20000){A=0;return}
+/* 27/12/2026: trocar a entrega fazia a Tray desmarcar o pagamento, e o Finalizar ficava apagado sem explicar. Marca de novo a mesma forma que o cliente tinha escolhido. E, se o Pix automatico ficou escolhido por dentro mas desmarcado na tela, abre ele. */
+try{if(/^\/checkout\/?$/.test(location.pathname)&&!window.cwPgM){window.cwPgM=1;(function(){var D=document,K="",A=0,N=0,V=0,T=0,U=0,W=0,M=0;
+D.addEventListener("click",function(e){var x=e.target.closest?e.target:0,g=x&&x.closest(".ch-payment-group"),i;if(g&&e.isTrusted){i=g.querySelector("input[name=payment_method_id]");K=i?i.id:"";A=0;U=1}else if(x&&x.closest(".ch-shipping-card")){A=Date.now();N=0;V=0} },true);
+setInterval(function(){try{var z=D.querySelector("input[name=payment_method_id]:checked"),h=z&&z.closest(".ch-payment-group"),q=D.querySelectorAll(".ch-payment-group");
+if(!U&&h&&h.offsetHeight>0&&![].some.call(q,function(y){return /selected/.test(y.className)})&&[].some.call(D.querySelectorAll("button.btn-finall"),function(y){return y.offsetHeight>0&&!y.disabled})){if(!W)W=Date.now();else if(Date.now()-W>900&&M<2){M++;W=0;(h.querySelector("h3")||z).click()} }else W=0;
+if(!A||!K)return;if(Date.now()-A>20000){A=0;return}
 var r=D.getElementById(K),g=r&&r.closest(".ch-payment-group"),c=D.querySelector("input[name=payment_method_id]:checked");if(c||!g||!g.offsetHeight||r.disabled||[].some.call(D.querySelectorAll(".ch-shipping-card"),function(s){return s.offsetHeight>0})){V=0;return}
 if(!V){V=Date.now();return}if(Date.now()-V<400||Date.now()-T<2500||N>2)return;N++;T=Date.now();(g.querySelector("h3")||r).click()}catch(x){} },150)})()} }catch(e){}
