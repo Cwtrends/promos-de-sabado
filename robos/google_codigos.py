@@ -78,7 +78,8 @@ for i in sorted(esc, key=int):
         esc[i] = ""; dup += 1
     else:
         usado[esc[i]] = i
-hoje = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=3)).date()
+# o Google le a 0h: a rodada das 23h35 ja conta como o dia seguinte
+hoje = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=2)).date()
 a, b = prazo(hoje)
 with open(AQ, "w", encoding="utf8") as f:
     f.write("id\tgtin\tmin_handling_time\tmax_handling_time\n")
