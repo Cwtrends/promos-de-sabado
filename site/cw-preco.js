@@ -2875,6 +2875,20 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poe); poe();
 })();
 
+/* 26/12/2026: ANALYTICS CERTO NO CARRINHO. 1) na página do produto a Tray manda o 1o [data-product-id] da página, que era sempre o whey do menu (produto 1): agora o 1o é o produto da página.
+   2) compra pela lista, busca e ofertas não mandava add_to_cart nenhum: agora manda, com o item lido do carrinho. */
+(function(){
+  var W = window, D = document; if (W.cwGa4On || /^\/(checkout|admin)/.test(location.pathname)) return; W.cwGa4On = 1; var sub = 0;
+  function marca(){ if (D.querySelector('meta[data-product-id]')) return; var i = D.querySelector('input[name="ProductComment[product_id]"]'), id = i && i.value, d = W.dataLayer || []; if (!id && D.getElementById('form_comprar')) for (var k = 0; k < d.length; k++) if (d[k] && d[k].idProduct) { id = d[k].idProduct; break; } if (!id || !/^\d+$/.test(String(id)) || !D.getElementById('form_comprar')) return; var m = D.createElement('meta'); m.setAttribute('data-product-id', id); D.head.insertBefore(m, D.head.firstChild); }
+  cwCedo(marca); D.addEventListener('DOMContentLoaded', marca); W.addEventListener('load', marca);
+  W.addEventListener('submit', function(e){ marca(); if (e.target && e.target.id === 'form_comprar') sub = Date.now(); }, true);
+  function n(t){ return String(t || '').toLowerCase().replace(/\(ref\.[\s\S]*$/, '').replace(/[^a-z0-9à-ú]+/g, ' ').trim(); }
+  function manda(nome, q){ var s = ''; try { s = cart.session(); } catch (x) {} if (!s || !W.dataLayerGa4 || Date.now() - sub < 8000) return;
+    fetch('/web_api/carts/' + s, { credentials: 'same-origin', cache: 'no-store' }).then(function(r){ return r.json(); }).then(function(l){ var a = n(nome), v = (l || []).map(function(x){ return x.Cart; }).filter(function(c){ return +c.price > 0.05; }), c = v.filter(function(c){ var b = n(c.product_name); return a && (b.indexOf(a.slice(0, 22)) === 0 || a.indexOf(b.slice(0, 22)) === 0); }).pop() || v[v.length - 1]; if (!c) return;
+      var qt = +q || 1; (function(){ W.dataLayerGa4.push(arguments); })('event', 'add_to_cart', { currency: 'BRL', value: Math.round(c.price * qt * 100) / 100, items: [{ item_id: String(c.product_id), item_name: String(c.product_name).replace(/\s*\(Ref\.[\s\S]*$/, '').replace(/<[^>]*>/g, ' ').trim(), price: +c.price, quantity: qt }], cw_onde: 'lista' }); }).catch(function(){}); }
+  setInterval(function(){ var f = W.cwAvisoCarrinho; if (!f || f.cwga) return; var g = function(a, b){ try { manda(a, b); } catch (x) {} return f.apply(this, arguments); }; g.cwga = 1; g.cwja = f.cwja; W.cwAvisoCarrinho = g; }, 400);
+})();
+
 /* 26/12/2026 (auditoria do GPT, ok do Juliano 20h18: "tomem partido"): 1) COMPRAR AGORA na página do produto: põe no carrinho pelo caminho normal (sabor, tamanho, brinde) e segue direto pro pagamento.
    2) no computador, foto da listagem mais baixa pra preço e botão aparecerem sem rolar. 3) busca: quem tem todas as palavras vem primeiro, e palavra escrita errada é corrigida. */
 (function(){
@@ -2930,7 +2944,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (v) return; c.classList.add('cwja-b'); o.setAttribute('aria-label', 'Pôr no carrinho'); v = D.createElement('button'); v.type = 'button'; v.className = 'cwja-f'; v.textContent = 'Comprar agora'; v.onclick = function(e){ e.stopPropagation(); compra(v); }; c.appendChild(v);
   }
   /* listagem, busca e home: o aviso "Foi pro carrinho" ganha o botão que vai direto pro pagamento */
-  function aviso(){ var f = window.cwAvisoCarrinho; if (!f || f.cwja) return; var n = function(){ var r = f.apply(this, arguments); try { var x = D.querySelector('#cwav .cwav-b'); if (x && !x.querySelector('.cwja-a') && window.cwPagar) { var g = D.createElement('button'); g.type = 'button'; g.className = 'cwja-a'; g.textContent = 'Ir pro pagamento'; g.onclick = function(){ segue(g, function(){ g.disabled = false; g.textContent = 'Ir pro pagamento'; }); }; x.insertBefore(g, x.firstChild); } } catch (e) {} return r; }; n.cwja = 1; window.cwAvisoCarrinho = n; }
+  function aviso(){ var f = window.cwAvisoCarrinho; if (!f || f.cwja) return; var n = function(){ var r = f.apply(this, arguments); try { var x = D.querySelector('#cwav .cwav-b'); if (x && !x.querySelector('.cwja-a') && window.cwPagar) { var g = D.createElement('button'); g.type = 'button'; g.className = 'cwja-a'; g.textContent = 'Ir pro pagamento'; g.onclick = function(){ segue(g, function(){ g.disabled = false; g.textContent = 'Ir pro pagamento'; }); }; x.insertBefore(g, x.firstChild); } } catch (e) {} return r; }; n.cwja = 1; n.cwga = f.cwga; window.cwAvisoCarrinho = n; }
   setInterval(function(){ barra(); aviso(); }, 500); barra(); aviso();
   ja(); if (window.cwCedo) cwCedo(ja); setInterval(ja, 1000);
 
