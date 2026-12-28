@@ -3232,7 +3232,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     '<ul><li><b>Horário</b>Segunda a sexta das 9h às 19h. Sábado das 9h às 15h. Domingo fechado.</li>'+
     '<li><b>Estacionamento</b>Tem estacionamento na loja.</li>'+
     '<li><b>Compre no site e retire aqui</b>'+(rec?'A retirada volta em 05/01. ':'')+'Fica pronto em até 2 horas e você recebe um e‑mail avisando. Pode mandar buscar por aplicativo.</li>'+
-    '<li><b>Entrega</b>'+(rec?'A entrega volta em 05/01. ':'')+'Em Curitiba, pagou até 12h de segunda a sexta, chega no mesmo dia, à tarde. Frete grátis acima de R$ 189,90 no Pix.</li></ul></div>';
+    '<li><b>Entrega</b>'+(rec?'A entrega volta em 05/01. ':'')+'Em Curitiba, pagou até 12h de segunda a sexta, chega no mesmo dia, à tarde. Frete grátis a partir de R$ 189,90 no Pix.</li></ul></div>';
     var cols=h.closest('.cols')||h; cols.parentNode.insertBefore(d,cols); return true;
   }
   if(!vai()){var n=0,t=setInterval(function(){if(vai()||++n>40)clearInterval(t)},100)}
