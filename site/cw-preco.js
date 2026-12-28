@@ -2196,6 +2196,19 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
 })();
 })();
 
+/* 27/12 (Juliano 22h, "pode alterar sim, pela API"): faixa do grupo acima do rodapé (banner_footer_img do tema) vira a do Massa Nitro.
+   A Tray não deixa gravar no tema pela API (PUT /themes dá 401), então a imagem vem do nosso repositório. Vale em todas as páginas.
+   Quando a imagem for trocada no tema, este bloco para sozinho (só mexe se achar grupo_whey_2012). */
+(function(){
+  if (window.cwGrupoFx2712) return; window.cwGrupoFx2712 = 1;
+  var NOVO = 'https://cwtrends.github.io/promos-de-sabado/site/banners/grupo_massanitro_2712.jpg';
+  function troca(){ [].forEach.call(document.querySelectorAll('img[src*="grupo_whey_2012"],img[data-src*="grupo_whey_2012"]'), function(i){ i.setAttribute('src', NOVO); if (i.getAttribute('data-src')) i.setAttribute('data-src', NOVO); i.removeAttribute('srcset'); i.setAttribute('alt', 'O Massa Nitro saiu R$ 20 mais barato no grupo de ofertas'); }); }
+  var vistos = [];
+  function liga(){ [].forEach.call(document.querySelectorAll('img[src*="grupo_whey_2012"],img[data-src*="grupo_whey_2012"],img[src*="grupo_massanitro_2712"]'), function(i){ if (vistos.indexOf(i) >= 0) return; vistos.push(i); new MutationObserver(troca).observe(i, {attributes:true, attributeFilter:['src','data-src','srcset']}); }); troca(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', liga); else liga();
+  window.addEventListener('load', liga);
+})();
+
 /* 23/12: a Tray guarda a home por até 4 h, então banner trocado no tema demora pra todo mundo ver. Aqui o banner velho vira o certo na hora:
    até 19h de 23/12 "A loja só descansa depois das 19h"; depois disso o do recesso. Apagar este bloco em 05/01. */
 (function(){
