@@ -3287,3 +3287,13 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var p = 0; function agenda(){ if (p) return; p = 1; setTimeout(function(){ p = 0; try { vai(); } catch (x) {} }, 60); }
   cwCedo(vai); D.addEventListener('DOMContentLoaded', vai); new MutationObserver(agenda).observe(D.documentElement, { childList: true, subtree: true });
 })();
+
+/* 28/12/2026 (Juliano, 16h09): depois de "Limpar carrinho", quem já tinha se identificado via a tela de pagamento carregar 2 vezes. A Tray percebe o carrinho novo só lá dentro,
+   chama /checkout/clear e recarrega. Aqui a mesma chamada é feita na loja, logo depois de limpar. Não mexe em carrinho, preço nem frete. */
+(function(){
+  if (window.cwLimpaId || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwLimpaId = 1;
+  document.addEventListener('click', function(e){
+    if (!e.target.closest || !e.target.closest('button.clean-cart')) return; var s = ''; try { s = window.cart.session() || ''; } catch (x) {} if (!/^\w{26}$/.test(s)) return;
+    setTimeout(function(){ try { fetch('/checkout/clear?store_id=920697&session_id=' + s, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(function(){}); } catch (x) {} }, 900);
+  }, true);
+})();
