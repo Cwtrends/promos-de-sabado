@@ -3294,6 +3294,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   if (window.cwLimpaId || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwLimpaId = 1;
   document.addEventListener('click', function(e){
     if (!e.target.closest || !e.target.closest('button.clean-cart')) return; var s = ''; try { s = window.cart.session() || ''; } catch (x) {} if (!/^\w{26}$/.test(s)) return;
+    try { sessionStorage.removeItem('cwEmailFeito'); } catch (x) {} /* deixa o e-mail do cliente entrar sozinho de novo */
     setTimeout(function(){ try { fetch('/checkout/clear?store_id=920697&session_id=' + s, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }).catch(function(){}); } catch (x) {} }, 900);
   }, true);
 })();
