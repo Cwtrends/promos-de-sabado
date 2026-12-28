@@ -171,6 +171,12 @@
 })();
 /* 12/12 guarda: o arquivo pode ser chamado pelo tema e pelo GTM; roda uma vez só */
 if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
+/* 28/12 (Juliano aprovou): riscado e "Economize" só com preço que o site JÁ COBROU (maior preço vendido, no Pix). Sem preço cobrado, sem riscado e sem Economize. id:preço no Pix:endereço. Refazer com gp28/refmap.py quando os preços mudarem (doc card-antigo-na-lista-2812). */
+window.cwDeL='1:209.9:onccax|3:389.9:186epu7|5:219.9:1rjpjwc|7:79.9:v00oyg|9:349.9:svhw89|11:569.9:1kx4zr4|15:269.9:1wm5ogp|17:199.9:1jko2li|41:59.9:10q2u1o|43:79.9:cveqes|45:119.9:g7okpb|59:69.9:55bi7r|61:79.9:6yv11a|97:29.9:1xe7kbp|109:169.9:168x9c2|111:259.9:18koueg|113:89.9:2zwe9u|177:69.9:1pv20be|203:99.9:6eh1ko|277:79.9:1gceoj5|315:199.9:695uva|317:239.9:17hen3z|447:699.9:1ykx4b2|455:119.9:1p59mg9|457:119.9:xk4wzz|461:19.9:e3svvi|463:129.9:u8c1bs|477:199.9:169j3kd|481:159.9:7vwyc4|511:109.9:11vwkyf|513:49.9:mg52pv|519:29.9:1vdjr6f|523:149.9:17h3vhi|587:79.9:17844r5|623:99.9:mgzm1|639:169.9:3e9zqq|691:119.9:1aplxgi|837:229.9:1djy0jr|855:19.9:iv9q1v|859:99.9:176pqjo|861:189.9:18vwgf6|863:149.9:8vuguj|957:29.9:sbrv9k|987:109.9:1tel1wv|991:29.9:415kd4|997:339.9:r1zmcv|999:79.9:1d5jcvd|1101:79.9:1uhrr8c|1283:7.9:1ecknef|1335:69.9:1b2p9gq|1369:119.9:1b2mzuf|1413:9.9:1rujjw5|1451:149.9:123rdur|1459:13.9:1c0h5nj|1491:119.9:1wpd254|1493:189.9:1kd5wec|1527:99.9:qv8ont|1669:19.9:687ca6|1675:19.9:ta9qd4|1679:19.9:npswbx|1681:19.9:1m4avix|1685:19.9:chaght|1693:19.9:682rkw|1721:19.9:6lki4d|1763:79.9:1oynyf2|1839:13.9:1t7ojq4|1841:139.9:d0hulp|1843:14.9:8onpb6|1905:129.9:1xjoxea|1907:149.9:1f75go6|1937:24.9:19984th|1939:22.9:1jk7791|1941:22.9:14bmsew|1953:21.9:1cf65jd|1967:119.9:1vcui9|2029:84.9:8cws41|2039:79.9:y4k52u|2053:169.9:1ipwpat|2077:79.9:y3d6el|2109:22.9:5tgtc9|2157:79.9:1xbryk6|2179:109.9:oii3vw|2253:9.9:cdibk4|2394:79.9:1ovq6p2|2400:109.9:1f34qzb|2478:19.9:13t14xl|2544:29.9:tcigot|2602:29.9:1ud6c3x|2606:99.9:15g4u3p|2630:169.9:h0nqgc|2634:79.9:1mbjymv|2754:7.9:11g12kk|2758:149.9:ggi9nb|2810:79.9:1gqycqt|2812:79.9:eshjac|2822:22.9:1v7t50e|2824:22.9:n7rprz|2862:29.9:s3rodv|2874:189.9:6omphk|2888:149.9:1wl8eyq|2904:89.9:1i5d832|3016:89.9:ypyx6c|3018:69.9:fwoymr|3050:19.9:i542f5|3054:249.9:15e6ec6|3056:249.9:1tww9lb|3132:19.9:1ezaag5|3158:129.9:f4m5g0|3162:89.9:gfrle2|3172:4.9:mdb37v|3200:39.9:s50975|3202:59.9:1j1nt6y|3208:39.9:pui5ba|3214:69.9:tvro1o|3216:59.9:1uwg1xc|3242:109.9:ccqri|3244:179.9:1bbzji0|3250:119.9:8u07qx|3256:19.9:1adwg1x|3282:19.9:tjmhte|3324:129.9:1kda08t|3326:69.9:1nqhvub|3348:119.9:18e9va7|3364:15.9:14cjbv2|3382:9.9:z3kys0|3396:109.9:1q64gok|3398:109.9:ms4qkg|3414:39.9:8mjkuk|3418:129.9:1jsjxmt|3422:79.9:bbqhid|3426:59.9:1ssnrke|3518:159.9:gjp5w0|3588:69.9:iz269g|3654:99.9:yde68f|3710:89.9:zodu5o|3724:69.9:17k12ky|3782:4.9:1qw5qie|3794:99.9:5uun5v|3820:69.9:faraii|3824:11.9:1ffyx3c|3832:79.9:r7bsv0|3834:79.9:78v4g6|3840:119.9:128og5f|3874:79.9:lpe8aj|3886:29.9:1uhhj93|3890:19.9:fb31mk|3974:119.9:229boy|3976:99.9:1aklh9|3978:89.9:blwtzc|3982:149.9:1nnecy1|4172:49.9:41n587|4206:59.9:77h8ex|4244:10.9:12o96cb|4246:89.9:5j9lyz|4250:8.9:bqgew2|4352:219.9:1erg0pa|4356:79.9:7rlcfv|4358:79.9:1n5s6hp|4362:39.9:1wmf71c|4372:49.9:o93wq3|4436:49.9:111mnx0|4438:164.9:17tuopj|4452:99.9:shhjtg|4458:89.9:1ge08sq|4466:79.9:1qi7uuz|4472:49.9:19vmym1|4510:9.9:17yfxas|4512:9.9:1apa3e8|4600:139.9:m1xw8a|4602:11.9:ix039i|4612:29.9:d77ddi|4618:199.9:1diyzht|4620:129.9:2rd0r0|4638:149.9:jlcvjl|4648:49.9:1k1pvqe|4650:109.9:1brp9zf|4652:169.9:t3y3e3|4654:59.9:1j7po3c|4656:79.9:1uzuea3|4688:9.9:7v5sb1|4690:69.9:3wwwbq|4692:14.9:dhwa7p|4730:44.9:408crd|4732:9.9:2nxif6|4740:64.9:1olenll|4774:179.9:1issfts|4792:109.9:w0lgv7|4794:99.9:1hakwsw|4796:119.9:xo6ty8|4802:209.9:97b3fc|4806:69.9:16wfi5t|4808:189.9:1ifqlo|4834:59.9:liyw9z|4846:49.9:htag7j|4856:6.9:14qwd5i|4874:149.9:15q4uok|4876:34.9:1qo4upp|4880:159.9:kscbaw|4882:99.9:1r3b6h|4884:79.9:1jp8uhv|4886:29.9:18755eq|4890:159.9:eo1v0h|4892:99.9:h5o3ly|4894:89.9:16odm6b|4950:89.9:1h8q280|4952:109.9:1py0xp8|4954:79.9:1tqjx4i|4956:59.9:1035r98|4958:14.9:1mq0s1|4964:9.9:q0v2kb|4966:49.9:1848q3|4968:19.9:infr24|5022:119.9:gflfny|5024:59.9:1tw87ax|5030:99.9:mptxp5|5034:59.9:17jldrj|5036:79.9:12iuu1m|5038:119.9:1v5lkf4|5040:12.9:bl1deu|5042:79.9:fymgla|5044:99.9:kqnoox|5050:219.9:ocio93|5052:219.9:mmntqc|5090:14.9:1n8ili6|5092:149.9:1m2au21|5094:69.9:ez8rwn|5096:19.9:1rg1lb4|5098:79.9:dgowoo|5126:49.9:feu680|5132:79.9:17h5ca5|5134:189.9:1nlghfw|5142:99.9:17buo4i|5146:199.9:iinapd|5194:49.9:1gczt0d|5196:69.9:1hfpf0m|5198:49.9:1cu2x4n|5202:59.9:a7inkw|5204:139.9:ucywb|5214:9.9:14vw9k4|5250:79.9:1evbf35|5252:89.9:ox1x9l|5256:4.9:1bya012|5262:13.9:esvg7o|5266:99.9:t1kjkb|5272:59.9:e5i7uk|5274:79.9:13asy1j|5276:119.9:1ntu6pa|5306:89.9:178l2qz|5308:7.5:1egy03q|5312:49.9:44ydkv|5420:79.9:yv9ibm|5422:99.9:15ay7z8|5424:79.9:1ko26yn|5426:9.9:1x642kz|5430:299.9:1n9fntx|5440:49.9:149tytu|5442:19.9:1sownen|5444:19.9:14nsiin|5454:79.9:1cl1xjx|5456:59.9:tsogpn|5460:119.9:14pmuly|5462:119.9:y4o6o9|5464:39.9:p7wt59|5466:19.9:puar60|5468:109.9:1dsfkm3|5476:69.9:vm4exn|5478:149.9:nstb8s|5480:79.9:1u9ihkb|5482:89.9:1soh46q|5486:79.9:1288h7i|5490:39.9:137giok|5494:12.9:1oojy5x|5508:22.9:cgel3g|5582:39.9:7e00n1|5586:14.9:rwfari|5588:99.9:rifx36|5590:13.9:1pyws17|5592:13.9:15a5vf0|5594:319.9:rc91re|5596:89.9:1uashgb|5598:89.9:192f2yd|5600:69.9:1cnis8m|5602:39.9:1mjglk|5604:99.9:a8fjua|5606:159.9:10ye5ez|5610:49.9:1tv0eah|5612:69.9:9e4lzr|5614:79.9:15deqd2|5616:149.9:inxq8b|5618:149.9:14xzo0p|5620:9.9:1ssmtnc|5624:19.9:1bokf03|5626:89.9:1avvo3w|5628:89.9:w7vtd|5630:119.9:1ak2ab9|5638:69.9:1pa471c|5640:99.9:160a80p|5642:159.9:urb7p8|5646:119.9:1147dh|5648:59.9:ipzt2j|5654:19.9:t5sna0|5656:149.9:c9j1x1|5660:9.9:13ayqj0|5672:169.9:1mybn7h|5678:99.9:1m0ustx|5682:49.9:19g5e42|5684:49.9:1hquqhk|5756:49.9:x255h7|5758:229.9:9og9n2|5760:59.9:1elek4i|5762:239.9:1hf0nfw|5764:49.9:fgboz0|5770:59.9:1ta86qi|5780:99.9:1fp1uly|5782:129.9:lml3cl|5788:12.9:11t3yxf|5794:99.9:1uksw7n|5800:39.9:1idij3o|5802:19.9:1vevy2c|5806:89.9:128rj3o|5808:229.9:1xtf1ee|5812:7.9:2vvndi|5814:16.9:14oa4xg|5816:119.9:ut2jr9|5830:99.9:5izr6j|5832:8.9:1gf1lmn|5856:99.9:gg7a1v|5858:9.9:1nxqgk|5860:14.9:1v8tk41|5934:7.5:1qfsppu|5936:159.9:ljqutp|5938:9.9:9ca9ym|5940:89.9:10imoqn|5954:79.9:xxi2zg|5958:99.9:19gffpx|5960:229.9:1jy3odd|5962:149.9:1f6u1bv|5964:99.9:kf50lf|5966:119.9:1rxoln6|5972:149.9:hydqyk|5978:149.9:ehm4rs|5980:129.9:p9a51l|5982:6.9:xuyax3|5984:6.9:6ho8rz|5990:8.9:1u7oklu|6038:19.9:28rysl|6110:149.9:3634tr|6114:99.9:1azvl5m|6116:39.9:1xpb5ya|6118:29.9:ofwqfw|6134:179.9:ntf4jz|6136:8.9:1fys9ty|6138:69.9:vuiyl0|6140:39.9:15eo9ik|6148:79.9:win3sj|6152:39.9:a8bzi5|6154:39.9:rq7ir5|6156:39.9:128kx5u|6158:79.9:5ernqo|6160:109.9:1ftu6pe|6164:79.9:oppmuw|6168:4.9:ibfjr3|6170:49.9:pjyo93|6172:29.9:i0j79q|6174:49.9:31gyf8|6176:99.9:1jmbg5j|6180:129.9:1w643jd|6188:79.9:1fn3gr8|6190:69.9:1gxql8|6196:99.9:o5hrwt|6200:99.9:b393jk|6202:79.9:11899q3|6204:139.9:ql1rdy|6218:59.9:zmizga|6224:12.9:sof3wj|6226:19.9:vb0skn|6230:89.9:7xou83|6268:129.9:a3bosz|6270:119.9:1l665b1|6272:119.9:12aetme|6274:34.9:8h3hwq|6276:11.9:kr5ns2|6282:79.9:mtkv79|6284:89.9:1exvtvt|6326:69.9:9rolh8|6330:49.9:18d8kcq|6334:49.9:v8phmo|6338:89.9:1gphc0s|6356:7.9:w81o8s|6358:49.9:1xfun7h|6370:109.9:yldedp|6372:29.9:170wyuh|6376:29.9:xc6dal|6378:29.9:17p3i02|6380:79.9:rx3e4f|6382:74.9:1jcxeuv|6384:209.9:m19uhd|6386:29.9:1sxoqmp|6390:59.9:1u44lj5|6394:49.9:ulq4nt|6398:59.9:1oikn76|6400:149.9:hllygs|6452:69.9:y35bbj|6454:7.9:n3agm3|6460:249.9:9mhat6|6468:129.9:8w8ptd|6472:269.9:14k9hcj|6512:309.7:120oz6w|6516:12.9:kayq89|6520:129.9:19o9pv3|6526:49.9:65b1m0|6534:139.9:8b7vzb|6540:49.9:14rrni7|6624:89.9:164mtip|6626:79.9:rhah8s|6632:39.9:b6svob|6644:129.9:1wvm60e|6650:59.9:yei0b6|6652:39.9:1eglkay|6658:69.9:kla4tk|6672:79.9:3vsglv|6674:39.9:1khx3uo|6680:209.9:1g3nsms|6682:189.9:10hj2bz|6684:189.9:1q0xnm2|6686:119.9:1xo1e9x|6688:119.9:1or15ka|6694:89.9:1fzape8|6700:189.9:1f0nzig|6736:89.9:1fao09c|6740:79.9:rnewby|6760:119.9:1g5m16i|6762:149.9:1yk4qtm|6764:149.9:1etrtab|6768:159.9:1ttvb6b|6790:69.9:1fs9y1e|6792:59.9:1u2udta';
+(function(){ var I = {}, U = {}; window.cwDeL.split('|').forEach(function(x){ x = x.split(':'); I[x[0]] = +x[1]; U[x[2]] = +x[1]; });
+  function h(t){ for (var n = 0, i = 0; i < t.length; i++) n = (Math.imul(n, 31) + t.charCodeAt(i)) >>> 0; return n.toString(36); }
+  /* cheio = preço cheio da Tray já no Pix. Devolve o "de" que pode aparecer, ou 0 */
+  window.cwDe = function(id, href, cheio){ var r = I[id] || (href ? U[h(String(href).replace(/^https?:\/\/[^\/]+/, '').split(/[?#]/)[0].replace(/\/$/, ''))] : 0) || 0; return cheio ? Math.min(r, cheio) : r; }; })();
 /* 19/12 09h40: produto da promo de sábado NÃO aparece fora da página do grupo (busca, vitrines, sugestões). Carrinho e checkout continuam normais. */
 (function(){
   if (/^\/(promos-de-sabado-do-grupo|checkout|carrinho|loja\/carrinho)/.test(location.pathname)) return;
@@ -223,7 +229,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   s.textContent = P + semSabor + ' .actions{min-height:92px;display:flex!important;flex-direction:column;justify-content:flex-end}' + P + semSabor + ' .actions>*{flex:none!important;width:100%}' + P + ' .cw-nmt{font-weight:700}' + '@media(max-width:768px){' + P + semSabor + ' .actions{min-height:96px}}'
     + (cg.length ? cg.map(function(i){ return 'div.product[data-ga4-id="' + (+i || 0) + '"] .actions'; }).join(',') + '{min-height:0!important}' : '')
     + P + ':has(.actions) .product-price{position:relative;padding-bottom:33px!important}' + P + ' .cwp-cbx{position:absolute;left:0;right:0;bottom:0}'
-    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{height:305px;box-sizing:border-box;justify-content:flex-start!important}.cwod-in .cwod-g>.cwod-c{margin:0!important}@media(min-width:901px){.cwod-in .cwod-g>.cwod-c,.cwod.cwfx i{flex:0 0 calc((100% - 60px)/6)!important;min-width:0!important;width:auto!important;max-width:none!important}}@media(max-width:768px){.cwod-in .cwod-g{height:264px}}.cwod-in .cwod-g:has(.cwBk){height:333px}@media(max-width:768px){.cwod-in .cwod-g:has(.cwBk){height:292px}}html.cw-esp .product-form,html.cw-esp .product-tabs{opacity:0}.product-form,.product-tabs{transition:opacity .2s}#form_comprar:not(.is-kit) .rebuilded-price:has(.new-price-avista){min-height:60px}#cw-2f{font-size:13px;line-height:18px;color:#555;margin:0 0 2px}#cw-2f b{color:#111}html.cwfx-sem #idestrelastop{position:absolute!important}#cw-cb.cwfx-cb{display:block!important;margin:6px 0 12px}#cw-cb.cwfx-cb span{display:inline-block;font-size:12px;color:#0A9A00;background:#F1FBF0;border-radius:20px;padding:3px 10px}#cw-cb.cwfx-cb .cw-cb-prazo{font-size:11px;color:#888;margin:4px 0 0 4px;line-height:1.3}.cwfx-est{height:20px;margin:6px 0 4px}.product-form:has(#idestrelastop) .cwfx-est,.product-form:has(#cwav-prod) .cwfx-av{display:none}.cwfx-av{height:31px}@media(max-width:480px){.cwfx-av{height:55px}}.cwp-esp .actions>.product-button{opacity:0!important}.cwfx~*{opacity:0!important}.cwod.cwfx{background:#0c0c0c;height:375px;padding:14px 0;margin:10px 0 22px;box-sizing:border-box;overflow:hidden}.cwfx>div{max-width:1220px;margin:0 auto;padding:0 20px}.cwfx b{display:block;color:#fff;font-size:19px;font-weight:800;line-height:32px;margin-bottom:12px}.cwfx p{display:flex;gap:12px;margin:0}.cwfx i{flex:0 0 calc((100% - 60px) / 6);min-width:170px;height:299px;border-radius:10px;background:linear-gradient(#f4f4f4,#f4f4f4) 50% 22px/62% 118px no-repeat,linear-gradient(#efefef,#efefef) 10px 170px/80% 12px no-repeat,linear-gradient(#efefef,#efefef) 10px 226px/52% 16px no-repeat,linear-gradient(#e6e6e6,#e6e6e6) 50% 256px/calc(100% - 20px) 32px no-repeat,#fff}@media(max-width:768px){.cwfx b{width:104px;height:32px;border-radius:16px;background:#fff;color:transparent}.cwod.cwfx{height:330px}.cwfx>div{padding:0 14px}.cwfx i{min-width:0;flex:0 0 144px;height:258px;background-position:50% 18px,10px 130px,10px 180px,50% 216px}}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
+    + '.product-form h1~.product-rating,.product-main .product-rating,h1.product-name~.product-rating,#form_comprar .loading-plugoo{display:none!important}.cwod-in .cwod-g{height:319px;box-sizing:border-box;justify-content:flex-start!important}.cwod-in .cwod-g>.cwod-c{margin:0!important}@media(min-width:901px){.cwod-in .cwod-g>.cwod-c,.cwod.cwfx i{flex:0 0 calc((100% - 60px)/6)!important;min-width:0!important;width:auto!important;max-width:none!important}}@media(max-width:768px){.cwod-in .cwod-g{height:278px}}.cwod-in .cwod-g:has(.cwBk){height:347px}@media(max-width:768px){.cwod-in .cwod-g:has(.cwBk){height:306px}}html.cw-esp .product-form,html.cw-esp .product-tabs{opacity:0}.product-form,.product-tabs{transition:opacity .2s}#form_comprar:not(.is-kit) .rebuilded-price:has(.new-price-avista){min-height:60px}#cw-2f{font-size:13px;line-height:18px;color:#555;margin:0 0 2px}#cw-2f b{color:#111}html.cwfx-sem #idestrelastop{position:absolute!important}#cw-cb.cwfx-cb{display:block!important;margin:6px 0 12px}#cw-cb.cwfx-cb span{display:inline-block;font-size:12px;color:#0A9A00;background:#F1FBF0;border-radius:20px;padding:3px 10px}#cw-cb.cwfx-cb .cw-cb-prazo{font-size:11px;color:#888;margin:4px 0 0 4px;line-height:1.3}.cwfx-est{height:20px;margin:6px 0 4px}.product-form:has(#idestrelastop) .cwfx-est,.product-form:has(#cwav-prod) .cwfx-av{display:none}.cwfx-av{height:31px}@media(max-width:480px){.cwfx-av{height:55px}}.cwp-esp .actions>.product-button{opacity:0!important}.cwfx~*{opacity:0!important}.cwod.cwfx{background:#0c0c0c;height:375px;padding:14px 0;margin:10px 0 22px;box-sizing:border-box;overflow:hidden}.cwfx>div{max-width:1220px;margin:0 auto;padding:0 20px}.cwfx b{display:block;color:#fff;font-size:19px;font-weight:800;line-height:32px;margin-bottom:12px}.cwfx p{display:flex;gap:12px;margin:0}.cwfx i{flex:0 0 calc((100% - 60px) / 6);min-width:170px;height:299px;border-radius:10px;background:linear-gradient(#f4f4f4,#f4f4f4) 50% 22px/62% 118px no-repeat,linear-gradient(#efefef,#efefef) 10px 170px/80% 12px no-repeat,linear-gradient(#efefef,#efefef) 10px 226px/52% 16px no-repeat,linear-gradient(#e6e6e6,#e6e6e6) 50% 256px/calc(100% - 20px) 32px no-repeat,#fff}@media(max-width:768px){.cwfx b{width:104px;height:32px;border-radius:16px;background:#fff;color:transparent}.cwod.cwfx{height:330px}.cwfx>div{padding:0 14px}.cwfx i{min-width:0;flex:0 0 144px;height:258px;background-position:50% 18px,10px 130px,10px 180px,50% 216px}}.cw-seg{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;z-index:6;pointer-events:none}.cw-seg img{position:absolute;object-fit:contain;background:#fff}';
   if (/^\/?(index\.php)?$/.test(location.pathname)) s.textContent += 'main.site-main>#banner-brands,main.site-main>#box-video,main.site-main>.section-avaliacoes,main.site-main>.container:has(.banners-grid)~.container:has(.banners-grid){display:none!important}';
   /* 23/12 18h30: visual da caixinha de sabor e do cashback, igual ao do cw-melhorias.js (mudou lá, muda aqui) */
   s.textContent += ''
@@ -341,7 +347,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       if (tv && (!v || Math.abs(tv - v) <= 0.05)) card = tc;
       else if (v) card = 'R$ ' + (Math.round(v * 100) / 100).toFixed(2).replace('.', ',');
       if (!card) return;
-      var linha = 'ou ' + card + ' em até ' + parc + ' sem juros';
+      var linha = b.closest('div.product[data-ga4-id]') ? card + ' em ' + parc + ' sem juros' : 'ou ' + card + ' em até ' + parc + ' sem juros';
       var pc = b.querySelector('.cw-pc');
       if (!pc) { pc = document.createElement('div'); pc.className = 'cw-pc'; b.appendChild(pc); }
       if (pc.textContent !== linha) pc.textContent = linha;
@@ -467,7 +473,8 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   st.textContent = '.old-price-wrap .tag-discount{display:none!important}.old-price-wrap{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap}.product-price .old-price-wrap{justify-content:center}.new-old-price span{text-decoration:line-through;color:#999!important}'
    + '.cw-eco{background:#E8F5E9;color:#1B5E20;font-weight:700;font-size:11px;padding:2px 8px;border-radius:6px;white-space:nowrap;line-height:1.4}'
    + '#form_comprar .cw-eco{font-size:13px;padding:3px 10px}'
-   + '.cwod-c.cwav .cwod-off{display:none!important}'
+   + 'html:not(:has(#form_comprar.is-kit)) .product-gallery .tag-discount{display:none!important}'  /* 28/12: a % vinha do preço cheio da Tray */
+   + '.cwod-c.cwav .cwod-off{display:none!important}.new-old-price.cw-semde{display:none!important}#form_comprar:not(.is-kit)>.new-old-price{display:flex;align-items:center;font-size:0!important;font-style:normal!important;text-decoration:none!important;margin-bottom:4px}#form_comprar:not(.is-kit)>.new-old-price span{font-size:15px!important;font-style:normal!important;color:#6b6b6b!important}html body #form_comprar .new-old-price span.cw-eco{display:inline-block;text-decoration:none!important;color:#14610f!important;background:#e9fbe2!important;border-radius:12px!important;font-size:13px!important;padding:3px 10px;margin-left:8px!important}'
    + '.cwod-c:not(.cwvc) .cwod-off{display:none!important}'  /* 24/12: a % comparava Pix com cartao (Vasculor -15% no lugar de 9%) */
    + '.cw-et-box{position:relative}'
    + '.cw-et{position:absolute;left:3%;bottom:3%;background:#111;color:#fff;border-radius:10px;padding:6px 14px 8px;z-index:6;line-height:1.1;pointer-events:none;text-align:left}'
@@ -510,7 +517,7 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   }
   function pilula(wrap, eco){
     var e = wrap.querySelector('.cw-eco'); if (!e) { e = document.createElement('span'); e.className = 'cw-eco'; wrap.appendChild(e); }
-    e.textContent = brl(r90(eco)) + ' a menos';
+    e.textContent = 'Economize ' + brl(r90(eco));
   }
   function caixa(b){ return b.parentElement || b; }
   function avulso(b){
@@ -518,7 +525,8 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
     var v = de ? (+de.getAttribute('data-cwde') || num(de.textContent)) : 0; if (!v || !pix || v <= pix) return false;
     /* 05/12: Pix com Pix. O "de" riscado vira o preço cheio no Pix (cheio x 0,94) e o Economize compara Pix com Pix */
     if (!de.getAttribute('data-cwde')) de.setAttribute('data-cwde', v);
-    var vp = Math.round(v * 0.94 * 10) / 10, w = z.querySelector('.old-price-wrap');
+    var idp = b.getAttribute('data-product-id') || ''; if (!idp) (window.dataLayer || []).forEach(function(d){ if (!idp && d && d.idProduct) idp = String(d.idProduct); });
+    var vp = window.cwDe(idp, '', Math.round(v * 0.94 * 10) / 10), w = z.querySelector('.old-price-wrap');
     if (vp - pix <= 0.5) { if (w) w.style.display = 'none'; return true; }
     de.textContent = brl(vp);
     if (w) pilula(w, Math.round((vp - pix) * 100) / 100);
@@ -665,7 +673,17 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function(es){
     es.forEach(function(e){ if (!e.isIntersecting) return; io.unobserve(e.target); var f = e.target._cwk; if (f) f(); });
   }, {rootMargin:'300px'}) : null;
+  /* 28/12: na página do produto avulso a Tray põe o "de" solto em cima do preço (e refaz quando troca o sabor). Riscado = preço já cobrado, com o Economize do lado */
+  function pgDe(){
+    var f = document.querySelector('#form_comprar:not(.is-kit)'), a = f && f.querySelector('.new-old-price'), sp = a && a.querySelector('span:not(.cw-eco)'); if (!sp || a.closest('.old-price-wrap') || document.querySelector('li.tray-kit-item')) return;
+    var id = ''; (window.dataLayer || []).forEach(function(d){ if (!id && d && d.idProduct) id = String(d.idProduct); }); var pix = num((f.querySelector('.price-avista') || {}).textContent); if (!id || !pix) return;
+    if (!sp.getAttribute('data-cwde')) sp.setAttribute('data-cwde', num(sp.textContent));
+    var vp = window.cwDe(id, '', Math.round(+sp.getAttribute('data-cwde') * 9.4) / 10), ok = vp - pix > 0.5, e = a.querySelector('.cw-eco'), t = ok ? 'Economize ' + brl(r90(vp - pix)) : '';
+    a.classList.toggle('cw-semde', !ok); if (!ok) return; if (sp.textContent !== brl(vp)) sp.textContent = brl(vp);
+    if (!e) { e = document.createElement('span'); e.className = 'cw-eco'; a.appendChild(e); } if (e.textContent !== t) e.textContent = t;
+  }
   function run(){
+    pgDe();
     [].forEach.call(document.querySelectorAll('.rebuilded-price:not([data-cwe])'), function(b){
       if (!b.querySelector('.price-avista')) return;
       b.setAttribute('data-cwe', '1');
@@ -692,7 +710,8 @@ if (!window.cwPrecoArq) { window.cwPrecoArq = 1;
       if (/KIT/.test((c.querySelector('.cwod-tag')||{}).textContent || '')) { c.setAttribute('data-cwav', '1'); return; }
       c.setAttribute('data-cwav', '1');
       if (!s || !pix) return;
-      var v = Math.round(num(s.textContent) * 0.94 * 10) / 10; if (v - pix <= 0.5) { s.style.display = 'none'; return; }
+      if (s.getAttribute('data-cwpx')) return;
+      var v = window.cwDe('', (c.querySelector('a[href]') || {}).href, Math.round(num(s.textContent) * 0.94 * 10) / 10); s.setAttribute('data-cwpx', v); if (v - pix <= 0.5) { s.style.display = 'none'; return; }
       s.textContent = brl(v); /* 05/12: Pix com Pix */
       var a = c.querySelector('.cwod-im'); if (!a || a.querySelector('.cwod-eco')) return;
       var e = document.createElement('span'); e.className = 'cwod-eco'; e.textContent = brl(r90(v - pix)) + ' a menos';
@@ -1062,8 +1081,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   function cards(l){
     return l.map(function(x){
-      var pix = Math.round(x.promo*0.94*100)/100, ris = r10(x.cheio*0.94), eco = Math.round((ris - pix)*100)/100;
-      return '<div class="cwod-c cweco cwvc"><span class="cwod-off" style="background:#E8590C">' + (VAL[x.id] ? 'Vence ' + esc(VAL[x.id]) : 'Validade curta') + '</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy" data-cw2="1">' + (eco > 0.5 ? '<span class="cwod-eco">' + brl(eco) + ' a menos</span>' : '') + '</a><a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a><div class="cwod-l">' + (eco > 0.5 ? '<s>' + brl(ris) + '</s>' : '') + '</div><div class="cwod-px">' + brl(pix) + ' <small>no Pix</small></div><a class="cwod-b" href="' + esc(x.url) + '" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none">Ver oferta</a></div>';
+      var pix = Math.round(x.promo*0.94*100)/100, ris = window.cwDe(x.id, '', r10(x.cheio*0.94)), eco = Math.round((ris - pix)*100)/100;
+      return '<div class="cwod-c cweco cwvc"><span class="cwod-off" style="background:#E8590C">' + (VAL[x.id] ? 'Vence ' + esc(VAL[x.id]) : 'Validade curta') + '</span><a class="cwod-im" href="' + esc(x.url) + '"><img class="cwod-f" src="' + esc(x.img) + '" alt="' + esc(x.nome) + '" loading="lazy" data-cw2="1">' + (eco > 0.5 ? '<span class="cwod-eco">' + brl(eco) + ' a menos</span>' : '') + '</a><a class="cwod-n" href="' + esc(x.url) + '">' + esc(x.nome) + '</a><div class="cwod-l">' + '<s data-cwpx="' + ris + '">' + (eco > 0.5 ? brl(ris) : '') + '</s>' + '</div><div class="cwod-px">' + brl(pix) + ' <small>no Pix</small></div><a class="cwod-b" href="' + esc(x.url) + '" style="display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none">Ver oferta</a></div>';
     }).join('');
   }
   function gv(){ var l = [].slice.call(document.querySelectorAll('.cwod-in .cwod-g')).filter(function(g){ return g.offsetParent; }); return l[0] || null; }
@@ -1178,6 +1197,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    /* 27/12 (prévia aprovada pelo Juliano 1h04): sem buraco no meio do card. Nome > peso e marca > preço > uma linha verde só (economia ou brinde) */
    + '.cwod-c.cwB .cwod-n{height:auto!important;min-height:0!important}.cwod-c.cwB:not(.cwBk) .cwB-it,.cwod-c.cwB:not(.cwBk) .cwod-l{display:none!important}'
    + '.cwod-c.cwB .cwB-g{font-size:11px;letter-spacing:-.1px}.cwod-c.cwB .cwB-g div{overflow:hidden;text-overflow:ellipsis}'
+   + '.cwod-c.cwB .cwB-de{height:14px;font-size:11px;line-height:14px;color:#6b6b6b;text-decoration:line-through;margin-top:auto!important}.cwod-c.cwB .cwB-de~.cwod-px{margin-top:0!important}'
    + '.cwod-c.cwB .cwB-eco{color:#15803d;line-height:15px;overflow:hidden;text-overflow:ellipsis}'
    + '.cwod-c.cwvc .cwod-off{position:absolute!important;top:0!important;left:0!important;border-radius:10px 0 8px 0!important;font-size:10px!important;padding:4px 8px!important;line-height:12px!important}'
    + '.cwod-c.cwB.cwvc .cwod-im{margin-top:10px!important;height:94px!important;aspect-ratio:auto!important}'
@@ -1252,16 +1272,23 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       l.textContent = 'Ganhe ' + (/^\d/.test(x) ? '' : '1 ') + x;
     }
   }
+  /* 28/12: riscado em cima do Pix e "Economize" embaixo. Kit: soma dos itens separados. Avulso: maior preço que o site já cobrou (cwDe) */
+  function risca(c){
+    var e = c.querySelector('.cwB-eco'), d = c.querySelector('.cwB-de'), pix = num((c.querySelector('.cwod-px') || {}).textContent); if (!e || !d || !pix) return;
+    var n = c.querySelector('.cwod-n'), h = (n && n.getAttribute('href')) || '', kit = c.classList.contains('cwkit') || /kits-e-combos/i.test(h), ev = 0, s = c.querySelector('.cwod-l s');
+    if (kit) ev = num((c.querySelector('.cwod-eco') || {}).textContent);
+    else if (s) { var g = s.getAttribute('data-cwpx'); ev = (g != null ? +g : window.cwDe('', h, Math.round(num(s.textContent) * 9.4) / 10)) - pix; }
+    ev = Math.round(ev * 100) / 100; if (Math.abs(ev - Math.round(ev)) < 0.03) ev = Math.round(ev);
+    var a = ev > 0.5 ? brl(pix + ev) : '', b = ev > 0.5 ? 'Economize ' + brl(ev) : ''; if (d.textContent !== a) d.textContent = a;
+    if (!/^(Ganhe |\+ |R\$)/.test(e.textContent) && e.textContent !== b) e.textContent = b;
+  }
   function trata(c){
-    if (c.getAttribute('data-cwb')) { gratis(c); peso(c); verde(c); return; } c.setAttribute('data-cwb', '1'); c.classList.add('cwB');
+    if (c.getAttribute('data-cwb')) { gratis(c); peso(c); risca(c); verde(c); return; } c.setAttribute('data-cwb', '1'); c.classList.add('cwB');
     var n = c.querySelector('.cwod-n'); if (n && !n.getAttribute('data-cwnome')) { n.setAttribute('data-cwnome', n.textContent.trim()); n.setAttribute('title', n.textContent.trim()); var cheioN = n.textContent; n.textContent = curto(cheioN); medida(c, n, cheioN); }
     gratis(c);
     var px = c.querySelector('.cwod-px'), pix = num(px && px.textContent);
-    var eco = c.querySelector('.cwod-eco'), ev = eco ? num(eco.textContent) : 0;
-    /* Economize é Pix com Pix: preço cheio do cartão x 0,94 menos o Pix */
-    if (!ev) { var s = c.querySelector('.cwod-l s'); if (s && pix) ev = Math.round((num(s.textContent) * 0.94 - pix) * 100) / 100; }
-    if (Math.abs(ev - Math.round(ev)) < 0.03) ev = Math.round(ev); /* 23/12: 49,99 vira 50 (centavo de arredondamento do Pix) */
-    if (px && !c.querySelector('.cwB-eco') && !c.classList.contains('cwam')) { var e = document.createElement('div'); e.className = 'cwB-eco'; e.textContent = ev > 0.5 ? 'Economiza ' + brl(ev) : ''; px.parentNode.insertBefore(e, px.nextSibling); }
+    if (px && !c.querySelector('.cwB-eco') && !c.classList.contains('cwam')) { var e = document.createElement('div'); e.className = 'cwB-eco'; px.parentNode.insertBefore(e, px.nextSibling); e = document.createElement('div'); e.className = 'cwB-de'; px.parentNode.insertBefore(e, px); }
+    risca(c);
     verde(c);
     /* sem linha de itens nem brinde: reserva o espaço pra o preço ficar na mesma altura em todos os cards */
     if (n && !c.querySelector('.cwB-it') && !((c.querySelector('.cwod-l') || {}).textContent || '').trim()) { var it0 = document.createElement('div'); it0.className = 'cwB-it'; var g0 = c.querySelector('.cwB-g') || n; g0.parentNode.insertBefore(it0, g0.nextSibling); }
@@ -1324,10 +1351,12 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    + 'div.product.cwBn .product-info{justify-content:flex-start!important}div.product.cwBn .product-info>.product-name,div.product.cwBn .product-info>.product-price{flex-grow:0!important}'
    + 'div.product.cwBn .old-price-wrap{display:none!important}'
    + 'div.product.cwBn .image .space-image img{width:100%!important;height:100%!important;object-fit:contain!important;padding:4px}'
-   + 'div.product.cwBn .cwBn-eco{font-size:12px;font-weight:700;color:#1B5E20;min-height:16px;margin-top:2px;text-align:center}'
+   + 'div.product.cwBn .cwBn-de{margin-top:5px;height:16px;line-height:16px;font-size:12.5px;color:#6b6b6b;text-decoration:line-through;text-align:center}'
+   + 'div.product.cwBn .cwBn-eco{font-size:12px;font-weight:700;color:#14610f;min-height:20px;line-height:20px;margin:5px auto 0;text-align:center;width:fit-content;max-width:100%;padding:0 10px;border-radius:12px;background:#e9fbe2;box-sizing:border-box}div.product.cwBn .cwBn-eco:empty{background:none}'
+   + 'html body div.product.cwBn .cwp-cb{background:none!important;color:#555!important;font-weight:500!important;padding:0!important}div.product.cwBn .cwp-cb:before{content:"+"}'
    + 'div.product.cwBn .cwBn-it{font-size:12px;color:#555;line-height:1.3;text-align:center;margin:3px 4px 0;min-height:31px}'
    + 'div.product.cwBn .cwBn-it div{white-space:normal}'
-   + '@media(max-width:768px){div.product.cwBn .cwBn-it,div.product.cwBn .cwBn-eco{font-size:10.5px}}';
+   + '@media(max-width:768px){div.product.cwBn .cwBn-it,div.product.cwBn .cwBn-eco{font-size:11px}}';
   var st = document.createElement('style'); st.id = 'cw-card-bn'; st.textContent = css; document.head.appendChild(st);
   function num(s){ s = String(s || '').replace(/\./g, '').match(/(\d+),(\d{2})/); return s ? +(s[1] + '.' + s[2]) : 0; }
   function brl(v){ return 'R$ ' + v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
@@ -1358,16 +1387,18 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var pr = c.querySelector('.product-price'), av = c.querySelector('.new-price-avista'); if (!pr || !av) return;
     var pix = num((c.querySelector('.price-avista') || {}).textContent);
     /* Economiza: pílula Pix com Pix já calculada; sem ela, riscado x 0,94 menos o Pix */
-    var pl = c.querySelector('.cw-eco'), ev = pl ? num(pl.textContent) : 0;
-    if (!ev) { var de = c.querySelector('.new-old-price span'); var dv = de ? (+de.getAttribute('data-cwde') || 0) : 0; if (!dv && de && !/kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { dv = num(de.textContent); if (dv) de.setAttribute('data-cwde', dv); } if (dv && pix) { ev = Math.round((Math.round(dv * 9.4) / 10 - pix) * 100) / 100; var ce = Math.round(ev * 100) % 100; if (ev > 0 && ce && ce !== 90) ev = Math.floor(ev - 0.9 + 1e-9) + 0.9; } }
+    var ehk = /kits-e-combos/.test((c.querySelector('a[href]') || {}).href || ''), pl = ehk ? c.querySelector('.cw-eco') : null, ev = pl ? num(pl.textContent) : 0;
+    if (!ev) { var de = c.querySelector('.new-old-price span'); var dv = de ? (+de.getAttribute('data-cwde') || 0) : 0; if (!dv && de && !/kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { dv = num(de.textContent); if (dv) de.setAttribute('data-cwde', dv); } if (dv && pix) { ev = Math.round((window.cwDe(c.getAttribute('data-ga4-id'), '', Math.round(dv * 9.4) / 10) - pix) * 100) / 100; var ce = Math.round(ev * 100) % 100; if (ev > 0 && ce && ce !== 90) ev = Math.floor(ev - 0.9 + 1e-9) + 0.9; } }
     if (!ev) ev = +c.getAttribute('data-cwne') || 0;
     /* kits: a economia vem da soma dos avulsos e demora; guarda a última pra próxima página já abrir com ela */
     var ki = c.getAttribute('data-ga4-id'), kc = KE[ki]; if (ki !== '6514' && /kits-e-combos/.test((c.querySelector('a[href]') || {}).href || '')) { if (ev > 0.5 && pix && (!kc || kc[0] !== pix || kc[1] !== ev)) { KE[ki] = [pix, ev]; try { localStorage.setItem('cwKitEco', JSON.stringify(KE)); } catch (e) {} } else if (!ev && kc && kc[0] === pix) ev = kc[1]; }
     var e = c.querySelector('.cwBn-eco'); if (!e) { e = document.createElement('div'); e.className = 'cwBn-eco'; av.parentNode.insertBefore(e, av.nextSibling); }
     /* 27/12: o 6514 tem frase própria (bloco cwCrush1412). Escrever o Economiza aqui fazia os dois trocarem o texto sem parar, e isso ainda segurava a conta de economia dos outros kits. */
-    var tx = ki === '6514' ? 'R$ 119,90 cada + camiseta de presente' : ev > 0.5 ? 'Economiza ' + brl(ev).replace(',00', '') : ''; if (e.textContent !== tx) e.textContent = tx;
+    var tx = ki === '6514' ? 'R$ 119,90 cada + camiseta de presente' : ev > 0.5 ? 'Economize ' + brl(ev) : ''; if (e.textContent !== tx) e.textContent = tx;
+    /* 28/12: riscado pequeno em cima do Pix (opção 3 aprovada) */
+    var dl = c.querySelector('.cwBn-de'), dt = ev > 0.5 && pix && ki !== '6514' ? brl(pix + ev) : ''; if (!dl) { dl = document.createElement('div'); dl.className = 'cwBn-de'; av.parentNode.insertBefore(dl, av); } if (dl.textContent !== dt) dl.textContent = dt;
     var kn = c.getAttribute('data-ga4-id');
-    if (NAT[kn] && pix && !c.getAttribute('data-cwnq')) { c.setAttribute('data-cwnq', '1'); Promise.all(NAT[kn].map(avPix)).then(function(l){ var so = l.reduce(function(x, y){ return x + y; }, 0), d = Math.round((so - pix) * 100) / 100; if (l.every(Boolean) && d > 0.5) { c.setAttribute('data-cwne', d); var e2 = c.querySelector('.cwBn-eco'); if (e2) e2.textContent = 'Economiza ' + brl(d).replace(',00', ''); } }); }
+    if (NAT[kn] && pix && !c.getAttribute('data-cwnq')) { c.setAttribute('data-cwnq', '1'); Promise.all(NAT[kn].map(avPix)).then(function(l){ var so = l.reduce(function(x, y){ return x + y; }, 0), d = Math.round((so - pix) * 100) / 100; if (l.every(Boolean) && d > 0.5) { c.setAttribute('data-cwne', d); var e2 = c.querySelector('.cwBn-eco'); if (e2) e2.textContent = 'Economize ' + brl(d); } }); }
     var a = c.querySelector('a.product-info, a.space-image'), h = a && a.getAttribute('href') || '';
     if (!/kits-e-combos/i.test(h) || c.getAttribute('data-cwbn')) return;
     c.setAttribute('data-cwbn', '1');
@@ -1674,7 +1705,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   }
   var st = document.createElement('style');
   st.textContent = 'html.cw-psab #cw-cb,html.cw-psab .cw-desc-frete{display:none!important}html.cw-psab-cart #cw-frete .cw-fg,html.cw-psab-cart .cw-frete .cw-fg,html.cw-psab-cart .cw-frete-modal,html.cw-psab-cart .cw-cup{display:none!important}'
-    + 'html.cw-psab div.product .old-price-wrap,html.cw-psab div.product .cwBn-eco,html.cw-psab .product-form .cw-kit-de,html.cw-psab .product-form .cwBn-eco{display:none!important}'
+    + 'html.cw-psab div.product .old-price-wrap,html.cw-psab div.product .cwBn-eco,html.cw-psab div.product .cwBn-de,html.cw-psab .product-form .cw-kit-de,html.cw-psab .product-form .cwBn-eco{display:none!important}'
     + '.cw-ps-de{font-size:13px;color:#888;margin:2px 0 2px}.cw-ps-de s{color:#999}.cw-ps-eco{display:inline-block;font-size:12px;font-weight:700;color:#1B5E20;background:#E8F5E9;border-radius:6px;padding:2px 8px;margin:2px 0 4px}'
     + '.cw-ps-g{display:block;background:#F2F2F2;border:1px solid #D9D9D9;color:#222;font-size:12px;line-height:1.3;padding:6px 8px;border-radius:8px;margin:0 0 8px;text-align:center}.cw-ps-g b{color:#111;font-weight:800}.cw-ps-g span{display:block;color:#555;font-weight:600;font-size:11px;margin-top:1px}.cw-ps-av{font-size:12px;color:#444;font-weight:600;margin:0 0 2px}'
     + '.product-form .cw-ps-g{position:static;display:inline-block;margin:6px 0;max-width:none;font-size:13px}'
@@ -2453,7 +2484,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     if (L === 2) [].forEach.call(f.querySelectorAll('li[data-id], li[class*="variacao-"]'), function(li){ var id = li.getAttribute('data-id') || (li.className.match(/variacao-(\d+)/) || [])[1]; if (!/^\d+$/.test(id || '')) return;
       if (S[id] === 0) return some(li); if (S[id] !== undefined) return; S[id] = 1;
       fetch('/web_api/products/variants/' + id).then(function(r){ return r.json(); }).then(function(d){ if (d && d.Variant && String(d.Variant.available) === '0') { S[id] = 0; ve(); } }).catch(function(){}); });
-    var a = f.querySelector('.new-old-price'), p = f.querySelector('.new-price-avista .price-avista, .price-avista'); if (a && p) { var x = n(a.textContent), y = n(p.textContent), q = x > 0 && y > 0 && x <= y / 0.94 + 0.02; if ((a.style.display === 'none') !== q) a.style.display = q ? 'none' : ''; } }
+    var a = f.querySelector('.new-old-price'), p = f.querySelector('.new-price-avista .price-avista, .price-avista'); if (a && p) { var x = n((a.querySelector('span') || a).textContent), y = n(p.textContent), q = x > 0 && y > 0 && x <= y / 0.94 + 0.02; if ((a.style.display === 'none') !== q) a.style.display = q ? 'none' : ''; } }
   fetch('https://cwtrends.github.io/promos-de-sabado/site/validades.json?v=' + Math.floor(Date.now() / 6e5)).then(function(r){ return r.ok ? r.json() : {}; }).then(function(d){ V = (d && d.v) || {}; ve(); }).catch(function(){});
   var t; new MutationObserver(function(){ clearTimeout(t); t = setTimeout(ve, 200); }).observe(document.documentElement, {childList:true, subtree:true}); ve();
   [1000, 1800, 2800, 4000, 6000].forEach(function(x){ setTimeout(ve, x); }); /* outra tag pode marcar o sabor zerado depois */
@@ -2582,13 +2613,13 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     poe(pa, brl(x.pix)); poe(b.querySelector('.price-card'), brl(x.cart)); if (x.parc) poe(b.querySelector('.price-a-part'), brl(x.parc));
     if (!card) return;
     if (card) { card.setAttribute('data-ga4-price', x.cheio.toFixed(2)); card.setAttribute('data-ga4-promotion', x.cart < x.cheio ? x.cart.toFixed(2) : ''); }
-    if (kit) { var kb = card.querySelector('.cwp-cb'); if (kb && kb.firstChild && kb.firstChild.nodeType === 3) kb.firstChild.nodeValue = brl(Math.floor(x.cart * 3 + 0.001) / 100) + ' de volta'; if (ec) { var e0 = num(ec.textContent) + antes - x.pix; if (e0 > 0.5) ec.textContent = brl(e0) + ' a menos'; else w.style.display = 'none'; } return; }
+    if (kit) { var kb = card.querySelector('.cwp-cb'); if (kb && kb.firstChild && kb.firstChild.nodeType === 3) kb.firstChild.nodeValue = brl(Math.floor(x.cart * 3 + 0.001) / 100) + ' de volta'; if (ec) { var e0 = num(ec.textContent) + antes - x.pix; if (e0 > 0.5) ec.textContent = 'Economize ' + brl(e0); else w.style.display = 'none'; } return; }
     var cb = card && card.querySelector('.cwp-cb'), cv = Math.floor(x.cart * 3 + 0.001) / 100; if (cb && cb.firstChild && cb.firstChild.nodeType === 3) cb.firstChild.nodeValue = brl(cv) + ' de volta';
-    var vp = Math.round(x.cheio * 9.4) / 10, eco = Math.round((vp - x.pix) * 100) / 100, pc = Math.round((1 - x.cart / x.cheio) * 100);
+    var vp = window.cwDe(b.getAttribute('data-product-id') || (card && card.getAttribute('data-ga4-id')), '', Math.round(x.cheio * 9.4) / 10), eco = Math.round((vp - x.pix) * 100) / 100, pc = Math.round((1 - x.cart / x.cheio) * 100);
     if (x.cart < x.cheio && eco > 0.5) {
       if (!w) { w = document.createElement('div'); w.className = 'old-price-wrap'; w.innerHTML = '<div class="new-old-price"><span></span></div>'; z.insertBefore(w, b); }
       w.style.display = ''; var de = w.querySelector('.new-old-price span'); if (de) { de.setAttribute('data-cwde', x.cheio); de.textContent = brl(vp); }
-      if (ec) ec.textContent = brl(eco) + ' a menos';
+      if (ec) ec.textContent = 'Economize ' + brl(eco);
       var tg = (card || document).querySelector(card ? '.tag-discount .discount-value' : '.product-gallery .tag-discount'); if (tg && /%/.test(tg.textContent)) [].forEach.call(tg.childNodes, function(n){ if (n.nodeType === 3 && /%/.test(n.nodeValue)) n.nodeValue = pc + '%'; });
     } else {
       if (ec) ec.remove(); if (w) w.style.display = 'none';
