@@ -1,6 +1,6 @@
 {
  "ultima": {
-  "quando": "2026-12-29 15:10:33",
+  "quando": "2026-12-30 14:49:06",
   "ok": true,
   "testes": [
    {
@@ -8,11 +8,11 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 2.4,
-     "busca": 0.9,
-     "aviso": 1.9,
-     "checkout": 0.4,
-     "tela": 3.9
+     "home": 2.1,
+     "busca": 2.6,
+     "aviso": 2.4,
+     "checkout": 2.7,
+     "tela": 6.6
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
@@ -29,10 +29,10 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 1.6,
-     "busca": 0.5,
-     "checkout": 1.6,
-     "tela": 4.1
+     "home": 1,
+     "busca": 2.2,
+     "checkout": 2.9,
+     "tela": 7
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
@@ -47,18 +47,77 @@
   ],
   "servidor": {
    "checkout": {
-    "mediana_ms": 827,
-    "pior_ms": 3250,
-    "acima_de_2s": "2 de 20"
+    "mediana_ms": 1050,
+    "pior_ms": 4484,
+    "acima_de_2s": "4 de 20"
    },
    "loja": {
-    "mediana_ms": 278,
-    "pior_ms": 584,
-    "acima_de_2s": "0 de 20"
+    "mediana_ms": 562,
+    "pior_ms": 2433,
+    "acima_de_2s": "1 de 20"
    }
   }
  },
  "historico": [
+  {
+   "quando": "2026-12-30 14:49:06",
+   "ok": true,
+   "testes": [
+    {
+     "aparelho": "celular",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 2.1,
+      "busca": 2.6,
+      "aviso": 2.4,
+      "checkout": 2.7,
+      "tela": 6.6
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "resumo": "R$ 49,90",
+     "continuar": [
+      283,
+      283
+     ],
+     "carrinho_limpo": true
+    },
+    {
+     "aparelho": "computador",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 1,
+      "busca": 2.2,
+      "checkout": 2.9,
+      "tela": 7
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "resumo": "R$ 49,90",
+     "continuar": [
+      290,
+      290
+     ],
+     "carrinho_limpo": true
+    }
+   ],
+   "servidor": {
+    "checkout": {
+     "mediana_ms": 1050,
+     "pior_ms": 4484,
+     "acima_de_2s": "4 de 20"
+    },
+    "loja": {
+     "mediana_ms": 562,
+     "pior_ms": 2433,
+     "acima_de_2s": "1 de 20"
+    }
+   }
+  },
   {
    "quando": "2026-12-29 15:10:33",
    "ok": true,
