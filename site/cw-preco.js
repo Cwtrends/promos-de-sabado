@@ -3292,8 +3292,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    chama /checkout/clear e recarrega. Aqui a mesma chamada é feita na loja, logo depois de limpar. Não mexe em carrinho, preço nem frete. */
 (function(){
   if (window.cwLimpaId || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwLimpaId = 1;
-  /* 30/12: ?cwlimpa=0 desliga este conserto só naquela aba, pro suporte da Tray conseguir ver o defeito (chamado 2242106) */
-  try { if (/[?&]cwlimpa=0\b/.test(location.search)) sessionStorage.setItem('cwLimpaOff', '1'); } catch (x) {}
+  /* 30/12: ?cwtray=1 desliga este conserto só naquela aba, pro suporte da Tray conseguir ver o defeito (chamado 2242106) */
+  try { if (/[?&]cwtray=1\b/.test(location.search)) sessionStorage.setItem('cwLimpaOff', '1'); } catch (x) {}
   document.addEventListener('click', function(e){ try { if (sessionStorage.getItem('cwLimpaOff') === '1') return; } catch (x) {}
     if (!e.target.closest || !e.target.closest('button.clean-cart')) return; var s = ''; try { s = window.cart.session() || ''; } catch (x) {} if (!/^\w{26}$/.test(s)) return;
     try { sessionStorage.removeItem('cwEmailFeito'); } catch (x) {} /* deixa o e-mail do cliente entrar sozinho de novo */
