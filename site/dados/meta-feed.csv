@@ -14,7 +14,6 @@ id,price,sale_price,image_link
 6076,199.80 BRL,179.80 BRL,https://images.tcdn.com.br/img/img_prod/920697/2_hit_protein_adaptogen_1_20261214225753_4c2915de14af.jpg
 277,85.00 BRL,59.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/2_hot_200g_max_titanium_277_1_6898a15a4c9bce69b2ecbaac419043f1.jpg
 6550,59.80 BRL,49.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/2_maltodextrina_body_action_1kg_1_20261214230028_2945d30779d8.jpg
-6514,318.94 BRL,239.80 BRL,https://images.tcdn.com.br/img/img_prod/920697/2_protein_crush_under_labz_900g_1_20261214225832_29f5a08afd19.jpg
 6568,399.80 BRL,379.80 BRL,https://images.tcdn.com.br/img/img_prod/920697/2_whey_concentrado_dux_900g_1_20261214230109_bde573dd2b5e.jpg
 6512,255.11 BRL,239.80 BRL,https://images.tcdn.com.br/img/img_prod/920697/2_whey_nyer_1kg_dark_pump_1_20261214231954_91c33f133f01.jpg
 6190,74.36 BRL,69.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/animal_rage_xl_pr_treino_200g_universal_nutritio_1_20261119222541_864923994590.jpg
@@ -25,7 +24,7 @@ id,price,sale_price,image_link
 6544,7.34 BRL,6.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/barz_kids_barra_de_frutas_e_aveia_36g_z2_foods_6544_1_3ebe578f76230b2c18332f7aff9e3fbc.jpg
 6140,85.00 BRL,39.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/bcaa_em_goma_90_gomas_goalmy_gummies_1_20261119222535_e4712d86958d.jpg
 5816,127.55 BRL,119.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/bcaa_stack_com_glutamina_250g_universal_nutritio_1_20261119222517_784c871cc6c1.jpg
-5478,159.47 BRL,129.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/beef_protein_crush_910g_under_labz_5478_1_8d1cb04a5f21fb64abde419b5f1092cb.jpg
+5478,159.47 BRL,149.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/beef_protein_crush_910g_under_labz_5478_1_8d1cb04a5f21fb64abde419b5f1092cb.jpg
 17,212.66 BRL,189.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/best_whey_900g_atlhetica_nutrition_17_1_c3866be570181b228fbe70209ee7b4a6.jpg
 6382,79.68 BRL,74.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/beta_alanina_120g_dux_human_health_1_20261119222600_880a340ca6d6.jpg
 1527,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/black_acqua_termognico_90_cpsulas_demons_lab_1_20261119222258_cc4b1607e102.jpg
@@ -63,7 +62,7 @@ id,price,sale_price,image_link
 5296,53.08 BRL,49.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/camiseta_team_muscle_muscletech_1_20261119222443_e61f630c5923.jpg
 5944,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/camiseta_the_nation_under_iron_darkness_1_20261119222524_eac124129a0a.jpg
 4256,63.72 BRL,59.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/camiseta_train_like_a_champion_integralmedica_1_20261119222400_de0e1ee7e24c.jpg
-2810,85.00 BRL,39.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/camiseta_treino_fofo_on_off_cwtrends_1_20261119222318_8c0a1a9be35b.jpg
+2810,63.72 BRL,59.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/camiseta_treino_fofo_on_off_cwtrends_1_20261119222318_8c0a1a9be35b.jpg
 3220,31.81 BRL,29.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/caneca_novembro_azul_edio_especial_cwtrends_1_20261119222329_fd2dc9e40ebb.jpg
 6112,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/caniblend_protein_900g_canibal_1_20261119222532_2684faa1c376.jpg
 523,159.47 BRL,149.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/carnibol_900g_darkness_523_1_94953e2443bf9352780bb3856d5c06cc.jpg
@@ -155,7 +154,7 @@ id,price,sale_price,image_link
 6228,74.36 BRL,69.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/go_my_run_boost_energy_680g_atlhetica_nutrition_1_20261119222546_c7ba2b23aa99.jpg
 447,744.57 BRL,699.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/gold_standard_2_27kg_optimum_nutrition_447_1_caab549f142e936b106d281bad7f80f2.jpeg
 445,340.32 BRL,319.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/gold_standard_100_whey_907g_optimum_nutrition_1_20261119222240_ce948ad1e63b.jpg
-861,202.02 BRL,179.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/gold_whey_900g_adaptogen_861_1_ffc9783dd0080e0cec0c401800601a7c.jpg
+861,191.38 BRL,179.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/gold_whey_900g_adaptogen_861_1_ffc9783dd0080e0cec0c401800601a7c.jpg
 4884,74.36 BRL,69.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/hard_mass_hipercalorico_3kg_body_action_4884_1_05e4693d8109c72ee4db2e6ae23af635.jpg
 5132,42.45 BRL,39.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/hell_sinner_termognico_60_cpsulas_demons_lab_1_20261119222433_bb0b0ee9942b.jpg
 3800,63.72 BRL,59.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/hidraton_isotonico_1kg_body_action_3800_1_c8c5fcbfabd15207d5ea839e46ea5c51.jpg
@@ -187,7 +186,7 @@ id,price,sale_price,image_link
 6198,74.36 BRL,69.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/lipo_6_black_ultra_termognico_60_cpsulas_nutrex_1_20261119222543_b254536beb3b.jpg
 6196,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/loaded_pre_treino_high_stim_393g_ryse_supps_6196_1_e7144c9546cedcd6991a762d7612b599.jpg
 6396,31.81 BRL,29.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/luva_de_academia_max_force_1_20261119222602_bf59297afe3a.jpg
-3214,74.36 BRL,44.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/magnesio_e_inositol_210g_body_action_3214_1_97273666cf37878cc5fb8cb63eb57375.jpg
+3214,74.36 BRL,49.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/magnesio_e_inositol_210g_body_action_3214_1_97273666cf37878cc5fb8cb63eb57375.jpg
 5964,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/magnsio_plus_90_cpsulas_vitafor_1_20261119222526_2ca1149560f3.jpg
 1941,24.36 BRL,22.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/maionese_335g_mrs_taste_1_20261119222307_30e79516b524.jpg
 4886,31.81 BRL,29.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/maltodextrina_1kg_body_action_1_20261119222418_4e4835408985.jpg
@@ -241,20 +240,20 @@ id,price,sale_price,image_link
 691,127.55 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/pre_workout_original_300g_dux_human_health_691_1_d0746922e4cbf24052b6e61781c62bc4.jpg
 3250,127.55 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/pr_workout_stim_free_300g_dux_human_health_1_20261119222332_053fd58d9e10.jpg
 5204,148.83 BRL,79.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/prebitico_em_goma_90_gomas_goalmy_gummies_1_20261119222438_d676b6ee21f0.jpg
-6516,13.72 BRL,9.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/prestgio_bar_nestl_45g_nutrata_1_20261119222608_6a8062e8f38c.jpg
+6516,12.66 BRL,11.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/prestgio_bar_nestl_45g_nutrata_1_20261119222608_6a8062e8f38c.jpg
 6520,138.19 BRL,129.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/prestgio_bar_nestl_45g_caixa_com_12_nutrata_1_20261119222609_ccace09a1198.jpg
 5094,74.36 BRL,69.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protein_brownie_270g_dux_human_health_1_20261119222431_b59a31297041.jpg
 1413,10.53 BRL,9.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protein_crisp_bar_45g_integralmedica_1413_1_ac0b88f6ba489f9d8cd0b58fb8d05e4f.jpg
 203,95.64 BRL,89.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protein_crisp_bar_45g_caixa_com_12_integralmedica_203_1_8768181b95bd852be633ebdd418d3616.jpg
 5958,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protein_crisp_bar_ovomaltine_45g_caixa_com_12_in_1_20261119222525_f36d3a40fdbd.jpg
-3418,138.19 BRL,119.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protein_crush_900g_under_labz_3418_1_703665ada7917bc540850e973cdf518e.jpg
+3418,138.19 BRL,129.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protein_crush_900g_under_labz_3418_1_703665ada7917bc540850e973cdf518e.jpg
 6136,9.47 BRL,8.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protein_shake_powerfuel_250ml_trustfuel_6136_1_2b4d12f91dd85b9a833fc3457533b0d2.jpg
 6138,95.64 BRL,89.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/protena_vegetal_prograss_490g_trustfuel_1_20261119222534_61c7485ebd4c.jpg
 1907,138.19 BRL,129.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/psichotic_black_400g_demons_lab_1_20261119222306_dac27233f742.jpg
 6542,116.91 BRL,109.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/psichotic_black_pre_workout_300g_demons_lab_6542_1_2e3b3986d5f9fb754b15e20bc8b2ba70.jpg
 2544,31.81 BRL,29.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/pulseira_de_silicone_olympia_integralmedica_1_20261119222314_053e8a1d3a66.jpg
-5482,106.28 BRL,79.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/rampage_under_labz_300g_camiseta_treino_fofo_on_off_6576_1_e319e9c71b303ae4ec95af467f658b1c.jpg
-6576,148.83 BRL,79.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/rampage_under_labz_300g_camiseta_treino_fofo_on_off_6576_1_e319e9c71b303ae4ec95af467f658b1c.jpg
+5482,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/rampage_under_labz_300g_camiseta_treino_fofo_on_off_6576_1_e319e9c71b303ae4ec95af467f658b1c.jpg
+6576,106.28 BRL,99.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/rampage_under_labz_300g_camiseta_treino_fofo_on_off_6576_1_e319e9c71b303ae4ec95af467f658b1c.jpg
 5628,95.64 BRL,89.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/raze_pr_treino_sem_cafena_300g_dark_lab_1_20261119222502_5f8174d63b4d.jpg
 463,138.19 BRL,129.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/recharge_4_1_1kg_dux_human_health_463_1_c8583b972dc5acd4f2ec9c11863b1c92.jpg
 4602,12.66 BRL,11.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/red_bull_zero_acucar_250ml_red_bull_4602_1_7e76036bf1f57acc16ef23faf797b94f.jpg
@@ -320,7 +319,7 @@ id,price,sale_price,image_link
 5994,202.02 BRL,189.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_bold_900g_bold_crunch_5994_1_e66d07e51a6809d02d7cada0e40be467.jpg
 3,467.97 BRL,389.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_concentrado_dux_18kg_bcaa_em_goma_1_20261213215218_1c8d9c1da751.jpg
 1,265.84 BRL,199.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_concentrado_900g_dux_human_health_1_1_3035bf327f133fb4f5522e1c4ff6ddc8.jpg
-6592,429.80 BRL,389.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_concentrado_dux_18kg_bcaa_em_goma_1_20261213215218_1c8d9c1da751.jpg
+6864,414.79 BRL,389.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_concentrado_dux_1_8kg_coqueteleira_cw_6864_1_18ecba38c8b5c69c75788d5179c13c85.jpg
 1459,14.79 BRL,13.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_concentrado_sach_28g_dux_human_health_1_20261119222256_ed9e25ed5c9d.jpg
 4802,212.66 BRL,199.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_fort_3w_900g_vitafor_1_20261119222414_bcf7098b5fde.jpg
 6680,212.66 BRL,169.90 BRL,https://images.tcdn.com.br/img/img_prod/920697/whey_fort_3w_pacoca_validade_curta_900g_vitafor_6680_1_2399a9316a620d4004ce26a710445c81.jpg
