@@ -2217,7 +2217,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     s.setAttribute('data-cw-fix','1');
     var regras = s.textContent.split('{'); if (regras.length < 2) return;
     var sel = regras[0].split(','), resto = '{' + regras.slice(1).join('{');
-    var fica = sel.filter(function(x){ for (var id in CERTO) if (x.indexOf('data-ga4-id="' + id + '"') >= 0) return false; return true; });
+    var fo = document.getElementById('form_comprar'), pg = fo && (String(fo.getAttribute('action') || '').match(/IdProd=(\d+)/) || [])[1]; /* 01/01/2027: na página do próprio produto, o aviso do presente também volta */
+      var fica = sel.filter(function(x){ if (pg && CERTO[pg] && /^\s*(#cwtk-aviso|a\.cw-of-p)\s*$/.test(x)) return false; for (var id in CERTO) if (x.indexOf('data-ga4-id="' + id + '"') >= 0) return false; return true; });
     s.textContent = fica.length ? fica.join(',') + resto : '';
   }
   var n = 0, iv = setInterval(function(){ limpa(); if (++n > 40) clearInterval(iv); }, 250);
@@ -3316,7 +3317,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var a = D.getElementById('cwtk-aviso'), f = D.getElementById('form_comprar'); if (!a || !f || a.cwVb) return;
     var pid = (String(f.getAttribute('action') || '').match(/IdProd=(\d+)/) || [])[1], m = M[pid], b = a.querySelector('b'); if (!m || !b || b.textContent.toLowerCase().indexOf(m[2]) < 0) return;
     a.cwVb = 1; preco(m[0]).then(function(v){ if (!(v > 0)) { a.cwVb = 0; return; } if (a.querySelector('.cwvb')) return;
-      var e = D.createElement('strong'); e.className = 'cwvb'; e.style.cssText = 'display:block;margin-top:4px;font-size:14px;font-weight:800;color:#1f7a00'; e.textContent = 'De presente, vale R$ ' + (v * m[1]).toFixed(2).replace('.', ','); b.parentNode.appendChild(e); });
+      var e = D.createElement('strong'); e.className = 'cwvb'; e.style.cssText = 'display:block;margin-top:4px;font-size:14px;font-weight:800;color:#1f7a00'; e.textContent = 'De presente, vale R$ ' + (v * m[1]).toFixed(2).replace('.', ','); b.parentNode.appendChild(e);
+      if (m[2] === 'coqueteleira') { var w = D.createTreeWalker(a, 4), x; while ((x = w.nextNode())) if (x.data.indexOf('outro sabor do brinde') >= 0) x.data = x.data.replace('outro sabor do brinde', 'outra cor da coqueteleira'); } });
   }
   var n = 0, t = setInterval(function(){ ve(); if (++n > 60) clearInterval(t); }, 500);
 })();
