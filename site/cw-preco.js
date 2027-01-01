@@ -49,13 +49,17 @@
   var TOPO = { A: 'Pediu até 12h de 23/12, chega no mesmo dia em Curitiba. Depois, sai a partir de 05/01', H: 'Loja aberta hoje até 19h. Pelo site, os pedidos saem a partir de 05/01', B: '' };
   /* 26/12 (Juliano 18h18): 2 assuntos, 2 mensagens que se alternam. 18h36: sem "Pix ou cartão" (o valor é o mesmo) e faixa na cor da areia do banner. Some com o recesso em 05/01. */
   var DUAS = ['Compras a partir de <b>R$ 399,90</b> ganham uma <b>regata</b>', 'Loja em <b>recesso</b> até 04/01. Envios a partir de <b>05/01</b>'], vez = 0;
+  /* 31/12 (Juliano 21h36): a regata vai até 31/01. Depois do recesso a faixa continua, alternando com a frase que já está no tema (hoje a do cashback). Sai sozinha em 01/02. */
+  var RGFIM = Date.parse('2027-02-01T00:00:00-03:00'), TEMA = '';
+  function rgFaixa(){ var f = window.cwRecesso(); return f === 'B' || (!f && Date.now() < RGFIM); }
+  function frase(){ return vez && window.cwRecesso() !== 'B' ? (TEMA || DUAS[0]) : DUAS[vez]; }
   function poe(e, t){ if (e && e.textContent !== t) e.textContent = t; }
   function faixa(){ var a = document.querySelector('.top-header a'); if (!a) return; if (/^\/(promos|checkout)/.test(location.pathname)) return;
-    if (!a.getAttribute('data-cwduas')) { a.setAttribute('data-cwduas', '1'); var st = document.createElement('style'); var T = 'html header.header .top-header.cwduas.cwduas'; a.parentNode.className += ' cwduas'; st.textContent = T + '{background:#F6EAD6!important;height:auto!important;white-space:normal!important;text-align:center!important}' + T + ' a{color:#111!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;transition:opacity .25s;animation:none!important;white-space:normal!important;padding:6px 12px!important}' + T + ' a b{font-weight:800!important;color:#111!important}' + T + ' a::after,' + T + ' a::before{content:none!important}@media(max-width:767px){' + T + ' a{display:flex!important;align-items:center;justify-content:center;width:100%!important;box-sizing:border-box!important;min-height:44px!important;font-size:13px!important;line-height:1.3!important}}'; document.head.appendChild(st);
-      setInterval(function(){ if (window.cwRecesso() !== 'B') return; a.style.opacity = 0; setTimeout(function(){ vez = 1 - vez; faixa(); a.style.opacity = 1; }, 250); }, 5000); }
-    if (a.textContent !== DUAS[vez].replace(/<[^>]+>/g, '')) a.innerHTML = '<span>' + DUAS[vez] + '</span>'; if (a.getAttribute('href') !== '/ofertas') a.setAttribute('href', '/ofertas'); }
+    if (!a.getAttribute('data-cwduas')) { a.setAttribute('data-cwduas', '1'); TEMA = a.textContent.trim().replace(/[<>&]/g, ''); var st = document.createElement('style'); var T = 'html header.header .top-header.cwduas.cwduas'; a.parentNode.className += ' cwduas'; st.textContent = T + '{background:#F6EAD6!important;height:auto!important;white-space:normal!important;text-align:center!important}' + T + ' a{color:#111!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;transition:opacity .25s;animation:none!important;white-space:normal!important;padding:6px 12px!important}' + T + ' a b{font-weight:800!important;color:#111!important}' + T + ' a::after,' + T + ' a::before{content:none!important}@media(max-width:767px){' + T + ' a{display:flex!important;align-items:center;justify-content:center;width:100%!important;box-sizing:border-box!important;min-height:44px!important;font-size:13px!important;line-height:1.3!important}}'; document.head.appendChild(st);
+      setInterval(function(){ if (!rgFaixa()) return; a.style.opacity = 0; setTimeout(function(){ vez = 1 - vez; faixa(); a.style.opacity = 1; }, 250); }, 5000); }
+    if (a.textContent !== frase().replace(/<[^>]+>/g, '')) a.innerHTML = '<span>' + frase() + '</span>'; var h = /R\$ 399,90|recesso/.test(frase()) || !/volta|cashback/i.test(frase()) ? '/ofertas' : '/cashback'; if (a.getAttribute('href') !== h) a.setAttribute('href', h); }
   function vai(){
-    var f = window.cwRecesso(); if (!f) return;
+    var f = window.cwRecesso(); if (!f) { if (rgFaixa()) faixa(); return; }
     if (f === 'B') faixa(); else poe(document.querySelector('.top-header a'), TOPO[f]);
     if (f === 'A') return;
     [].forEach.call(document.querySelectorAll('.cwb-i b, .benefits-title, .cwb-in b'), function(b){ if (/^\s*Entrega (no mesmo dia|hoje)/i.test(b.textContent) || b.getAttribute('data-cwrec')) { b.setAttribute('data-cwrec', '1'); poe(b, 'Envio a partir de 05/01'); var p = b.parentNode, m = p && p.querySelector('small, .benefits-subtitle'); poe(m, f === 'H' ? 'Loja aberta hoje até 19h' : 'Loja em recesso de 24/12 a 04/01'); } });
@@ -2968,8 +2972,8 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   tela(); setInterval(tela, 700);
 })();
 
-/* 26/12/2026: regata de brinde a partir de R$ 399,90 (site/regata.js). Apagar depois de 05/01. */
-(function(){ if (window.cwRegata || Date.now() >= Date.parse('2027-01-06T00:00:00-03:00') || /^\/(checkout|admin)/.test(location.pathname)) return; var j = document.createElement('script'); j.async = true; j.src = 'https://cwtrends.github.io/promos-de-sabado/site/regata.js?v=' + Math.floor(Date.now() / 6e5); j.onerror = function(){ var k = document.createElement('script'); k.src = 'https://cdn.jsdelivr.net/gh/Cwtrends/promos-de-sabado@main/site/regata.js'; document.head.appendChild(k); }; (document.head || document.documentElement).appendChild(j); })();
+/* 26/12/2026: regata de brinde a partir de R$ 399,90 (site/regata.js). Vai até 31/01 (Juliano 31/12). Apagar depois de 01/02. */
+(function(){ if (window.cwRegata || Date.now() >= Date.parse('2027-02-02T00:00:00-03:00') || /^\/(checkout|admin)/.test(location.pathname)) return; var j = document.createElement('script'); j.async = true; j.src = 'https://cwtrends.github.io/promos-de-sabado/site/regata.js?v=' + Math.floor(Date.now() / 6e5); j.onerror = function(){ var k = document.createElement('script'); k.src = 'https://cdn.jsdelivr.net/gh/Cwtrends/promos-de-sabado@main/site/regata.js'; document.head.appendChild(k); }; (document.head || document.documentElement).appendChild(j); })();
 
 /* 26/12/2026 (Juliano 20h11): regra de troca de brinde na página Política de Trocas. A página da Tray não muda pela API, então o trecho entra por aqui, antes de "Reembolso de Valores". */
 (function(){

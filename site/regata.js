@@ -1,9 +1,9 @@
 /* 26/12/2026 (Juliano 18h09 e 18h18): compra a partir de R$ 399,90, no Pix ou no cartão, ganha a regata No More Treino Fofo. Vale no site inteiro.
    Brinde = produto 6788 (R$ 0,01, tamanhos com o SKU da regata 2812, baixa no Tiny pelo pedido). SEM FOTO no cadastro de propósito: com foto a Tray manda pro Google e pro Meta a R$ 0,01. O tamanho é escolhido aqui no carrinho.
-   Conta o valor no cartão (o do web_api), que é o maior dos dois: assim ninguém que leu "Pix ou cartão" fica sem. Acaba sozinho em 05/01/2027 00h. */
+   Conta o valor no cartão (o do web_api), que é o maior dos dois: assim ninguém que leu "Pix ou cartão" fica sem. Acaba sozinho em 01/02/2027 00h (era 05/01; Juliano esticou em 31/12 21h36). */
 (function(){
   if (window.cwRegata || /^\/(checkout|admin)/.test(location.pathname) || /[?&]pedidoscw/.test(location.search)) return; window.cwRegata = 1;
-  var D = document, W = window, G = '6788', MIN = 399.9, FIM = Date.parse('2027-01-05T00:00:00-03:00');
+  var D = document, W = window, G = '6788', MIN = 399.9, FIM = Date.parse('2027-02-01T00:00:00-03:00');
   var FOTO = 'https://images.tcdn.com.br/img/img_prod/920697/regata_longline_no_more_treino_fofo_on_off_cwtre_1_20261119222319_1c12619c73ef.jpg';
   var ORDEM = ['P', 'M', 'G', 'G (camiseta)', 'GG', 'XG'], MED = { P: '51 x 70 cm', M: '54 x 74 cm', G: '56 x 76 cm', GG: '63 x 82 cm', XG: '65 x 84 cm' };
   /* a página do brinde e os cards dele não aparecem pra ninguém */
