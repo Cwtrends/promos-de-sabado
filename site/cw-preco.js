@@ -3314,11 +3314,11 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   var D = document, M = {5134:[5262,1,'crunch'],863:[5590,2,'moranguete'],2179:[4856,5,'sach'],3396:[4602,1,'red bull'],4438:[4172,1,'smartdose'],5482:[2810,1,'camiseta'],6188:[4886,1,'maltodextrina'],5758:[5684,1,'camiseta'],3:[1721,1,'coqueteleira'],15:[1413,2,'crisp'],1905:[5812,2,'liquidz']}, P = {};
   function preco(i){ return P[i] || (P[i] = fetch('/web_api/products/' + i, {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ var p = d.Product || {}, c = Number(p.promotional_price) || Number(p.price) || 0; return Math.round(c * 9.4) / 10; }).catch(function(){ delete P[i]; return 0; })); }
   function ve(){
-    var a = D.getElementById('cwtk-aviso'), f = D.getElementById('form_comprar'); if (!a || !f || a.cwVb) return;
+    var a = D.getElementById('cwtk-aviso'), f = D.getElementById('form_comprar'); if (a && /coqueteleira/i.test((a.querySelector('b') || {}).textContent || '')) { var w = D.createTreeWalker(a, 4), x; while ((x = w.nextNode())) if (x.data.indexOf('outro sabor do brinde') >= 0) x.data = x.data.replace('outro sabor do brinde', 'outra cor da coqueteleira'); }
+    if (!a || !f || a.cwVb) return;
     var pid = (String(f.getAttribute('action') || '').match(/IdProd=(\d+)/) || [])[1], m = M[pid], b = a.querySelector('b'); if (!m || !b || b.textContent.toLowerCase().indexOf(m[2]) < 0) return;
     a.cwVb = 1; preco(m[0]).then(function(v){ if (!(v > 0)) { a.cwVb = 0; return; } if (a.querySelector('.cwvb')) return;
-      var e = D.createElement('strong'); e.className = 'cwvb'; e.style.cssText = 'display:block;margin-top:4px;font-size:14px;font-weight:800;color:#1f7a00'; e.textContent = 'De presente, vale R$ ' + (v * m[1]).toFixed(2).replace('.', ','); b.parentNode.appendChild(e);
-      if (m[2] === 'coqueteleira') { var w = D.createTreeWalker(a, 4), x; while ((x = w.nextNode())) if (x.data.indexOf('outro sabor do brinde') >= 0) x.data = x.data.replace('outro sabor do brinde', 'outra cor da coqueteleira'); } });
+      var e = D.createElement('strong'); e.className = 'cwvb'; e.style.cssText = 'display:block;margin-top:4px;font-size:14px;font-weight:800;color:#1f7a00'; e.textContent = 'De presente, vale R$ ' + (v * m[1]).toFixed(2).replace('.', ','); b.parentNode.appendChild(e); });
   }
   var n = 0, t = setInterval(function(){ ve(); if (++n > 60) clearInterval(t); }, 500);
 })();
