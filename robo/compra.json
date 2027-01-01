@@ -1,6 +1,6 @@
 {
  "ultima": {
-  "quando": "2026-12-31 14:59:54",
+  "quando": "2027-01-01 15:22:04",
   "ok": true,
   "testes": [
    {
@@ -8,11 +8,11 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 2,
-     "busca": 2.2,
+     "home": 2.4,
+     "busca": 1.4,
      "aviso": 2.4,
-     "checkout": 0.7,
-     "tela": 7.2
+     "checkout": 0.6,
+     "tela": 6
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
@@ -29,10 +29,10 @@
     "ok": true,
     "etapa": "completo",
     "tempos": {
-     "home": 1.8,
-     "busca": 0.8,
-     "checkout": 2.3,
-     "tela": 8.1
+     "home": 0.7,
+     "busca": 1.4,
+     "checkout": 3.4,
+     "tela": 9.1
     },
     "avisos": [],
     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
@@ -47,18 +47,77 @@
   ],
   "servidor": {
    "checkout": {
-    "mediana_ms": 887,
-    "pior_ms": 2692,
-    "acima_de_2s": "1 de 20"
+    "mediana_ms": 1196,
+    "pior_ms": 3993,
+    "acima_de_2s": "4 de 20"
    },
    "loja": {
-    "mediana_ms": 542,
-    "pior_ms": 809,
+    "mediana_ms": 547,
+    "pior_ms": 751,
     "acima_de_2s": "0 de 20"
    }
   }
  },
  "historico": [
+  {
+   "quando": "2027-01-01 15:22:04",
+   "ok": true,
+   "testes": [
+    {
+     "aparelho": "celular",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 2.4,
+      "busca": 1.4,
+      "aviso": 2.4,
+      "checkout": 0.6,
+      "tela": 6
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "resumo": "R$ 49,90",
+     "continuar": [
+      283,
+      283
+     ],
+     "carrinho_limpo": true
+    },
+    {
+     "aparelho": "computador",
+     "ok": true,
+     "etapa": "completo",
+     "tempos": {
+      "home": 0.7,
+      "busca": 1.4,
+      "checkout": 3.4,
+      "tela": 9.1
+     },
+     "avisos": [],
+     "produto": "Creatina Creatin Up Refil (300g) Nutrata",
+     "preco": 49.9,
+     "resumo": "R$ 49,90",
+     "continuar": [
+      290,
+      290
+     ],
+     "carrinho_limpo": true
+    }
+   ],
+   "servidor": {
+    "checkout": {
+     "mediana_ms": 1196,
+     "pior_ms": 3993,
+     "acima_de_2s": "4 de 20"
+    },
+    "loja": {
+     "mediana_ms": 547,
+     "pior_ms": 751,
+     "acima_de_2s": "0 de 20"
+    }
+   }
+  },
   {
    "quando": "2026-12-31 14:59:54",
    "ok": true,
