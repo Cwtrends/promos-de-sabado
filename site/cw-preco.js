@@ -888,7 +888,7 @@ window.cwDeL='1:209.9:onccax|3:389.9:186epu7|5:219.9:1rjpjwc|7:79.9:v00oyg|9:349
    Mesmas travas da troca antiga: com cupom não troca; kit sem estoque ou mais caro que o avulso, cai no avulso. */
 (function(){
   if (window.cwTrocaNV) return; window.cwTrocaNV = 1;
-  var NV = {'4438': '6562', '4472': '6564'}, passa = false;
+  var NV = {'4472': '6564'}, passa = false;
   function sess(){ try { return cart.session(); } catch(e){ return ''; } }
   function cupom(){ try { var a = JSON.parse(localStorage.getItem('cwCupomOk') || 'null'); if (a && a.code && a.s === sess()) return true; var c = JSON.parse(localStorage.getItem('cwCupomLink') || 'null'); if (c && c.code && Date.now() - c.ts < 6048e5) return true; } catch(e){} return false; }
   function prod(id){ return fetch('/web_api/products/' + id, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(j){ return j.Product; }); }
@@ -3320,7 +3320,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
    Compre & Ganhe novo: acrescentar aqui. */
 (function(){
   if (window.cwValeBrOn || /^\/(checkout|admin)/.test(location.pathname)) return; window.cwValeBrOn = 1;
-  var D = document, M = {5134:[5262,1,'crunch'],863:[5590,2,'moranguete'],2179:[4856,5,'sach'],3396:[4602,1,'red bull'],4438:[4172,1,'smartdose'],5482:[2810,1,'camiseta'],6188:[4886,1,'maltodextrina'],5758:[5684,1,'camiseta'],3:[1721,1,'coqueteleira'],15:[1413,2,'crisp'],1905:[5812,2,'liquidz']}, P = {};
+  var D = document, M = {5134:[5262,1,'crunch'],863:[5590,2,'moranguete'],2179:[4856,5,'sach'],3396:[4602,1,'red bull'],4438:[4172,1,'smartdose'],5482:[2810,1,'camiseta'],6188:[4886,1,'maltodextrina'],5758:[5684,1,'camiseta'],3:[1721,1,'coqueteleira'],15:[1413,2,'crisp'],1905:[5812,2,'liquidz'],5276:[5272,1,'multivitam']}, P = {};
   function preco(i){ return P[i] || (P[i] = fetch('/web_api/products/' + i, {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ var p = d.Product || {}, c = Number(p.promotional_price) || Number(p.price) || 0; return Math.round(c * 9.4) / 10; }).catch(function(){ delete P[i]; return 0; })); }
   function ve(){
     var a = D.getElementById('cwtk-aviso'), f = D.getElementById('form_comprar'); if (a && /coqueteleira/i.test((a.querySelector('b') || {}).textContent || '')) { var w = D.createTreeWalker(a, 4), x; while ((x = w.nextNode())) if (x.data.indexOf('outro sabor do brinde') >= 0) x.data = x.data.replace('outro sabor do brinde', 'outra cor da coqueteleira'); }
@@ -3350,4 +3350,17 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function go(){ fx(); tr(); setTimeout(fx, 1500); setTimeout(fx, 4000); setTimeout(tr, 4000); }
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
+})();
+
+/* 02/01/2027 (ok do Juliano em 31/12 21h35): some com os 4 banners menores da home, que têm arte de Natal. Procura pelo nome do arquivo:
+   quando o tema ganhar arte nova (outro nome), volta a aparecer sozinho. Ver como era: ?cwnatal=1 */
+(function(){
+  var p = location.pathname.replace(/\/$/, ''); if ((p !== '' && p !== '/index.php') || /[?&]cwnatal=1/.test(location.search)) return;
+  var V = ['vit1_2wheydux', 'vit2_purewhey', 'vit3_isozero', 'vit4_hitbacio'];
+  function some(){ [].forEach.call(document.querySelectorAll('.banners-grid'), function(g){
+    var it = g.querySelectorAll('.item'), vivo = 0;
+    [].forEach.call(it, function(x){ var i = x.querySelector('img'), s = i ? (i.getAttribute('src') || '') + (i.getAttribute('data-src') || '') : ''; if (V.some(function(v){ return s.indexOf(v) >= 0; })) x.style.setProperty('display', 'none', 'important'); else vivo++; });
+    if (it.length && !vivo){ var c = g.parentNode; (c && c.classList.contains('container') && c.children.length === 1 ? c : g).style.setProperty('display', 'none', 'important'); }
+  }); }
+  some(); document.addEventListener('DOMContentLoaded', some); window.addEventListener('load', some);
 })();
