@@ -295,7 +295,6 @@ id	gtin	min_handling_time	max_handling_time
 6384	7898641076910	2	2
 6386	7898958059132	2	2
 6388		2	2
-6394		2	2
 6396		2	2
 6398		2	2
 6402		2	2
@@ -321,7 +320,6 @@ id	gtin	min_handling_time	max_handling_time
 6576		2	2
 6580		2	2
 6584		2	2
-6592		2	2
 6594		2	2
 6678		2	2
 6680		2	2
@@ -338,3 +336,4 @@ id	gtin	min_handling_time	max_handling_time
 6776		2	2
 6790		2	2
 6804	7899621111881	2	2
+6864		2	2
