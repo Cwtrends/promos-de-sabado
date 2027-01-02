@@ -2134,7 +2134,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function run(){
     [].forEach.call(D.querySelectorAll('.cwod-g .cwod-c:not(.cwod-sk):not(.cwod-v)'), function(c){
       var x = info(c); if (!x) return;
-      if (!x.lig || x.est <= 0) { c.remove(); return; }
+      
       var g = !x.kit && PRES[x.id]; if (!g || c.getAttribute('data-cwpres')) return; c.setAttribute('data-cwpres', '1');
       if (!c.querySelector('.cwod-br')) temKit(g[0]).then(function(v){ if (v) poe(c, g); });
     });
