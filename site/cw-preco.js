@@ -3330,4 +3330,17 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       var e = D.createElement('strong'); e.className = 'cwvb'; e.style.cssText = 'display:block;margin-top:4px;font-size:14px;font-weight:800;color:#1f7a00'; e.textContent = 'De presente, vale R$ ' + (v * m[1]).toFixed(2).replace('.', ','); b.parentNode.appendChild(e); });
   }
   var n = 0, t = setInterval(function(){ ve(); if (++n > 60) clearInterval(t); }, 500);
+
+/* 02/01/2027 Frete: "acima de R$ 189,90" vira "a partir de R$ 189,90" (189,90 ja e gratis). Achado da auditoria do GPT. */
+(function(){
+  var rx = /acima de R\$\s?189,90/gi;
+  function fx(){
+    try {
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) if (rx.test(n.nodeValue)) { rx.lastIndex = 0; n.nodeValue = n.nodeValue.replace(rx, function(m){ return (m.charAt(0) === 'A' ? 'A' : 'a') + ' partir de R$ 189,90'; }); }
+    } catch (e) {}
+  }
+  function go(){ fx(); setTimeout(fx, 1500); setTimeout(fx, 4000); }
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
 })();
