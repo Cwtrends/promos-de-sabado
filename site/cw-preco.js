@@ -10,6 +10,8 @@
     var m = M[k]; if (m && Date.now() - m.t < VALE) return m.p.then(function(r){ return r.clone(); });
     if (D.readyState !== 'complete') { var n = {}; for (var x in o || {}) n[x] = o[x]; n.priority = 'low'; o = n; }
     m = M[k] = { t: Date.now(), p: f0.call(W, u, o) }; m.p.then(function(r){ if (!r.ok) delete M[k]; }, function(){ delete M[k]; });
+    /* 02/01/2027: guarda o estoque por endereço, pra faixa da home tirar o que zerou (o GTM só olha se está ligado) */
+    if (/^\/(index\.php)?$/.test(location.pathname)) m.p.then(function(r){ return r.ok ? r.clone().json() : 0; }).then(function(d){ var c = d && d.Product; if (!c) return; var z = c.url && (c.url.https || c.url.http) || ''; (W.cwEst = W.cwEst || {})[String(z).replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0].replace(/\/$/, '').toLowerCase()] = { id: String(c.id), est: +c.stock || 0, kit: String(c.is_kit) === '1', lig: String(c.available) === '1' }; }).catch(function(){});
     return m.p.then(function(r){ return r.clone(); });
   };
 })();
@@ -2086,7 +2088,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   /* 23/12/2026 (Juliano: "dá pra deixar com mais destaques"): a 1a aba vinha com 5 a 7 produtos. Aqui entram os mais vendidos do site
      que estão em promoção valendo e com estoque, até fechar 16 cards. Lista em ordem de venda (pedidos de 08 a 23/12);
      quem sai da promoção ou zera sai sozinho e o próximo da lista entra. No máximo 3 por categoria. */
-  var DEST = [1,861,4650,5196,837,5638,997,6140,3214,61,3,9,691,5978,457,5038,3418,463,859,4656,4654,5478,17,4246,277,5142,4950,1905,2758,481,6520,6188,5762,6138,5936,6358,2053,5134,4846,3162,5422,4600,3056,623], DEST_MAX = 16, dLiga = 0;
+  var DEST = [1,861,4650,5196,837,5638,997,6140,3214,61,3,9,691,5978,457,5038,3418,463,859,4656,4654,5478,17,277,5142,4950,1905,2758,481,6520,6188,5762,6138,5936,6358,2053,5134,4846,3162,5422,4600,3056,623], DEST_MAX = 16, dLiga = 0;
   function destaques(){
     var t = document.querySelector('.cwod-tabs .cwod-tab[data-k="dia"]'); if (!t || !t.classList.contains('on') || dLiga) return;
     var g = grade(); if (!g || g.querySelector('.cwod-sk')) return;
@@ -2114,6 +2116,31 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
     var tm; new MutationObserver(function(){ clearTimeout(tm); tm = setTimeout(function(){ completa(); destaques(); }, 80); }).observe(f, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
   }
   arrumaLinks(); liga();
+})();
+
+/* 02/01/2027 (Juliano 9h17: "Temos bacio mesmo? Cadê a coqueteleira do whey?"): faixa "Ofertas de hoje" da home.
+   1) produto com estoque zero sai da faixa. 2) produto de Compre & Ganhe mostra o presente em qualquer aba (o GTM só põe se o card de baixo já tiver carregado).
+   PRES = avulso: [página com o presente, nome, foto]. Trocou o presente: mudar aqui também. */
+(function(){
+  var p0 = location.pathname.replace(/\/$/, ''); if ((p0 !== '' && p0 !== '/index.php') || window.cwFaixaOn) return; window.cwFaixaOn = 1;
+  var D = document, PRES = {"3": [6864, "Coqueteleira CW", "coqueteleira_cw_600ml_cwtrends_1721_2715_1_20261119223055_af5194340e95"], "3324": [6500, "2 Charge Bar", "charge_bar_nestl_45g_nutrata_1_20261119222428_c96ac5a8553f"], "6188": [6580, "Maltodextrina 1kg", "maltodextrina_1kg_body_action_1_20261119222418_4e4835408985"], "6200": [6536, "Coqueteleira Body Action", "coqueteleira_performance_600ml_body_action_1_20261119222332_e31b9924f76e"], "4652": [6012, "Sachê Isolate Protein", "isolate_protein_sach_30g_new_millen_1_20261119222454_ae5796431470"], "5618": [6444, "2 Creatine Protein Bar", "creatine_protein_bar_45g_dark_lab_1_20261119222506_e7749c0680e4"], "863": [6446, "2 Moranguete Pro Bar", "moranguete_pro_bar_45g_bel_chocolates_1_20261119222457_5f183299fad1"], "4472": [6564, "Strap CwTrends", "strap_no_more_treino_fofo_par_cwtrends_1_20261119222315_b6eebe9355d7"], "5482": [6576, "Camiseta Treino Fofo ON OFF", "camiseta_treino_fofo_on_off_cwtrends_1_20261119222318_8c0a1a9be35b"], "5758": [6584, "Camiseta Caveira Preta Dark Lab", "camiseta_caveira_preta_dry_fit_dark_lab_1_20261119222509_5e239e39ab3c"], "1905": [6678, "2 Liquidz", "repositor_de_eletrlitos_sach_5g_liquidz_1_20261119222516_e89d819086f9"], "5276": [6812, "Multivitamínico Nyer", "multivitamnico_60_cpsulas_nyer_nutrition_1_20261119222441_4ac0e41dc104"]}, ok = {};
+  function temKit(k){ return ok[k] || (ok[k] = fetch('/web_api/products/' + k, {credentials:'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ var c = d && d.Product; return !!c && String(c.available) === '1' && +c.stock > 0; }).catch(function(){ return false; })); }
+  function info(c){ var a = c.querySelector('a.cwod-n, a.cwod-im'); if (!a) return null; var h = ''; try { h = new URL(a.getAttribute('href'), location.href).pathname.replace(/\/$/, '').toLowerCase(); } catch(e){} return (window.cwEst || {})[h] || null; }
+  function poe(c, g){
+    if (c.querySelector('.cwod-br')) return; var im = c.querySelector('.cwod-im'), l = c.querySelector('.cwod-l'); if (!im) return;
+    var s = D.createElement('span'); s.className = 'cwod-br'; var i = D.createElement('img'); i.alt = ''; i.src = 'https://images.tcdn.com.br/img/img_prod/920697/' + g[2] + '.jpg'; s.appendChild(i); im.appendChild(s);
+    if (l) { l.className = 'cwod-l br'; l.textContent = '+ ' + g[1]; }
+  }
+  function run(){
+    [].forEach.call(D.querySelectorAll('.cwod-g .cwod-c:not(.cwod-sk):not(.cwod-v)'), function(c){
+      var x = info(c); if (!x) return;
+      if (!x.lig || x.est <= 0) { c.remove(); return; }
+      var g = !x.kit && PRES[x.id]; if (!g || c.getAttribute('data-cwpres')) return; c.setAttribute('data-cwpres', '1');
+      if (!c.querySelector('.cwod-br')) temKit(g[0]).then(function(v){ if (v) poe(c, g); });
+    });
+  }
+  var t = 0, n = 0; function agenda(){ if (!t) t = setTimeout(function(){ t = 0; run(); }, 120); }
+  (function liga(){ var f = D.querySelector('.cwod-in'); if (!f) { if (++n < 120) setTimeout(liga, 250); return; } run(); new MutationObserver(agenda).observe(f, {childList:true, subtree:true}); var k = 0, iv = setInterval(function(){ run(); if (++k > 12) clearInterval(iv); }, 700); })();
 })();
 
 /* 13/12/2026 Pagina do kit: uma conta so, Pix com Pix (achados A07/A08 do cw-site).
