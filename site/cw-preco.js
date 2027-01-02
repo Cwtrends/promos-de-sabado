@@ -3340,7 +3340,14 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
       while ((n = w.nextNode())) if (rx.test(n.nodeValue)) { rx.lastIndex = 0; n.nodeValue = n.nodeValue.replace(rx, function(m){ return (m.charAt(0) === 'A' ? 'A' : 'a') + ' partir de R$ 189,90'; }); }
     } catch (e) {}
   }
-  function go(){ fx(); setTimeout(fx, 1500); setTimeout(fx, 4000); }
+  function tr(){
+    try {
+      var q = document.querySelectorAll('.modal-track-content p');
+      for (var i = 0; i < q.length; i++) if (/\u00ef\u00bf\u00bd|\ufffd/.test(q[i].textContent)) q[i].textContent = 'Monitore a entrega do seu pedido em tempo real com o c\u00f3digo de rastreio de 13 d\u00edgitos, que est\u00e1 no e-mail de confirma\u00e7\u00e3o de envio.';
+    } catch (e) {}
+  }
+  document.addEventListener('click', function(){ setTimeout(tr, 50); setTimeout(tr, 600); }, true);
+  function go(){ fx(); tr(); setTimeout(fx, 1500); setTimeout(fx, 4000); setTimeout(tr, 4000); }
   if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
 })();
 })();
