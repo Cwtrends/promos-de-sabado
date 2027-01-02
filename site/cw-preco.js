@@ -3343,7 +3343,7 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   function tr(){
     try {
       var q = document.querySelectorAll('.modal-track-content p');
-      for (var i = 0; i < q.length; i++) if (/\u00ef\u00bf\u00bd|\ufffd/.test(q[i].textContent)) q[i].textContent = 'Monitore a entrega do seu pedido em tempo real com o c\u00f3digo de rastreio de 13 d\u00edgitos, que est\u00e1 no e-mail de confirma\u00e7\u00e3o de envio.';
+      for (var i = 0; i < q.length; i++) if (/\u00ef\u00bf\u00bd|\ufffd/.test(q[i].textContent)) q[i].textContent = 'Acompanhe a entrega do seu pedido com o c\u00f3digo de rastreio de 13 d\u00edgitos, que est\u00e1 no e-mail de confirma\u00e7\u00e3o de envio.';
     } catch (e) {}
   }
   document.addEventListener('click', function(){ setTimeout(tr, 50); setTimeout(tr, 600); }, true);
