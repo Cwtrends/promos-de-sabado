@@ -2256,10 +2256,10 @@ var b=document.getElementById('cw-progressivo');if(b)b.remove();if(++n<60)setTim
   troca(); if (document.readyState === 'loading') { var o = new MutationObserver(troca); o.observe(document.documentElement, {childList:true, subtree:true}); document.addEventListener('DOMContentLoaded', function(){ troca(); o.disconnect(); }); }
 })();
 
-/* 01/01/2027 (Juliano 19h02): banner "Ano novo, promo nova" no lugar da praia, de 04/01 6h45 até 31/01. Ver antes: ?cwjan=1. Apagar quando o banner estiver trocado no tema. */
+/* 01/01/2027 (Juliano 19h02): banner "Ano novo, promo nova" no lugar da praia, de 04/01 14h (Juliano 01/01 22h31) até 31/01. Ver antes: ?cwjan=1. Apagar quando o banner estiver trocado no tema. */
 (function(){
   var p = location.pathname.replace(/\/$/, ''); if (p !== '' && p !== '/index.php') return;
-  var A = Date.now(); if (!/[?&]cwjan=1/.test(location.search) && (A < Date.parse('2027-01-04T06:45:00-03:00') || A >= Date.parse('2027-02-01T00:00:00-03:00'))) return;
+  var A = Date.now(); if (!/[?&]cwjan=1/.test(location.search) && (A < Date.parse('2027-01-04T14:00:00-03:00') || A >= Date.parse('2027-02-01T00:00:00-03:00'))) return;
   function troca(){ [].forEach.call(document.querySelectorAll('.banner-home img, .banner-home source'), function(i){ ['src', 'data-src', 'srcset', 'data-srcset'].forEach(function(k){ var m = (i.getAttribute(k) || '').match(/praia399_(desk|mob)/); if (m) i.setAttribute(k, 'https://cwtrends.github.io/promos-de-sabado/site/banners/jan399_' + m[1] + '_0401.jpg'); else return; if (i.tagName === 'IMG') { i.setAttribute('alt', 'Ano novo, promo nova. Nas compras a partir de R$ 399,90 a regata vai de presente'); var a = i.closest('a'); if (a) a.href = '/ofertas'; } }); }); }
   troca(); var o = new MutationObserver(troca); o.observe(document.documentElement, {childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'data-src', 'srcset']}); window.addEventListener('load', function(){ troca(); setTimeout(function(){ o.disconnect(); }, 4000); });
   if (document.readyState === 'complete') setTimeout(function(){ o.disconnect(); }, 4000);
